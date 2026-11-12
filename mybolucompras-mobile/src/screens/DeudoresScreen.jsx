@@ -14,7 +14,8 @@ import { useTheme } from '../context/ThemeContext';
 import DeudaCard from '../components/DeudaCard';
 import { colors, spacing, radius, typography, fonts, TAB_BAR_CLEARANCE } from '../constants/theme';
 import ProfileAvatarButton from '../components/nav/ProfileAvatarButton';
-import { montoMensualDeuda, gastoEntraEsteMes } from '../utils/cuotas';
+import { montoMensualDeuda, gastoEntraEsteMes, costoMensual } from '../utils/cuotas';
+import { getCurrencySymbol } from '../utils/formatters';
 
 const deudaEntraEsteMes = (deuda, mydata) =>
   gastoEntraEsteMes({ ...deuda, fecha: deuda.fechaDeuda }, mydata);
@@ -34,7 +35,7 @@ function PersonaGroupCard({ grupo, compensacion, mydata, onMarkPaid, onMarkAllPa
   if (!deuda0) return null;
 
   const moneda = deuda0.moneda || 'ARS';
-  const sim = moneda === 'ARS' ? '$' : moneda;
+  const sim = getCurrencySymbol(moneda);
   const isAcreedor = deuda0.esAcreedor;
   const isPagadas = deuda0.pagado;
   const pendientes = grupo.deudas.filter(d => !d.pagado && deudaEntraEsteMes(d, mydata));
@@ -68,7 +69,9 @@ function PersonaGroupCard({ grupo, compensacion, mydata, onMarkPaid, onMarkAllPa
   })).current;
 
   const totalGrupo = grupo.deudas.reduce(
-    (sum, d) => sum + (isPagadas ? d.monto : montoMensualDeuda(d, mydata)),
+    (sum, d) => sum + (isPagadas
+      ? costoMensual({ precio: d.monto, cantidad: d.cantidad, cuotas: d.cuotas, isFijo: d.isFijo }) // D-07: misma base (cuota) que pendientes
+      : montoMensualDeuda(d, mydata)),
     0
   );
 
@@ -219,6 +222,7 @@ export default function DeudoresScreen({ navigation }) {
   const { mydata } = useConfiguracion();
   const {
     marcarPagada: marcarPagadaMutation,
+    marcarVariasPagadas: marcarVariasMutation,
     eliminar: eliminarMutation,
     enviarRecordatorio: recordatorioMutation,
   } = useDeudaMutations();
@@ -256,22 +260,8 @@ export default function DeudoresScreen({ navigation }) {
   // Totales netos: agrupa por persona+moneda usando el monto mensual efectivo
   // (cuota del mes para deudas en cuotas) y descuenta la compensación cruzada.
   const { totalDeudores, totalMisDeudas } = useMemo(() => {
-    const pendientes = deudas.filter(d => !d.pagado);
-    const grupos = {};
-    pendientes.forEach(d => {
-      const key = (d.compartidoConUserId || d.nombre.toLowerCase().trim()) + '_' + (d.moneda || 'ARS');
-      if (!grupos[key]) grupos[key] = { acreedor: 0, deudor: 0, moneda: d.moneda || 'ARS' };
-      const monto = montoMensualDeuda(d, mydata);
-      if (d.esAcreedor) grupos[key].acreedor += monto;
-      else grupos[key].deudor += monto;
-    });
-    const deudores = {};
-    const misDeudas = {};
-    Object.values(grupos).forEach(({ acreedor, deudor, moneda }) => {
-      const neto = acreedor - deudor;
-      if (neto > 0) deudores[moneda] = (deudores[moneda] || 0) + neto;
-      else if (neto < 0) misDeudas[moneda] = (misDeudas[moneda] || 0) + Math.abs(neto);
-    });
+    const deudores = {}, misDeudas = {};
+    totalesDeudas(deudas, mydata).forEach(t => { (t.lado === 'deben' ? deudores : misDeudas)[t.moneda] = t.total; });
     return { totalDeudores: deudores, totalMisDeudas: misDeudas };
   }, [deudas, mydata]);
 
@@ -329,6 +319,10 @@ export default function DeudoresScreen({ navigation }) {
   const formatTotal = (total) =>
     new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(total);
 
+  const mostrarError = (e) => showModal({
+    type: 'danger', title: 'No se pudo completar', message: e?.message || 'Error inesperado', confirmText: 'Entendido',
+  });
+
   const handleMarkPaid = (deuda) => {
     showModal({
       type: 'check',
@@ -342,7 +336,7 @@ export default function DeudoresScreen({ navigation }) {
         deuda,
         nombre: user?.user_metadata?.nombre || user?.email || 'Alguien',
         mydata,
-      }),
+      }, { onError: mostrarError }),
     });
   };
 
@@ -351,7 +345,7 @@ export default function DeudoresScreen({ navigation }) {
       type: 'danger',
       title: 'Eliminar deuda',
       message: `¿Eliminar la deuda de "${deuda.nombre}"?`,
-      onConfirm: () => eliminarMutation.mutate(deuda.id),
+      onConfirm: () => eliminarMutation.mutate(deuda.id, { onError: mostrarError }),
     });
   };
 
@@ -364,7 +358,7 @@ export default function DeudoresScreen({ navigation }) {
       onConfirm: () => recordatorioMutation.mutate({
         deuda,
         nombre: user?.user_metadata?.nombre || user?.email || 'Alguien',
-      }),
+      }, { onError: mostrarError }),
     });
   };
 
@@ -380,8 +374,9 @@ export default function DeudoresScreen({ navigation }) {
         ? `¿Confirmas que se pagó la deuda de "${nombre}"?`
         : `¿Confirmas que se pagaron las ${pendientes.length} deudas de "${nombre}"?`,
       confirmText: 'Confirmar',
-      onConfirm: () => pendientes.forEach(deuda =>
-        marcarPagadaMutation.mutate({ id: deuda.id, deuda, nombre: nombreUsuario, mydata })
+      onConfirm: () => marcarVariasMutation.mutate(
+        { deudas: pendientes, nombre: nombreUsuario, mydata },
+        { onError: mostrarError },
       ),
     });
   };
@@ -446,7 +441,7 @@ export default function DeudoresScreen({ navigation }) {
           <Text style={s.totalLabel}>Total a cobrar</Text>
           {Object.entries(totalDeudores).map(([moneda, total]) => (
             <Text key={moneda} style={s.totalAmount}>
-              {moneda === 'ARS' ? '$' : moneda} {formatTotal(total)}
+              {getCurrencySymbol(moneda)} {formatTotal(total)}
             </Text>
           ))}
         </View>
@@ -457,7 +452,7 @@ export default function DeudoresScreen({ navigation }) {
           <Text style={[s.totalLabel, { color: colors.error }]}>Total que debo</Text>
           {Object.entries(totalMisDeudas).map(([moneda, total]) => (
             <Text key={moneda} style={[s.totalAmount, { color: colors.error }]}>
-              {moneda === 'ARS' ? '$' : moneda} {formatTotal(total)}
+              {getCurrencySymbol(moneda)} {formatTotal(total)}
             </Text>
           ))}
         </View>

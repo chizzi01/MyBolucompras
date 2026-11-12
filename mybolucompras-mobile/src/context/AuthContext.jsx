@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { supabase } from '../lib/supabase';
 import { pushNotificationService } from '../services/pushNotificationService';
+import { limpiarCache } from '../lib/queryClient';
 
 const BIOMETRIC_KEY = 'biometric_enabled';
 
@@ -38,6 +39,7 @@ export function AuthProvider({ children }) {
   const [biometricEnabled, setBiometricEnabledState] = useState(false);
   const [biometricAvailable, setBiometricAvailable] = useState(false);
   const [appLocked, setAppLocked] = useState(false);
+  const inicializado = useRef(null);
 
   const [onboardingNeeded, setOnboardingNeeded] = useState(false);
 
@@ -51,10 +53,13 @@ export function AuthProvider({ children }) {
 
     const init = async () => {
       try {
-        const [{ data: { session } }, bioStored] = await Promise.all([
-          supabase.auth.getSession(),
-          AsyncStorage.getItem(BIOMETRIC_KEY),
-        ]);
+        const { data: { session } } = await supabase.auth.getSession();
+        // M8: clave por usuario; cae a la global previa solo si no hay una propia.
+        const bioStored = session?.user
+          ? (await AsyncStorage.getItem(`${BIOMETRIC_KEY}:${session.user.id}`))
+            ?? (await AsyncStorage.getItem(BIOMETRIC_KEY))
+          : null;
+        if (session?.user) inicializado.current = session.user.id;
 
         setSession(session);
         setUser(session?.user ?? null);
@@ -88,7 +93,8 @@ export function AuthProvider({ children }) {
       setSession(session);
       setUser(prev => {
         const next = session?.user ?? null;
-        if (next && prev?.id !== next.id) {
+        if (next && prev?.id !== next.id && inicializado.current !== next.id) {
+          inicializado.current = next.id; // M10: init() ya procesó este usuario
           // Diferido: llamar a supabase dentro del callback de onAuthStateChange
           // puede correr antes de que la sesión nueva quede aplicada.
           setTimeout(() => {
@@ -145,11 +151,12 @@ export function AuthProvider({ children }) {
     });
     if (error) throw error;
     if (data?.user) {
-      await supabase.from('profiles').upsert({
+      const { error: perfilError } = await supabase.from('profiles').upsert({
         id: data.user.id,
         email: data.user.email,
         nombre: data.user.user_metadata?.nombre ?? '',
       }, { onConflict: 'id' });
+      if (perfilError) throw perfilError;
     }
   };
 
@@ -164,21 +171,25 @@ export function AuthProvider({ children }) {
   const completeOnboarding = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    await supabase
+    const { error } = await supabase
       .from('configuracion_usuario')
-      .upsert({ user_id: user.id, onboarding_completed: true });
+      .upsert({ user_id: user.id, onboarding_completed: true }, { onConflict: 'user_id' });
+    if (error) throw error; // M9: no avanzar si no se guardó
     setOnboardingNeeded(false);
   };
 
   const signOut = async () => {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+    inicializado.current = null;
+    await limpiarCache().catch(e => console.warn('[Auth] limpiarCache falló:', e?.message));
     setAppLocked(false);
     setOnboardingNeeded(false);
   };
 
   const enableBiometric = async (val) => {
-    await AsyncStorage.setItem(BIOMETRIC_KEY, val ? 'true' : 'false');
+    await AsyncStorage.setItem(`${BIOMETRIC_KEY}:${user?.id}`, val ? 'true' : 'false');
+    await AsyncStorage.removeItem(BIOMETRIC_KEY);
     setBiometricEnabledState(val);
   };
 

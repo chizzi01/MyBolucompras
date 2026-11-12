@@ -1,4 +1,4 @@
-import { parseFecha, parseISODate } from './formatters';
+import { parseFecha, parseISODate, parsePrecio } from './formatters';
 
 export function sumarDiasHabiles(fechaInicial, diasHabiles) {
   let fecha = new Date(fechaInicial);
@@ -131,8 +131,10 @@ export const calcularCuotasRestantes = (fecha, cuotas, hoy = new Date()) => {
   const fechaCompra = parseFecha(fecha);
   if (!isValidDate(fechaCompra)) return 'N/A';
   const diferenciaMeses = monthIndex(hoy) - monthIndex(fechaCompra);
-  const cuotasRestantes = parseInt(cuotas, 10) - diferenciaMeses;
-  return cuotasRestantes < 0 ? 0 : cuotasRestantes;
+  const total = parseInt(cuotas, 10);
+  if (isNaN(total)) return 'N/A';
+  // C-02: acotar [0, total]; una fecha futura no puede tener más cuotas que el total.
+  return Math.min(total, Math.max(0, total - diferenciaMeses));
 };
 
 export function getCuotasRestantes(gasto, mydata, hoy = new Date()) {
@@ -185,13 +187,73 @@ export function gastoEntraEsteMes(gasto, mydata, hoy = new Date()) {
 // después del cierre y la primera cuota todavía no se factura este mes (entra el
 // mes siguiente) — misma regla que gastoEntraEsteMes usa para gastos.
 export function montoMensualDeuda(deuda, mydata) {
-  if (deuda.isFijo) return deuda.monto;
-  const gastoLike = { ...deuda, fecha: deuda.fechaDeuda };
+  const gastoLike = { ...deuda, fecha: deuda.fechaDeuda, precio: deuda.monto };
+  if (deuda.isFijo) return costoMensual(gastoLike);
   if (!gastoEntraEsteMes(gastoLike, mydata)) return 0;
   const cuotas = parseInt(deuda.cuotas) || 1;
   if (cuotas <= 1) return deuda.monto;
-  const restantes = getCuotasRestantes(gastoLike, mydata);
-  const restantesNum = Number(restantes);
+  const restantesNum = Number(getCuotasRestantes(gastoLike, mydata));
   if (!isNaN(restantesNum) && restantesNum <= 0) return 0;
-  return deuda.monto / cuotas;
+  return costoMensual(gastoLike, isNaN(restantesNum) ? undefined : restantesNum);
+}
+
+export const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+
+// Única función de costo mensual (gastos y deudas). Criterios 5 y 6:
+// fijo = precio × cantidad; multi-cuota = round2(total/n), la última cuota
+// (restantes === 1) absorbe el centavo sobrante; resto = precio.
+export function costoMensual({ precio, cantidad, cuotas, isFijo }, restantes) {
+  const total = typeof precio === 'number' ? precio : parsePrecio(precio);
+  if (isFijo) return round2(total * (parseInt(cantidad) || 1));
+  const n = parseInt(cuotas, 10) || 1;
+  if (n <= 1) return round2(total);
+  const cuota = round2(total / n);
+  return restantes === 1 ? round2(total - cuota * (n - 1)) : cuota;
+}
+
+// Dividir 50/50 en centavos: el otro recibe el piso, el creador absorbe el centavo (criterio 5).
+export function dividirMonto(total) {
+  const t = Math.round(Number(total) * 100);
+  const otro = Math.floor(t / 2);
+  return { otro: otro / 100, creador: (t - otro) / 100 };
+}
+
+// Regla única de "pagado" (criterio 1): fijas y multi-cuota se pagan por mes
+// (compartidas o no); el pago único es permanente.
+export function pagadoDelMes(row, hoy = new Date()) {
+  const porMes = !!row.es_fijo || (row.cuotas ?? 1) > 1;
+  if (!porMes || !row.pagado || !row.fecha_pago) return row.pagado ?? false;
+  // V-04: si se pagó la última cuota (o el último mes del período), queda saldada.
+  const n = row.cuotas ?? 1;
+  const ini = String(row.fecha_deuda ?? row.fecha ?? '').slice(0, 7);
+  if (ini.length === 7 && (!row.es_fijo || n > 1) && n > 1) {
+    const idx = (ym) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7));
+    if (idx(row.fecha_pago.slice(0, 7)) >= idx(ini) + n - 1) return true;
+  }
+  const mes = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+  return row.fecha_pago.slice(0, 7) === mes;
+}
+
+// D-08: netea por persona+moneda (no entre personas distintas) y suma cada lado por separado.
+// Una sola fuente para Dashboard y Deudores. Devuelve [{ moneda, lado: 'deben'|'debo', total, count }].
+export function totalesDeudas(deudas, mydata) {
+  const grupos = {};
+  deudas.filter(d => !d.pagado).forEach(d => {
+    const moneda = d.moneda || 'ARS';
+    const key = (d.compartidoConUserId || String(d.nombre ?? '').toLowerCase().trim()) + '_' + moneda;
+    const gr = grupos[key] || (grupos[key] = { moneda, neto: 0, count: 0 });
+    const monto = montoMensualDeuda(d, mydata);
+    gr.neto = round2(gr.neto + (d.esAcreedor ? monto : -monto));
+    gr.count += 1;
+  });
+  const out = {};
+  Object.values(grupos).forEach(({ moneda, neto, count }) => {
+    if (neto === 0) return;
+    const lado = neto > 0 ? 'deben' : 'debo';
+    const k = moneda + lado;
+    const o = out[k] || (out[k] = { moneda, lado, total: 0, count: 0 });
+    o.total = round2(o.total + Math.abs(neto));
+    o.count += count;
+  });
+  return Object.values(out);
 }

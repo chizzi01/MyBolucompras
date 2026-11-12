@@ -38,4 +38,23 @@ describe('notificationListenerBridge cola', () => {
 
     expect([...drenada, ...resto].map((e) => e.titulo).sort()).toEqual(['t0', 't1']);
   });
+
+  test('leerCola no vacía y resolverCola quita solo lo resuelto, conservando lo encolado en el medio', async () => {
+    await notificationListenerBridge.encolarNotificacion(entrada(0));
+    await notificationListenerBridge.encolarNotificacion(entrada(1));
+
+    const snapshot = await notificationListenerBridge.leerCola();
+    expect(snapshot).toHaveLength(2);
+    expect(await notificationListenerBridge.leerCola()).toHaveLength(2);
+
+    await notificationListenerBridge.encolarNotificacion(entrada(2));
+    await notificationListenerBridge.resolverCola({
+      quitarIds: [snapshot[0].id],
+      intentos: { [snapshot[1].id]: 3 },
+    });
+
+    const cola = await notificationListenerBridge.leerCola();
+    expect(cola.map((e) => e.titulo)).toEqual(['t1', 't2']);
+    expect(cola[0].intentos).toBe(3);
+  });
 });

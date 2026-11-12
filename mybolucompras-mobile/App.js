@@ -1,6 +1,6 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useCallback } from 'react';
 import {
-  Animated, Easing, View, Platform, useColorScheme, AppState,
+  Animated, Easing, View, Text, Pressable, Platform, useColorScheme, AppState,
 } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -69,9 +69,21 @@ function RealtimeProvider({ children }) {
 // antes de que responda la primera carga.
 function DataGate({ dark, children }) {
   const { loading: loadingGastos } = useGastos();
-  const { loading: loadingConfig } = useConfiguracion();
+  const { loading: loadingConfig, sinDatos, refetch } = useConfiguracion();
   const { loading: loadingDeudas } = useDeudas();
 
+  if (sinDatos) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? '#0F172A' : '#FFFFFF', padding: 24 }}>
+        <Text style={{ color: dark ? '#F1F5F9' : '#0F172A', fontSize: 16, textAlign: 'center', marginBottom: 16 }}>
+          No se pudieron cargar tus datos. Revisá tu conexión.
+        </Text>
+        <Pressable onPress={() => refetch()} style={{ paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12, backgroundColor: '#6366F1' }}>
+          <Text style={{ color: '#FFFFFF', fontWeight: '600' }}>Reintentar</Text>
+        </Pressable>
+      </View>
+    );
+  }
   if (loadingGastos || loadingConfig || loadingDeudas) {
     return <AnimatedSplash dark={dark} />;
   }
@@ -276,30 +288,48 @@ export default function App() {
 
 function AppWithTheme() {
   const { dark } = useTheme();
+  const { user, appLocked } = useAuth();
   const responseListener = useRef();
+  const pendiente = useRef(null);
+
+  // M11: el tap se guarda y se navega recién cuando hay navegación lista, sesión y app desbloqueada.
+  const irPendiente = useCallback(() => {
+    const data = pendiente.current;
+    if (!data || !user || appLocked || !navigationRef.isReady()) return;
+    if (data.screen === 'Gastos') navigationRef.navigate('Gastos');
+    else if (data.screen === 'Deudores') navigationRef.navigate('Deudores');
+    pendiente.current = null;
+  }, [user, appLocked]);
 
   useEffect(() => {
     responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
-      const data = response.notification.request.content.data;
-      if (!navigationRef.isReady()) return;
-      if (data?.screen === 'Gastos') {
-        navigationRef.navigate('Gastos');
-      } else if (data?.screen === 'Deudores') {
-        navigationRef.navigate('Deudores');
-      }
+      pendiente.current = response.notification.request.content.data;
+      irPendiente();
     });
+    Notifications.getLastNotificationResponseAsync?.().then(r => {
+      if (r && !pendiente.current) { pendiente.current = r.notification.request.content.data; irPendiente(); }
+    }).catch(() => {});
     return () => {
       responseListener.current?.remove();
     };
-  }, []);
+  }, [irPendiente]);
+
+  useEffect(() => { irPendiente(); }, [irPendiente]);
 
   useEffect(() => {
-    if (Platform.OS !== 'android') return;
+    // M12: sin sesión no se procesa la cola (queda intacta hasta tener user).
+    if (Platform.OS !== 'android' || !user?.id) return;
 
     const procesar = () => {
-      procesarColaDeNotificaciones({ apiKey: OPENROUTER_API_KEY }).catch((err) => {
-        console.warn('[Notificaciones] error al procesar la cola:', err?.message ?? err);
-      });
+      procesarColaDeNotificaciones({ apiKey: OPENROUTER_API_KEY })
+        .then((creadas) => {
+          // Sin esto el badge/lista no se enteran de las filas nuevas hasta que
+          // vence el staleTime de la query.
+          if (creadas > 0) queryClient.invalidateQueries({ queryKey: ['notificacionesPendientes'] });
+        })
+        .catch((err) => {
+          console.warn('[Notificaciones] error al procesar la cola:', err?.message ?? err);
+        });
     };
 
     procesar(); // por si hay pendientes de cuando la app estaba cerrada
@@ -307,10 +337,10 @@ function AppWithTheme() {
       if (state === 'active') procesar();
     });
     return () => subscription.remove();
-  }, []);
+  }, [user?.id]);
 
   return (
-    <NavigationContainer ref={navigationRef}>
+    <NavigationContainer ref={navigationRef} onReady={irPendiente}>
       <StatusBar style={dark ? 'light' : 'dark'} />
       <RootNavigator />
     </NavigationContainer>

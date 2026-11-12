@@ -25,3 +25,9 @@ persistQueryClient({
   persister,
   maxAge: 24 * 60 * 60 * 1000,
 });
+
+// M8: al cerrar sesión no debe quedar nada del usuario anterior en memoria ni en disco.
+export async function limpiarCache() {
+  queryClient.clear();
+  await persister.removeClient();
+}

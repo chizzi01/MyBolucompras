@@ -100,7 +100,10 @@ export const pushNotificationService = {
             'Authorization': `Bearer ${jwt}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ token, title, body, data }),
+          // `userId` es lo que usa la edge function (valida JWT y relación y resuelve el
+          // token en el servidor). `token` se sigue enviando solo por compatibilidad
+          // con la versión anterior de la función; la nueva lo ignora.
+          body: JSON.stringify({ userId, token, title, body, data }),
         }
       );
       const text = await res.text();

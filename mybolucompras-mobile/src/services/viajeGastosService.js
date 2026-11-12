@@ -1,7 +1,8 @@
 // src/services/viajeGastosService.js
-import { toISODate } from '../utils/formatters';
+import { toISODate, formatPrecio } from '../utils/formatters';
 import { supabase } from '../lib/supabase';
 import { sendPushToUser } from './pushNotificationService';
+import { FEATURES } from '../config/features';
 
 export const viajeGastosService = {
   async getByViaje(viajeId) {
@@ -32,6 +33,7 @@ export const viajeGastosService = {
         pagadorNombre: row.pagador?.nombre || row.pagador?.email || row.pagado_por,
         modoSplit: row.modo_split,
         participantes: row.participantes || [],
+        moneda: row.moneda || 'ARS',
         createdAt: row.created_at,
       };
     });
@@ -45,6 +47,10 @@ export const viajeGastosService = {
     if (!user) throw new Error('No autenticado');
 
     const { modoSplit, participanteIds } = splitConfig;
+    // M21: 'algunos' sin nadie dejaba el gasto repartido entre todos.
+    if (modoSplit === 'algunos' && !participanteIds?.length) {
+      throw new Error('Elegí al menos un participante para dividir el gasto');
+    }
 
     const participantesIds = modoSplit === 'todos'
       ? viajeParticipantes.map(p => p.userId)
@@ -66,6 +72,7 @@ export const viajeGastosService = {
       pagado_por: user.id,
       modo_split: modoSplit,
       participantes: participantesIds,
+      ...(FEATURES.viajeMoneda ? { moneda: gastoData.moneda || 'ARS' } : {}),
     }]).select('id').single();
     if (error) throw error;
 
@@ -81,7 +88,7 @@ export const viajeGastosService = {
               otherParticipants.forEach(p => {
                 sendPushToUser(p.userId, {
                   title: `${viaje.emoji || '💸'} Gasto en ${viaje.titulo}`,
-                  body: `${pagadorName} agregó "${gastoData.objeto}" por $${Number(gastoData.precio).toFixed(0)}`,
+                  body: `${pagadorName} agregó "${gastoData.objeto}" por ${formatPrecio(gastoData.precio, gastoData.moneda || 'ARS')}`,
                   data: { type: 'gasto_creado', viajeId },
                 });
               });
@@ -108,15 +115,15 @@ export const viajeGastosService = {
 
       const ids = g.participantes.length ? g.participantes : participantes.map(p => p.userId);
       const n = ids.length;
-      const fullAmount = g.precio; // g.precio es el total pagado (no por-persona)
-      const perPersona = fullAmount / n;
-
+      // M19: centavos enteros; el resto de la división lo absorbe quien pagó (o el primero si no participa).
+      const tot = Math.round(g.precio * 100);
+      const base = Math.floor(tot / n);
       const payerInSplit = ids.includes(g.pagadoPor);
-      nets[g.pagadoPor] = (nets[g.pagadoPor] || 0) + fullAmount - (payerInSplit ? perPersona : 0);
+      const absorbe = payerInSplit ? g.pagadoPor : ids[0];
+      nets[g.pagadoPor] = (nets[g.pagadoPor] || 0) + tot / 100;
       for (const id of ids) {
-        if (id !== g.pagadoPor) {
-          nets[id] = (nets[id] || 0) - perPersona;
-        }
+        const parte = id === absorbe ? tot - base * (n - 1) : base;
+        nets[id] = (nets[id] || 0) - parte / 100;
       }
     }
 

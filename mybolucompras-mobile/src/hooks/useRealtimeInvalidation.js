@@ -28,9 +28,20 @@ export function useRealtimeInvalidation() {
       )
       .subscribe();
 
+    // M7: pendientes (por user_id) y viajes (RLS filtra; sin filtro por columna).
+    const inv = (key) => () => queryClient.invalidateQueries({ queryKey: key });
+    const extraChannel = supabase
+      .channel(`extra-rt-${user.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notificaciones_pendientes', filter: `user_id=eq.${user.id}` }, inv(['notificacionesPendientes', user.id]))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'viaje_gastos' }, inv(['viaje-gastos']))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'viaje_pagos' }, inv(['viaje_pagos']))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'viajes' }, inv(['viajes', user.id]))
+      .subscribe();
+
     return () => {
       supabase.removeChannel(gastosChannel);
       supabase.removeChannel(deudoresChannel);
+      supabase.removeChannel(extraChannel);
     };
   }, [user?.id, queryClient]);
 }

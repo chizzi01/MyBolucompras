@@ -7,12 +7,16 @@ export function useGastoMutations() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const queryKey = ['gastos', user?.id];
+  const rechazarSiTemp = (id) => String(id).startsWith('temp-')
+    ? Promise.reject(new Error('El gasto todavía se está guardando, probá de nuevo en unos segundos'))
+    : null;
 
   const agregar = useMutation({
     mutationFn: ({ gasto, sharedWith = null }) => gastosService.crear(gasto, sharedWith),
-    onMutate: async ({ gasto }) => {
+    onMutate: async ({ gasto, sharedWith }) => {
       await queryClient.cancelQueries({ queryKey });
       const prev = queryClient.getQueryData(queryKey);
+      if (sharedWith?.mode === 'dividir') gasto = { ...gasto, precio: Math.round(Number(gasto.precio) / 2 * 100) / 100 };
       const optimistic = {
         id: `temp-${Date.now()}`,
         isFijo: gasto.isFijo ?? false,
@@ -41,7 +45,7 @@ export function useGastoMutations() {
   });
 
   const editar = useMutation({
-    mutationFn: ({ id, gasto, sharedWith = null }) => gastosService.actualizar(id, gasto, sharedWith),
+    mutationFn: ({ id, gasto, sharedWith = null }) => rechazarSiTemp(id) ?? gastosService.actualizar(id, gasto, sharedWith),
     onMutate: async ({ id, gasto }) => {
       await queryClient.cancelQueries({ queryKey });
       const prev = queryClient.getQueryData(queryKey);
@@ -57,7 +61,7 @@ export function useGastoMutations() {
   });
 
   const eliminar = useMutation({
-    mutationFn: (id) => gastosService.eliminar(id),
+    mutationFn: (id) => rechazarSiTemp(id) ?? gastosService.eliminar(id),
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey });
       const prev = queryClient.getQueryData(queryKey);
@@ -72,6 +76,7 @@ export function useGastoMutations() {
 
   const marcarPagado = useMutation({
     mutationFn: ({ id, gasto, nombre, mydata }) => {
+      if (String(id).startsWith('temp-')) return rechazarSiTemp(id);
       if (!gastoEntraEsteMes(gasto, mydata)) {
         return Promise.reject(new Error('No se puede marcar como pagado un gasto que todavía no entra este mes'));
       }

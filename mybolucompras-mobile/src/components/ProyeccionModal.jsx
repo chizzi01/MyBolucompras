@@ -42,9 +42,9 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata 
                 const otros = gastosMon.filter(
                   g => !g.isFijo && !(g.tipo === 'credito' && Number(g.cuotas) > 1)
                 );
-                const total = gastosMon.reduce((sum, g) => sum + getCostoMes(g), 0);
-                const totalFijo = fijos.reduce((sum, g) => sum + getCostoMes(g), 0);
-                const totalVariable = [...cuotas, ...otros].reduce((sum, g) => sum + getCostoMes(g), 0);
+                const total = gastosMon.reduce((sum, g) => sum + getCostoMes(g, mydata, mes), 0);
+                const totalFijo = fijos.reduce((sum, g) => sum + getCostoMes(g, mydata, mes), 0);
+                const totalVariable = [...cuotas, ...otros].reduce((sum, g) => sum + getCostoMes(g, mydata, mes), 0);
 
                 return (
                   <View key={moneda} style={s.currencyBlock}>
@@ -106,7 +106,7 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata 
 }
 
 function ExpenseRow({ gasto, mes, mydata, dark }) {
-  const cost = getCostoMes(gasto);
+  const cost = getCostoMes(gasto, mydata, mes);
 
   let badge = '';
   let metaText = gasto.medio || '';

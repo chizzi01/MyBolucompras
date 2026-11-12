@@ -2,6 +2,7 @@
 import { toISODate } from '../utils/formatters';
 import { supabase } from '../lib/supabase';
 import { sendPushToUser } from './pushNotificationService';
+import { FEATURES } from '../config/features';
 import { viajeGastosService } from './viajeGastosService';
 import { viajePagosService } from './viajePagosService';
 
@@ -51,7 +52,11 @@ export const viajesService = {
     const ids = [...new Set([user.id, ...participanteIds])];
     const rows = ids.map(uid => ({ viaje_id: viaje.id, user_id: uid }));
     const { error: partError } = await supabase.from('viaje_participantes').insert(rows);
-    if (partError) throw partError;
+    if (partError) {
+      // M18: sin participantes el viaje queda huérfano e invisible; se revierte.
+      await supabase.from('viajes').delete().eq('id', viaje.id);
+      throw partError;
+    }
 
     // Trigger push notifications in background for other participants
     const otherParticipants = ids.filter(uid => uid !== user.id);
@@ -80,6 +85,13 @@ export const viajesService = {
       viajePagosService.getByViaje(id),
     ]);
 
+    // Criterio 8: no liquidar mezclando monedas sin conversión.
+    const monedas = [...new Set(gastos.map(g => g.moneda || 'ARS'))];
+    if (monedas.length > 1) {
+      throw new Error('El viaje tiene gastos en monedas distintas; no se puede cerrar sin conversión');
+    }
+    const monedaViaje = monedas[0] || 'ARS';
+
     // Validate FIRST — before any destructive operations
     const { liquidacion } = viajeGastosService.calcularBalance(gastos, viaje.participantes, pagos);
     if (liquidacion.length > 0) {
@@ -88,7 +100,11 @@ export const viajesService = {
     }
 
     // Only delete after validation passes (idempotency for retry)
-    await supabase.from('gastos').delete().eq('viaje_id', id);
+    const usarRpc = FEATURES.rpcViajes;
+    if (!usarRpc) {
+      const { error: delError } = await supabase.from('gastos').delete().eq('viaje_id', id);
+      if (delError) throw delError;
+    }
 
     const today = toISODate(new Date());
     const summaryRows = viaje.participantes
@@ -114,7 +130,7 @@ export const viajesService = {
           medio: 'Transferencia',
           cuotas: 1,
           tipo: null,
-          moneda: 'ARS',
+          moneda: monedaViaje,
           banco: null,
           cantidad: 1,
           precio: Math.round(share * 100) / 100,
@@ -129,6 +145,12 @@ export const viajesService = {
       })
       .filter(r => r.precio > 0);
 
+    if (usarRpc) {
+      const { error: rpcError } = await supabase.rpc('cerrar_viaje', { p_id: id, p_rows: summaryRows });
+      if (rpcError) throw rpcError;
+      return;
+    }
+
     if (summaryRows.length > 0) {
       const { error: insertError } = await supabase.from('gastos').insert(summaryRows);
       if (insertError) throw insertError;
@@ -142,6 +164,11 @@ export const viajesService = {
   },
 
   async reabrir(id) {
+    if (FEATURES.rpcViajes) {
+      const { error: rpcError } = await supabase.rpc('reabrir_viaje', { p_id: id });
+      if (rpcError) throw rpcError;
+      return;
+    }
     const { error: deleteError } = await supabase
       .from('gastos')
       .delete()
@@ -168,6 +195,13 @@ export const viajesService = {
   },
 
   async quitarParticipante(viajeId, userId) {
+    // M19: no quitar a quien tiene gastos (rompe el balance).
+    const { data: gs, error: gErr } = await supabase
+      .from('viaje_gastos').select('pagado_por, participantes').eq('viaje_id', viajeId);
+    if (gErr) throw gErr;
+    if ((gs ?? []).some(g => g.pagado_por === userId || (g.participantes || []).includes(userId))) {
+      throw new Error('El participante tiene gastos en el viaje; no se puede quitar');
+    }
     const { error } = await supabase
       .from('viaje_participantes')
       .delete()

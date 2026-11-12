@@ -48,24 +48,21 @@ describe('parseConIA', () => {
     expect(resultado).toBeNull();
   });
 
-  test('devuelve null si la respuesta HTTP falla', async () => {
-    global.fetch = jest.fn().mockResolvedValue({ ok: false, json: async () => ({}) });
-    const resultado = await parseConIA('x', 'y', 'fake-key');
-    expect(resultado).toBeNull();
+  test('lanza si la respuesta HTTP falla (reintentable, no es "no es compra")', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 503, text: async () => '', json: async () => ({}) });
+    await expect(parseConIA('x', 'y', 'fake-key')).rejects.toThrow('HTTP 503');
   });
 
-  test('devuelve null si fetch rechaza (error de red)', async () => {
+  test('lanza si fetch rechaza (error de red)', async () => {
     global.fetch = jest.fn().mockRejectedValue(new Error('network down'));
-    const resultado = await parseConIA('x', 'y', 'fake-key');
-    expect(resultado).toBeNull();
+    await expect(parseConIA('x', 'y', 'fake-key')).rejects.toThrow('network down');
   });
 
-  test('devuelve null si response.json() rechaza (respuesta no JSON)', async () => {
+  test('lanza si response.json() rechaza (respuesta no JSON)', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       json: jest.fn().mockRejectedValue(new Error('invalid json')),
     });
-    const resultado = await parseConIA('x', 'y', 'fake-key');
-    expect(resultado).toBeNull();
+    await expect(parseConIA('x', 'y', 'fake-key')).rejects.toThrow('invalid json');
   });
 });

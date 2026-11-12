@@ -20,7 +20,7 @@ export const configuracionService = {
     if (!user) throw new Error('No autenticado');
     const { error } = await supabase
       .from('configuracion_usuario')
-      .upsert({ user_id: user.id, ...mapToDB(patch), updated_at: new Date().toISOString() });
+      .upsert({ user_id: user.id, ...mapToDB(patch), updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
     if (error) throw error;
   },
 };

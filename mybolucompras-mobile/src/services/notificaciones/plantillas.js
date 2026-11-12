@@ -4,13 +4,7 @@
 // devuelve null y el orquestador (parser.js) sigue probando las demás o cae
 // al fallback de IA.
 
-function parseMontoBancario(valor) {
-  const limpio = String(valor).replace(/\s/g, '');
-  if (limpio.includes(',')) {
-    return Number(limpio.replace(/\./g, '').replace(',', '.')) || 0;
-  }
-  return Number(limpio.replace(/\./g, '')) || 0;
-}
+const { parseMontoBancario } = require('./montos');
 
 function normalizarTipo(valor) {
   const v = valor.toLowerCase();

@@ -5,6 +5,17 @@
 const { esNotificacionDeCompra } = require('./filtro');
 const { PLANTILLAS } = require('./plantillas');
 const { parseConIA } = require('./parseIA');
+const { normalizarMoneda } = require('./montos');
+const { iaDisponible } = require('../../lib/aiClient');
+
+// Valida/normaliza el resultado (criterio 7): monto <= 0 se rechaza.
+function validar(res) {
+  if (!res || !(Number(res.monto) > 0)) {
+    console.log('[parser] monto inválido — descartada:', res && res.monto);
+    return null;
+  }
+  return { ...res, moneda: normalizarMoneda(res.moneda) };
+}
 
 async function parsearNotificacion({ titulo, texto, apiKey }) {
   if (!esNotificacionDeCompra({ titulo, texto })) {
@@ -16,13 +27,17 @@ async function parsearNotificacion({ titulo, texto, apiKey }) {
     const resultado = plantilla.extraer(titulo, texto);
     if (resultado) {
       console.log(`[parser] matcheada por plantilla ${plantilla.banco}`);
-      return { ...resultado, banco: plantilla.banco, fuente: 'regla' };
+      return validar({ ...resultado, banco: plantilla.banco, fuente: 'regla' });
     }
   }
 
-  if (!apiKey) {
-    console.log('[parser] ninguna plantilla matcheó y no hay apiKey — descartada:', JSON.stringify({ titulo, texto }));
-    return null;
+  if (!iaDisponible(apiKey)) {
+    // Sin key no se puede decidir: no es lo mismo que "no es compra". Se lanza
+    // para que la entrada siga en la cola hasta que haya key (o venza).
+    console.log('[parser] ninguna plantilla matcheó y no hay apiKey — queda en cola:', JSON.stringify({ titulo, texto }));
+    const err = new Error('SIN_API_KEY');
+    err.sinApiKey = true;
+    throw err;
   }
 
   console.log('[parser] ninguna plantilla matcheó, cayendo al fallback de IA:', JSON.stringify({ titulo, texto }));
@@ -33,7 +48,7 @@ async function parsearNotificacion({ titulo, texto, apiKey }) {
   }
 
   console.log('[parser] matcheada por IA');
-  return { ...resultadoIA, banco: null, fuente: 'ia' };
+  return validar({ ...resultadoIA, banco: null, fuente: 'ia' });
 }
 
 module.exports = { parsearNotificacion };

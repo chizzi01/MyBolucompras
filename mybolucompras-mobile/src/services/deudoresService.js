@@ -1,7 +1,8 @@
 import { supabase } from '../lib/supabase';
 import { formatPrecio, toISODate } from '../utils/formatters';
 import { sendPushToUser } from './pushNotificationService';
-import { gastoEntraEsteMes } from '../utils/cuotas';
+import { gastoEntraEsteMes, pagadoDelMes } from '../utils/cuotas';
+import { FEATURES } from '../config/features';
 
 export const deudoresService = {
   async getAll() {
@@ -90,6 +91,14 @@ export const deudoresService = {
       supabase.from('gastos').insert([gastoParaOtro]),
       supabase.from('deudores').insert([deudaParaOtro]),
     ]);
+    if (error || gastoError || deudaError) {
+      // D-06: revertir lo que sí se insertó para no dejar filas huérfanas.
+      if (data?.id) await supabase.from('deudores').delete().eq('id', data.id);
+      if (!gastoError) await supabase.from('gastos').delete().eq('user_id', sharedWith.userId)
+        .eq('compartido_con_user_id', user.id).eq('precio', gastoParaOtro.precio).eq('fecha', fechaISO);
+      if (!deudaError) await supabase.from('deudores').delete().eq('user_id', sharedWith.userId)
+        .eq('compartido_con_user_id', user.id).eq('monto', deudaParaOtro.monto).eq('fecha_deuda', fechaISO);
+    }
     if (error) throw error;
     if (gastoError) throw gastoError;
     if (deudaError) throw deudaError;
@@ -119,62 +128,15 @@ export const deudoresService = {
     const user = session?.user ?? null;
     const today = toISODate(new Date());
 
-    const { error } = await supabase
-      .from('deudores')
-      .update({ pagado: true, fecha_pago: today })
-      .eq('id', id);
-    if (error) throw error;
+    if (FEATURES.rpcPagos) {
+      const { error: rpcError } = await supabase.rpc('marcar_deuda_pagada', { p_id: id });
+      if (rpcError) throw rpcError;
+    } else {
+      await marcarPorFiltros(id, deudaActual, user, today, mydata);
+    }
 
     if (deudaActual.compartidoConUserId && user) {
       const otroUserId = deudaActual.compartidoConUserId;
-      const monto = deudaActual.monto;
-      let fechaDeudaISO = deudaActual.fechaDeuda;
-      if (fechaDeudaISO?.includes('/')) fechaDeudaISO = fechaDeudaISO.split('/').reverse().join('-');
-
-      // Mi gasto ligado puede tener otro tipo que la deuda (ej. deuda por transferencia,
-      // gasto en cuotas de crédito): solo se marca si su cuota ya entra este mes.
-      const { data: misGastos, error: misGastosError } = await supabase
-        .from('gastos')
-        .select('id, es_fijo, tipo, fecha, primera_cuota')
-        .eq('user_id', user.id)
-        .eq('compartido_con_user_id', otroUserId)
-        .eq('precio', monto)
-        .eq('fecha', fechaDeudaISO);
-      if (misGastosError) throw misGastosError;
-      const misGastosIds = (misGastos ?? [])
-        .filter(g => gastoEntraEsteMes({
-          isFijo: g.es_fijo,
-          tipo: g.tipo,
-          fecha: g.fecha.split('-').reverse().join('/'),
-          primeraCuota: g.primera_cuota,
-        }, mydata))
-        .map(g => g.id);
-
-      await Promise.all([
-        // Deuda del otro usuario — sin filtro pagado=false para que el re-marcado mensual funcione.
-        // fecha_deuda acota a la deuda correspondiente cuando hay varias con el mismo monto.
-        supabase
-          .from('deudores')
-          .update({ pagado: true, fecha_pago: today })
-          .eq('user_id', otroUserId)
-          .eq('compartido_con_user_id', user.id)
-          .eq('monto', monto)
-          .eq('fecha_deuda', fechaDeudaISO),
-        // Gasto del otro usuario
-        supabase
-          .from('gastos')
-          .update({ pagado: true, fecha_pago: today })
-          .eq('user_id', otroUserId)
-          .eq('compartido_con_user_id', user.id)
-          .eq('precio', monto)
-          .eq('fecha', fechaDeudaISO),
-        // Mi gasto si existe
-        misGastosIds.length > 0 && supabase
-          .from('gastos')
-          .update({ pagado: true, fecha_pago: today })
-          .in('id', misGastosIds),
-      ]);
-
       sendPushToUser(otroUserId, {
         title: '✅ Deuda saldada',
         body: deudaActual.descripcion
@@ -188,10 +150,11 @@ export const deudoresService = {
   async enviarRecordatorio(deuda, currentUserName) {
     if (!deuda.compartidoConUserId) return;
 
-    await supabase
+    const { error } = await supabase
       .from('deudores')
       .update({ ultimo_recordatorio: new Date().toISOString() })
       .eq('id', deuda.id);
+    if (error) throw error;
 
     sendPushToUser(deuda.compartidoConUserId, {
       title: '⏰ Recordatorio de deuda',
@@ -206,12 +169,53 @@ export const deudoresService = {
   },
 };
 
+// Fallback sin grupo_id: vínculo por monto+fecha. Verifica cada update y revierte el propio.
+async function marcarPorFiltros(id, deudaActual, user, today, mydata) {
+  const { data: previo, error: prevError } = await supabase
+    .from('deudores').select('pagado, fecha_pago').eq('id', id).single();
+  if (prevError) throw prevError;
+  const { data: own, error } = await supabase
+    .from('deudores').update({ pagado: true, fecha_pago: today }).eq('id', id).select('id');
+  if (error) throw error;
+  if (!own?.length) throw new Error('No se pudo marcar la deuda como pagada');
+
+  const otroUserId = deudaActual.compartidoConUserId;
+  if (!otroUserId || !user) return;
+  try {
+    const monto = deudaActual.monto;
+    let fecha = deudaActual.fechaDeuda;
+    if (fecha?.includes('/')) fecha = fecha.split('/').reverse().join('-');
+    const { data: misGastos, error: mgError } = await supabase
+      .from('gastos')
+      .select('id, es_fijo, tipo, fecha, primera_cuota')
+      .eq('user_id', user.id).eq('compartido_con_user_id', otroUserId)
+      .gte('precio', monto).lte('precio', monto + 0.011).eq('fecha', fecha);
+    if (mgError) throw mgError;
+    const ids = (misGastos ?? [])
+      .filter(g => gastoEntraEsteMes({
+        isFijo: g.es_fijo, tipo: g.tipo,
+        fecha: g.fecha.split('-').reverse().join('/'), primeraCuota: g.primera_cuota,
+      }, mydata))
+      .map(g => g.id);
+    const upd = { pagado: true, fecha_pago: today };
+    const res = await Promise.all([
+      supabase.from('deudores').update(upd).eq('user_id', otroUserId)
+        .eq('compartido_con_user_id', user.id).eq('monto', monto).eq('fecha_deuda', fecha),
+      supabase.from('gastos').update(upd).eq('user_id', otroUserId)
+        .eq('compartido_con_user_id', user.id).eq('precio', monto).eq('fecha', fecha),
+      ids.length ? supabase.from('gastos').update(upd).in('id', ids) : { error: null },
+    ]);
+    const fallo = res.find(r => r.error);
+    if (fallo) throw fallo.error;
+  } catch (e) {
+    await supabase.from('deudores')
+      .update({ pagado: previo.pagado ?? false, fecha_pago: previo.fecha_pago }).eq('id', id);
+    throw e;
+  }
+}
+
 function mapFromDB(row) {
-  const isMultiCuotaCompartida =
-    !(row.es_fijo ?? false) && (row.cuotas ?? 1) > 1 && !!row.compartido_con_user_id;
-  const pagado = isMultiCuotaCompartida && row.pagado && row.fecha_pago
-    ? isSameYearMonth(row.fecha_pago)
-    : (row.pagado ?? false);
+  const pagado = pagadoDelMes(row);
 
   return {
     id: row.id,
@@ -234,13 +238,6 @@ function mapFromDB(row) {
     primeraCuota: row.primera_cuota || null,
     createdAt: row.created_at,
   };
-}
-
-function isSameYearMonth(dateStr) {
-  if (!dateStr) return false;
-  const now = new Date();
-  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  return dateStr.slice(0, 7) === currentMonth;
 }
 
 function mapToDB(deuda) {

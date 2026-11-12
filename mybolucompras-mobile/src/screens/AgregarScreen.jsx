@@ -7,6 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { scanReceiptWithAI } from '../services/ocrService';
 import { OPENROUTER_API_KEY } from '../config/keys';
+import { iaDisponible } from '../lib/aiClient';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -70,7 +71,9 @@ export default function AgregarScreen() {
       message: 'Esta compra detectada va a desaparecer sin crear ningún gasto. ¿Confirmás?',
       confirmText: 'Eliminar',
       onConfirm: () => {
-        descartarPendienteMutation.mutate(pendiente.id);
+        descartarPendienteMutation.mutate(pendiente.id, {
+          onError: (e) => showModal({ type: 'error', title: 'No se pudo eliminar', message: e?.message || 'Error inesperado' }),
+        });
         navigation.goBack();
       },
     });
@@ -133,7 +136,7 @@ export default function AgregarScreen() {
   const set = (key, val) => setForm(prev => {
     const next = { ...prev, [key]: val };
     if (key === 'tipo' && val === 'debito') next.cuotas = '1';
-    if (key === 'isFijo' && val) { next.cuotas = '1'; next.cantidad = '1'; }
+    if (key === 'isFijo') { next.cuotas = val ? '0' : '1'; next.cantidad = '1'; } // fijo: 0 = indefinido (C-01)
     if (key === 'medio' && MEDIOS_SOLO_DEBITO.includes(val)) {
       next.tipo = 'debito';
       next.cuotas = '1';
@@ -208,7 +211,7 @@ export default function AgregarScreen() {
     if (!form.objeto.trim()) {
       return showModal({ type: 'warning', title: 'Campo requerido', message: 'Ingresá el objeto del gasto.' });
     }
-    if (!form.precio || isNaN(Number(form.precio))) {
+    if (!form.precio || isNaN(Number(form.precio)) || Number(form.precio) <= 0) {
       return showModal({ type: 'warning', title: 'Campo requerido', message: 'Ingresá un precio válido.' });
     }
     if (routeViajeId && viajeToggleOn && !selectedViaje) {
@@ -219,7 +222,7 @@ export default function AgregarScreen() {
       const shouldGoBack = !!(routeViajeId && viajeToggleOn);
       const gastoData = {
         ...form,
-        cuotas: parseInt(form.cuotas) || 1,
+        cuotas: form.isFijo ? (parseInt(form.cuotas) || 0) : (parseInt(form.cuotas) || 1),
         cantidad: parseInt(form.cantidad) || 1,
         precio: Number(form.precio),
       };
@@ -244,11 +247,13 @@ export default function AgregarScreen() {
       // gasto personal como a uno de viaje: en ambos casos la compra
       // detectada quedó registrada y el pendiente debe dejar de figurar
       // como "por confirmar".
+      let avisoPendiente = '';
       if (pendiente && gastoCreado?.id) {
         try {
           await confirmarPendienteMutation.mutateAsync({ id: pendiente.id, gastoId: gastoCreado.id });
         } catch (err) {
           console.warn('[AgregarScreen] Error confirmando pendiente:', err?.message);
+          avisoPendiente = ' La notificación detectada no se pudo marcar como confirmada y puede seguir en la bandeja.';
         }
         if (pendiente.comercioRaw) {
           comerciosAprendidosService.guardar(pendiente.comercioRaw, {
@@ -273,7 +278,7 @@ export default function AgregarScreen() {
       showModal({
         type: 'success',
         title: '¡Guardado!',
-        message: 'El gasto fue agregado correctamente.',
+        message: `El gasto fue agregado correctamente.${avisoPendiente}`,
         onClose: () => shouldGoBack ? navigation.goBack() : navigation.navigate('Tabs', { screen: 'Gastos' }),
       });
     } catch (err) {
@@ -337,6 +342,7 @@ export default function AgregarScreen() {
   };
 
   const handleSaveBulk = async () => {
+    const guardados = [];
     try {
       for (const item of ocrItems) {
         await agregarMutation.mutateAsync({
@@ -348,6 +354,7 @@ export default function AgregarScreen() {
           },
           sharedWith: null,
         });
+        guardados.push(item);
       }
       setShowOcrModal(false);
       showModal({
@@ -357,12 +364,14 @@ export default function AgregarScreen() {
         onClose: () => navigation.navigate('Tabs', { screen: 'Gastos' })
       });
     } catch (err) {
-      showModal({ type: 'error', title: 'Error', message: 'Hubo un problema al guardar los gastos.' });
+      // M16: quitar los ya guardados para no duplicarlos al reintentar.
+      setOcrItems(prev => prev.filter(i => !guardados.includes(i)));
+      showModal({ type: 'error', title: 'Error', message: `Se guardaron ${guardados.length} de ${ocrItems.length} gastos. Reintentá con los restantes.` });
     }
   };
 
   const pickImage = async (source) => {
-    if (!OPENROUTER_API_KEY) {
+    if (!iaDisponible(OPENROUTER_API_KEY)) {
       return showModal({
         type: 'warning',
         title: 'API no configurada',
@@ -709,7 +718,7 @@ export default function AgregarScreen() {
                 <Field label="Rep en el mes" dark={dark} flex>
                   <TextInput style={s.input} value={form.cantidad} onChangeText={v => set('cantidad', v)} keyboardType="number-pad" placeholderTextColor={dark ? '#475569' : '#94A3B8'} />
                 </Field>
-                <Field label="Periodo en meses" dark={dark} flex>
+                <Field label="Periodo en meses (0 = indefinido)" dark={dark} flex>
                   <TextInput style={s.input} value={form.cuotas} onChangeText={v => set('cuotas', v)} keyboardType="number-pad" placeholderTextColor={dark ? '#475569' : '#94A3B8'} />
                 </Field>
               </Row>

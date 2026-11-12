@@ -1,13 +1,20 @@
 import { parsePrecio, formatPrecioEuropeo, getCurrencySymbol } from './formatters';
-import { gastoEntraEsteMes, getSingleCuotaBillingIndex, getCuotasRestantes } from './cuotas';
+import { gastoEntraEsteMes, getSingleCuotaBillingIndex, getCuotasRestantes, costoMensual } from './cuotas';
 
-// Costo que un gasto aporta al mes seleccionado.
-// Fijo: precio × cantidad. Crédito multi-cuota: precio / cuotas. Resto: precio.
-export function getCostoMes(gasto) {
-  if (gasto.isFijo) return parsePrecio(gasto.precio) * (parseInt(gasto.cantidad) || 1);
-  if (gasto.tipo === 'credito' && Number(gasto.cuotas) > 1)
-    return parsePrecio(gasto.precio) / Number(gasto.cuotas);
-  return parsePrecio(gasto.precio);
+// Costo que un gasto aporta al mes seleccionado (función única, ver cuotas.costoMensual).
+// Con mydata aplica la regla de "la última cuota absorbe el centavo".
+export function getCostoMes(gasto, mydata, mesSel) {
+  let restantes;
+  if (mydata && !gasto.isFijo && Number(gasto.cuotas) > 1) {
+    let r = Number(getCuotasRestantes(gasto, mydata));
+    if (!isNaN(r) && mesSel) {
+      // V-01: restantes del mes visto = restantes de hoy - meses de distancia.
+      const hoy = new Date();
+      r -= (mesSel.anio * 12 + mesSel.mes) - (hoy.getFullYear() * 12 + hoy.getMonth());
+    }
+    if (!isNaN(r)) restantes = r;
+  }
+  return costoMensual(gasto, restantes);
 }
 
 // Filtra los gastos que aplican al mes dado (mesSel = { mes: 0-11, anio: YYYY }).
@@ -48,6 +55,8 @@ export function getGastosMes(gastos, mesSel, mydata) {
       if (targetIndex === hoyIndex) return gastoEntraEsteMes(g, mydata);
       return true;
     }
+    // V-02: no-crédito en cuotas se proyecta mes a mes (igual que costoMensual divide).
+    if (cuotas > 1) return targetIndex >= compraIndex && targetIndex < compraIndex + cuotas;
     return compraIndex === targetIndex;
   });
 
@@ -65,11 +74,11 @@ export function getGastosMes(gastos, mesSel, mydata) {
 
 // Suma precio por moneda usando getCostoMes.
 // Retorna { ARS: 284500, USD: 25, ... }
-export function calcularTotalesPorMoneda(gastos) {
+export function calcularTotalesPorMoneda(gastos, mydata, mesSel) {
   const totales = {};
   gastos.forEach(g => {
     const moneda = g.moneda || 'ARS';
-    totales[moneda] = (totales[moneda] || 0) + getCostoMes(g);
+    totales[moneda] = (totales[moneda] || 0) + getCostoMes(g, mydata, mesSel);
   });
   return totales;
 }
@@ -89,7 +98,11 @@ export function getRangoMeses(mesSel, cantidad) {
 // Formato compacto para KPI chips: "$284k", "US$1,2M", etc.
 export function formatAmountShort(amount, moneda = 'ARS') {
   const sym = getCurrencySymbol(moneda);
-  if (amount >= 1_000_000) return `${sym}${(amount / 1_000_000).toFixed(1)}M`;
-  if (amount >= 1_000) return `${sym}${Math.round(amount / 1_000)}k`;
+  const neg = amount < 0 ? '-' : '';
+  const abs = Math.abs(amount);
+  const dec = (n) => n.toFixed(1).replace('.', ',').replace(/,0$/, '');
+  // 999.500 redondea a 1000k: se promueve a M.
+  if (abs >= 999_500) return `${neg}${sym}${dec(abs / 1_000_000)}M`;
+  if (abs >= 1_000) return `${neg}${sym}${Math.round(abs / 1_000)}k`;
   return formatPrecioEuropeo(amount, moneda);
 }

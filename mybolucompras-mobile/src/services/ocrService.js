@@ -1,6 +1,7 @@
 import { MEDIOS_DE_PAGO } from '../constants/catalogos';
 
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+import { parseMontoBancario } from './notificaciones/montos';
+import { aiFetch } from '../lib/aiClient';
 
 const buildPrompt = (medios) =>
   `Extraé datos de este ticket en JSON.
@@ -20,33 +21,19 @@ Respondé SOLO JSON. No inventes campos.`;
 export async function scanReceiptWithAI(base64Image, apiKey, mediosHabilitados) {
   const medios = mediosHabilitados?.length > 0 ? mediosHabilitados : MEDIOS_DE_PAGO;
 
-  const response = await fetch(OPENROUTER_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`,
-      'HTTP-Referer': 'https://mybolucompras.app', // Opcional para OpenRouter
-      'X-Title': 'Budget Buddy', // Opcional para OpenRouter
-    },
-    body: JSON.stringify({
-      model: 'openai/gpt-4o-mini',
-      messages: [
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: buildPrompt(medios) },
-            {
-              type: 'image_url',
-              image_url: {
-                url: `data:image/jpeg;base64,${base64Image}`
-              }
-            }
-          ]
-        }
-      ],
-      temperature: 0.1,
-    }),
-  });
+  const response = await aiFetch({
+    model: 'openai/gpt-4o-mini',
+    messages: [
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: buildPrompt(medios) },
+          { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${base64Image}` } },
+        ],
+      },
+    ],
+    temperature: 0.1,
+  }, apiKey);
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
@@ -68,17 +55,11 @@ export async function scanReceiptWithAI(base64Image, apiKey, mediosHabilitados) 
   }
 
   const result = {};
+  // M22: "1.500" son miles, no 1,5; misma regla que las notificaciones.
   const cleanPrice = (val) => {
     if (!val) return null;
-    let s = String(val).replace(/\s/g, ''); // Quitar espacios
-    // Si tiene puntos y comas, asumimos formato 1.234,56
-    if (s.includes('.') && s.includes(',')) {
-      s = s.replace(/\./g, '').replace(',', '.');
-    } else if (s.includes(',')) {
-      // Si solo tiene coma, asumimos 1234,56
-      s = s.replace(',', '.');
-    }
-    return s;
+    const n = parseMontoBancario(val);
+    return n > 0 ? String(n) : null;
   };
 
   const rawPrecio = cleanPrice(parsed.precio || parsed.total || parsed.monto);

@@ -128,6 +128,9 @@ export default function EditarGastoScreen({ route, navigation }) {
     if (!form.objeto.trim()) {
       return showModal({ type: 'warning', title: 'Campo requerido', message: 'Ingresá el objeto del gasto.' });
     }
+    if (!(Number(form.precio) > 0)) {
+      return showModal({ type: 'warning', title: 'Precio inválido', message: 'Ingresá un precio mayor a 0.' });
+    }
     try {
       const sharedWith = (!isAlreadyShared && sharedUser) ? { userId: sharedUser.id, mode: shareMode, nombre: sharedUser.nombre || sharedUser.email } : null;
       await editarMutation.mutateAsync({
@@ -136,8 +139,7 @@ export default function EditarGastoScreen({ route, navigation }) {
           ...form,
           compartidoConNombre: gasto.compartidoConNombre || null,
           compartidoConUserId: gasto.compartidoConUserId || null,
-          pagado: gasto.pagado ?? false,
-          cuotas: parseInt(form.cuotas) || 1,
+          cuotas: form.isFijo ? (parseInt(form.cuotas) || 0) : (parseInt(form.cuotas) || 1),
           cantidad: parseInt(form.cantidad) || 1,
           precio: Number(form.precio),
         },

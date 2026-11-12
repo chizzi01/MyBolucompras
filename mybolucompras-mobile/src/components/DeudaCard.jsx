@@ -6,6 +6,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, spacing, radius, typography } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { getCuotasRestantes, gastoEntraEsteMes } from '../utils/cuotas';
+import { getCurrencySymbol } from '../utils/formatters';
 
 const MEDIO_ICON_MAP = {
   'Visa':             { lib: 'fa5', name: 'cc-visa' },
@@ -58,7 +59,7 @@ const fmt = (n) =>
 
 function CompensacionBanner({ compensacion, dark }) {
   const { esAcreedor, totalCompensado, totalACobrar, totalADeberles, montoNeto, moneda, esUnoAUno } = compensacion;
-  const sym = moneda === 'ARS' ? '$' : moneda;
+  const sym = getCurrencySymbol(moneda);
 
   let label, iconName, iconColor;
 
@@ -201,7 +202,7 @@ const DeudaCard = memo(function DeudaCard({ deuda, mydata, compensacion, onMarkP
     minimumFractionDigits: 2, maximumFractionDigits: 2,
   }).format(deuda.monto);
 
-  const simbolo = deuda.moneda === 'ARS' ? '$' : deuda.moneda;
+  const simbolo = getCurrencySymbol(deuda.moneda);
 
   const ultimoRecordatorio = useMemo(() => {
     if (!deuda.ultimoRecordatorio) return null;

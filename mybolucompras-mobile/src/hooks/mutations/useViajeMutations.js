@@ -34,6 +34,7 @@ export function useViajeMutations() {
       queryClient.invalidateQueries({ queryKey: ['viaje', id] });
       queryClient.invalidateQueries({ queryKey: ['gastos'] });
       queryClient.invalidateQueries({ queryKey: ['viaje_pagos', id] });
+      queryClient.invalidateQueries({ queryKey: ['viaje-gastos'] }); // B11
     },
   });
 

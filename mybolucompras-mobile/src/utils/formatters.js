@@ -50,6 +50,8 @@ export function parsePrecio(valor) {
   if (typeof valor === 'number') return isNaN(valor) ? 0 : valor;
   if (!valor) return 0;
   const limpio = String(valor).replace(/\$|\s/g, '').trim();
+  // T-08: "1.500" / "12.345.678" son miles; "1500.00" y "1.5" son decimales.
+  if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(limpio)) return Number(limpio.replace(/\./g, ''));
   if (/^\d+(\.\d+)?$/.test(limpio)) return Number(limpio);
   return Number(limpio.replace(/\./g, '').replace(',', '.')) || 0;
 }

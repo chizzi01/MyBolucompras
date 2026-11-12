@@ -38,13 +38,12 @@ describe('parsearNotificacion', () => {
     expect(parseConIA).toHaveBeenCalledTimes(1);
   });
 
-  test('sin apiKey y sin plantilla, no llama a la IA y devuelve null', async () => {
-    const resultado = await parsearNotificacion({
+  test('sin apiKey y sin plantilla, no llama a la IA y lanza sinApiKey (queda en cola)', async () => {
+    await expect(parsearNotificacion({
       titulo: 'Compraste $2.450 en COTO',
       texto: 'con tu tarjeta',
       apiKey: null,
-    });
-    expect(resultado).toBeNull();
+    })).rejects.toMatchObject({ sinApiKey: true });
     expect(parseConIA).not.toHaveBeenCalled();
   });
 });

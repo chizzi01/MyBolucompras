@@ -30,6 +30,8 @@ export function useViajeNotasMutations(viajeId) {
     onError: (_, __, ctx) => {
       queryClient.setQueryData(['viaje-checklist', viajeId], ctx.prev);
     },
+    // B10: re-sincroniza con el server (toggle concurrente de varios usuarios).
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['viaje-checklist', viajeId] }),
   });
 
   const eliminarItem = useMutation({

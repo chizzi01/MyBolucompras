@@ -2,9 +2,54 @@ const FCM_PROJECT_ID = 'mybolucompras'
 const FCM_ENDPOINT = `https://fcm.googleapis.com/v1/projects/${FCM_PROJECT_ID}/messages:send`
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token'
 
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+
+// Solo la app nativa llama a esta función (sin navegador), así que no se
+// habilita CORS abierto: sin Allow-Origin un sitio web no puede invocarla.
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+const MAX_TITLE = 120
+const MAX_BODY = 400
+
+// El llamador debe tener una relación real con el destinatario: ser él mismo,
+// compartir una deuda/gasto o participar del mismo viaje. Evita que cualquier
+// usuario autenticado empuje texto arbitrario a un tercero.
+async function puedeNotificar(admin: any, callerId: string, targetId: string): Promise<boolean> {
+  if (callerId === targetId) return true
+
+  const { data: deuda } = await admin
+    .from('deudores')
+    .select('id')
+    .eq('user_id', targetId)
+    .eq('compartido_con_user_id', callerId)
+    .limit(1)
+  if (deuda?.length) return true
+
+  const { data: gasto } = await admin
+    .from('gastos')
+    .select('id')
+    .eq('user_id', targetId)
+    .eq('compartido_con_user_id', callerId)
+    .limit(1)
+  if (gasto?.length) return true
+
+  const { data: mios } = await admin
+    .from('viaje_participantes')
+    .select('viaje_id')
+    .eq('user_id', callerId)
+  const viajeIds = (mios ?? []).map((r: any) => r.viaje_id)
+  if (viajeIds.length) {
+    const { data: comun } = await admin
+      .from('viaje_participantes')
+      .select('viaje_id')
+      .eq('user_id', targetId)
+      .in('viaje_id', viajeIds)
+      .limit(1)
+    if (comun?.length) return true
+  }
+  return false
 }
 
 function base64url(input: Uint8Array | string): string {
@@ -84,14 +129,50 @@ Deno.serve(async (req) => {
   if (!authHeader?.startsWith('Bearer ')) {
     return new Response('Unauthorized', { status: 401, headers: corsHeaders })
   }
+  const jwt = authHeader.slice(7)
+
+  const admin = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+  )
+
+  // Valida el JWT contra Auth: antes solo se miraba el prefijo "Bearer ", así
+  // que la anon key pública alcanzaba para llamar a la función.
+  const { data: userData, error: authError } = await admin.auth.getUser(jwt)
+  const caller = userData?.user
+  if (authError || !caller) {
+    return new Response('Unauthorized', { status: 401, headers: corsHeaders })
+  }
 
   try {
-    const { token, title, body, data } = await req.json()
+    // El body trae `token` por compatibilidad con clientes viejos; se ignora:
+    // el token FCM se resuelve en el servidor a partir de `userId`.
+    const { userId, title, body, data } = await req.json()
 
+    if (!userId || typeof userId !== 'string') {
+      return new Response(
+        JSON.stringify({ error: 'userId is required' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      )
+    }
+
+    if (!(await puedeNotificar(admin, caller.id, userId))) {
+      return new Response(
+        JSON.stringify({ error: 'forbidden' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      )
+    }
+
+    const { data: perfil } = await admin
+      .from('profiles')
+      .select('fcm_token')
+      .eq('id', userId)
+      .maybeSingle()
+    const token = perfil?.fcm_token
     if (!token) {
       return new Response(
-        JSON.stringify({ error: 'token is required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        JSON.stringify({ error: 'no token for user', tokenInvalid: false }),
+        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       )
     }
 
@@ -104,7 +185,10 @@ Deno.serve(async (req) => {
     const fcmPayload = {
       message: {
         token,
-        notification: { title: title ?? '', body: body ?? '' },
+        notification: {
+          title: String(title ?? '').slice(0, MAX_TITLE),
+          body: String(body ?? '').slice(0, MAX_BODY),
+        },
         android: {
           priority: 'HIGH',
           notification: {
@@ -136,6 +220,7 @@ Deno.serve(async (req) => {
       console.error('[FCM] Error:', JSON.stringify(result))
       const fcmStatus = result.error?.status
       const tokenInvalid = fcmStatus === 'NOT_FOUND' || fcmStatus === 'UNREGISTERED'
+      if (tokenInvalid) await admin.from('profiles').update({ fcm_token: null }).eq('id', userId)
       return new Response(
         JSON.stringify({ error: result.error?.message ?? 'FCM error', tokenInvalid }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },

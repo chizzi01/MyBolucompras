@@ -41,11 +41,15 @@ function conLock(fn) {
   return resultado;
 }
 
+function nuevoId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 function encolarNotificacion(entrada) {
   return conLock(async () => {
     const raw = await AsyncStorage.getItem(QUEUE_KEY);
     const cola = leerColaCruda(raw);
-    cola.push(entrada);
+    cola.push({ id: nuevoId(), ...entrada });
     await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(cola));
   });
 }
@@ -56,6 +60,38 @@ function leerYVaciarCola() {
     const cola = leerColaCruda(raw);
     await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify([]));
     return cola;
+  });
+}
+
+// Lectura NO destructiva: la cola solo se achica con `resolverCola`, una vez
+// que cada entrada se persistió o se descartó a propósito. Si el proceso
+// falla a mitad (sin red, sesión vencida, app matada), las entradas siguen
+// en disco y se reintentan en la próxima pasada. Las entradas viejas sin id
+// reciben uno acá.
+function leerCola() {
+  return conLock(async () => {
+    const raw = await AsyncStorage.getItem(QUEUE_KEY);
+    const cola = leerColaCruda(raw);
+    let cambio = false;
+    for (const e of cola) {
+      if (!e.id) { e.id = nuevoId(); cambio = true; }
+    }
+    if (cambio) await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(cola));
+    return cola;
+  });
+}
+
+// Saca de la cola las entradas resueltas (`quitarIds`) y actualiza el
+// contador de intentos de las que fallaron (`intentos`: { id: n }). Lo que se
+// encoló mientras se procesaba queda intacto.
+function resolverCola({ quitarIds = [], intentos = {} }) {
+  return conLock(async () => {
+    const raw = await AsyncStorage.getItem(QUEUE_KEY);
+    const quitar = new Set(quitarIds);
+    const cola = leerColaCruda(raw)
+      .filter(e => !quitar.has(e.id))
+      .map(e => (intentos[e.id] != null ? { ...e, intentos: intentos[e.id] } : e));
+    await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(cola));
   });
 }
 
@@ -106,6 +142,8 @@ export const notificationListenerBridge = {
   tienePermiso,
   abrirAjustesDePermiso,
   leerYVaciarCola,
+  leerCola,
+  resolverCola,
   encolarNotificacion,
   encolarDesdeHeadless,
   QUEUE_KEY,

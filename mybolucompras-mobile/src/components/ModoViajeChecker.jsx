@@ -30,22 +30,25 @@ export default function ModoViajeChecker() {
       }
 
       if (!viaje || vencido) {
-        actualizar.mutateAsync({ modoViajeActivo: false, modoViajeViajeId: null });
+        // B2: sin catch, un fallo de red era rechazo no manejado.
+        actualizar.mutateAsync({ modoViajeActivo: false, modoViajeViajeId: null }).catch(() => {});
         return;
       }
 
       if (mydata.modoViajeViajeId && !redirectedRef.current) {
         const viajeId = mydata.modoViajeViajeId;
+        let timer;
         const tryNavigate = () => {
           if (redirectedRef.current) return;
           if (navigationRef.isReady()) {
             redirectedRef.current = true;
             navigate('ViajeDetail', { viajeId });
           } else {
-            setTimeout(tryNavigate, 150);
+            timer = setTimeout(tryNavigate, 150);
           }
         };
         tryNavigate();
+        return () => clearTimeout(timer);
       }
       return;
     }

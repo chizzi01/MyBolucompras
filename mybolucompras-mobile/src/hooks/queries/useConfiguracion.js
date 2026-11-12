@@ -28,6 +28,8 @@ export function useConfiguracion() {
     // todavía no llegó el dato real — dataUpdatedAt sigue en 0 hasta el
     // primer fetch exitoso, así que es el indicador confiable de "todavía
     // estoy mostrando el placeholder, no el dato real".
-    loading: !!user && query.dataUpdatedAt === 0,
+    // isError corta el splash eterno si el primer fetch falla (A3); DataGate ofrece reintentar.
+    loading: !!user && query.dataUpdatedAt === 0 && !query.isError,
+    sinDatos: !!user && query.dataUpdatedAt === 0 && query.isError,
   };
 }

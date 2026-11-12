@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import { parsePrecio, toISODate } from '../utils/formatters';
 import { sendPushToUser } from './pushNotificationService';
+import { pagadoDelMes, dividirMonto } from '../utils/cuotas';
 
 export const gastosService = {
   async getAll() {
@@ -25,7 +26,7 @@ export const gastosService = {
     let finalGasto = { ...gasto };
 
     if (sharedWith && sharedWith.mode === 'dividir') {
-      finalGasto.precio = gasto.precio / 2;
+      finalGasto.precio = dividirMonto(parsePrecio(gasto.precio)).creador;
     }
 
     if (sharedWith && sharedWith.nombre) {
@@ -46,77 +47,12 @@ export const gastosService = {
     if (error) throw error;
 
     if (sharedWith && sharedWith.userId) {
-      const nombreCreador = user.user_metadata?.nombre || user.email;
-      const precioBase = parsePrecio(gasto.precio);
-      const precioNum = sharedWith.mode === 'dividir' ? precioBase / 2 : precioBase;
-      const fechaBase = gasto.fecha;
-      const fechaISO = (fechaBase?.includes('/')
-        ? fechaBase.split('/').reverse().join('-')
-        : fechaBase) || toISODate(new Date());
-
-      const otherGasto = {
-        ...finalGasto,
-        objeto: `${finalGasto.objeto} (Compartido por ${nombreCreador})`,
-        compartidoConNombre: nombreCreador,
-        compartidoConUserId: user.id,
-      };
-
-      const deudaCreador = {
-        nombre: sharedWith.nombre,
-        descripcion: gasto.objeto,
-        monto: precioNum,
-        moneda: finalGasto.moneda || 'ARS',
-        medio: finalGasto.medio || null,
-        tipo: finalGasto.tipo || null,
-        es_fijo: false,
-        cuotas: finalGasto.cuotas ?? 1,
-        cantidad: 1,
-        pagado: false,
-        fecha_deuda: fechaISO,
-        fecha_pago: null,
-        compartido_con_nombre: sharedWith.nombre,
-        compartido_con_user_id: sharedWith.userId,
-        es_acreedor: true,
-        user_id: user.id,
-      };
-
-      const deudaOtro = {
-        nombre: nombreCreador,
-        descripcion: gasto.objeto,
-        monto: precioNum,
-        moneda: finalGasto.moneda || 'ARS',
-        medio: finalGasto.medio || null,
-        tipo: finalGasto.tipo || null,
-        es_fijo: false,
-        cuotas: finalGasto.cuotas ?? 1,
-        cantidad: 1,
-        pagado: false,
-        fecha_deuda: fechaISO,
-        fecha_pago: null,
-        compartido_con_nombre: nombreCreador,
-        compartido_con_user_id: user.id,
-        es_acreedor: false,
-        user_id: sharedWith.userId,
-      };
-
-      const [
-        { error: gastoOtroError },
-        { error: deudaCreadorError },
-        { error: deudaOtroError },
-      ] = await Promise.all([
-        supabase.from('gastos').insert([{ ...mapToDB(otherGasto), user_id: sharedWith.userId }]),
-        supabase.from('deudores').insert([deudaCreador]),
-        supabase.from('deudores').insert([deudaOtro]),
-      ]);
-      if (gastoOtroError) throw gastoOtroError;
-      if (deudaCreadorError) throw deudaCreadorError;
-      if (deudaOtroError) throw deudaOtroError;
-
-      sendPushToUser(sharedWith.userId, {
-        title: '💸 Gasto compartido',
-        body: `${nombreCreador} te compartió: ${gasto.objeto}`,
-        data: { screen: 'Gastos' },
-      });
+      try { await crearEspejo(user, gasto, finalGasto, sharedWith); }
+      catch (e) {
+        // M1/D-06: sin espejo no queda gasto huérfano.
+        await supabase.from('gastos').delete().eq('id', data.id);
+        throw e;
+      }
     }
 
     return mapFromDB(data);
@@ -130,7 +66,7 @@ export const gastosService = {
     let finalGasto = { ...gasto };
 
     if (sharedWith && sharedWith.mode === 'dividir') {
-      finalGasto.precio = gasto.precio / 2;
+      finalGasto.precio = dividirMonto(parsePrecio(gasto.precio)).creador;
     }
 
     if (sharedWith && sharedWith.nombre) {
@@ -163,9 +99,10 @@ export const gastosService = {
 
     if (previo) {
       // Sin esto, cambiar la fecha o las cuotas de un lado dejaba al otro viendo
-      // otra cuota. El monto de las deudas no se toca (puede ser la mitad si se dividió).
+      // otra cuota ni otro monto.
       const nuevo = mapToDB(finalGasto);
       const comunes = { cuotas: nuevo.cuotas, tipo: nuevo.tipo, medio: nuevo.medio, moneda: nuevo.moneda };
+      const montoDeuda = nuevo.precio; // deuda.monto == precio del gasto (mitad si se dividió)
       const objetoOriginal = (previo.objeto || '').replace(/ \(Compartido por .*\)$/, '');
       const [{ error: copiaError }, { error: deudasError }] = await Promise.all([
         supabase
@@ -174,38 +111,20 @@ export const gastosService = {
           .eq('user_id', otroUserId)
           .eq('compartido_con_user_id', user.id)
           .eq('fecha', previo.fecha)
-          .eq('precio', previo.precio),
+          .gte('precio', previo.precio - 0.011).lte('precio', previo.precio),
         supabase
           .from('deudores')
-          .update({ ...comunes, fecha_deuda: nuevo.fecha })
+          .update({ ...comunes, fecha_deuda: nuevo.fecha, monto: montoDeuda })
           .or(`and(user_id.eq.${user.id},compartido_con_user_id.eq.${otroUserId}),and(user_id.eq.${otroUserId},compartido_con_user_id.eq.${user.id})`)
           .eq('fecha_deuda', previo.fecha)
+          .gte('monto', previo.precio - 0.011).lte('monto', previo.precio)
           .eq('descripcion', objetoOriginal),
       ]);
       if (copiaError) throw copiaError;
       if (deudasError) throw deudasError;
     }
 
-    if (sharedWith && sharedWith.userId) {
-      const nombreCreador = user.user_metadata?.nombre || user.email;
-
-      const otherGasto = {
-        ...finalGasto,
-        objeto: `${finalGasto.objeto} (Compartido por ${nombreCreador})`,
-        compartidoConNombre: nombreCreador,
-        compartidoConUserId: user.id,
-      };
-
-      await supabase
-        .from('gastos')
-        .insert([{ ...mapToDB(otherGasto), user_id: sharedWith.userId }]);
-
-      sendPushToUser(sharedWith.userId, {
-        title: '💸 Gasto compartido',
-        body: `${nombreCreador} te compartió: ${gasto.objeto}`,
-        data: { screen: 'Gastos' },
-      });
-    }
+    if (sharedWith && sharedWith.userId) await crearEspejo(user, gasto, finalGasto, sharedWith);
 
     return mapFromDB(data);
   },
@@ -236,11 +155,13 @@ export const gastosService = {
 
     const today = toISODate(new Date());
 
-    const { error } = await supabase
-      .from('gastos')
-      .update({ pagado: true, fecha_pago: today })
-      .eq('id', id);
+    const { data: previo, error: prevError } = await supabase
+      .from('gastos').select('pagado, fecha_pago').eq('id', id).single();
+    if (prevError) throw prevError;
+    const { data: own, error } = await supabase
+      .from('gastos').update({ pagado: true, fecha_pago: today }).eq('id', id).select('id');
     if (error) throw error;
+    if (!own?.length) throw new Error('No se pudo marcar el gasto como pagado');
 
     const otroUserId = gastoActual.compartidoConUserId;
     if (!otroUserId || !user) return;
@@ -248,34 +169,22 @@ export const gastosService = {
     const precio = gastoActual.precioNum;
     let fechaISO = gastoActual.fecha;
     if (fechaISO?.includes('/')) fechaISO = fechaISO.split('/').reverse().join('-');
+    const upd = { pagado: true, fecha_pago: today };
 
-    await Promise.all([
-      // Gasto del otro usuario — sin filtro pagado=false para que el re-marcado mensual funcione.
-      // fecha acota al gasto correspondiente cuando hay varios con el mismo precio.
-      supabase
-        .from('gastos')
-        .update({ pagado: true, fecha_pago: today })
-        .eq('user_id', otroUserId)
-        .eq('compartido_con_user_id', user.id)
-        .eq('precio', precio)
-        .eq('fecha', fechaISO),
-      // Mi deuda relacionada (si existe)
-      supabase
-        .from('deudores')
-        .update({ pagado: true, fecha_pago: today })
-        .eq('user_id', user.id)
-        .eq('compartido_con_user_id', otroUserId)
-        .eq('monto', precio)
-        .eq('fecha_deuda', fechaISO),
-      // Deuda del otro usuario relacionada
-      supabase
-        .from('deudores')
-        .update({ pagado: true, fecha_pago: today })
-        .eq('user_id', otroUserId)
-        .eq('compartido_con_user_id', user.id)
-        .eq('monto', precio)
-        .eq('fecha_deuda', fechaISO),
+    const res = await Promise.all([
+      supabase.from('gastos').update(upd).eq('user_id', otroUserId)
+        .eq('compartido_con_user_id', user.id).eq('precio', precio).eq('fecha', fechaISO),
+      supabase.from('deudores').update(upd).eq('user_id', user.id)
+        .eq('compartido_con_user_id', otroUserId).eq('monto', precio).eq('fecha_deuda', fechaISO),
+      supabase.from('deudores').update(upd).eq('user_id', otroUserId)
+        .eq('compartido_con_user_id', user.id).eq('monto', precio).eq('fecha_deuda', fechaISO),
     ]);
+    const fallo = res.find(r => r.error);
+    if (fallo) {
+      await supabase.from('gastos')
+        .update({ pagado: previo.pagado ?? false, fecha_pago: previo.fecha_pago }).eq('id', id);
+      throw fallo.error;
+    }
 
     sendPushToUser(otroUserId, {
       title: '✅ Pago recibido',
@@ -285,12 +194,85 @@ export const gastosService = {
   },
 };
 
+// Copia del gasto + deudas de ambos lados al compartir (crear y editar).
+async function crearEspejo(user, gasto, finalGasto, sharedWith) {
+  const nombreCreador = user.user_metadata?.nombre || user.email;
+  const precioBase = parsePrecio(gasto.precio);
+  // V-10: el otro paga el piso de la mitad; el creador absorbe el centavo.
+  const precioNum = sharedWith.mode === 'dividir' ? dividirMonto(precioBase).otro : precioBase;
+  const fechaBase = gasto.fecha;
+  const fechaISO = (fechaBase?.includes('/')
+    ? fechaBase.split('/').reverse().join('-')
+    : fechaBase) || toISODate(new Date());
+
+  const otherGasto = {
+    ...finalGasto,
+    precio: precioNum,
+    objeto: `${finalGasto.objeto} (Compartido por ${nombreCreador})`,
+    compartidoConNombre: nombreCreador,
+    compartidoConUserId: user.id,
+  };
+
+  const deudaCreador = {
+    nombre: sharedWith.nombre,
+    descripcion: gasto.objeto,
+    monto: precioNum,
+    moneda: finalGasto.moneda || 'ARS',
+    medio: finalGasto.medio || null,
+    tipo: finalGasto.tipo || null,
+    es_fijo: finalGasto.isFijo ?? false, // V-03
+    cuotas: finalGasto.cuotas ?? 1,
+    cantidad: 1,
+    pagado: false,
+    fecha_deuda: fechaISO,
+    fecha_pago: null,
+    compartido_con_nombre: sharedWith.nombre,
+    compartido_con_user_id: sharedWith.userId,
+    es_acreedor: true,
+    user_id: user.id,
+  };
+
+  const deudaOtro = {
+    nombre: nombreCreador,
+    descripcion: gasto.objeto,
+    monto: precioNum,
+    moneda: finalGasto.moneda || 'ARS',
+    medio: finalGasto.medio || null,
+    tipo: finalGasto.tipo || null,
+    es_fijo: finalGasto.isFijo ?? false, // V-03
+    cuotas: finalGasto.cuotas ?? 1,
+    cantidad: 1,
+    pagado: false,
+    fecha_deuda: fechaISO,
+    fecha_pago: null,
+    compartido_con_nombre: nombreCreador,
+    compartido_con_user_id: user.id,
+    es_acreedor: false,
+    user_id: sharedWith.userId,
+  };
+
+  const [
+    { error: gastoOtroError },
+    { error: deudaCreadorError },
+    { error: deudaOtroError },
+  ] = await Promise.all([
+    supabase.from('gastos').insert([{ ...mapToDB(otherGasto), user_id: sharedWith.userId }]),
+    supabase.from('deudores').insert([deudaCreador]),
+    supabase.from('deudores').insert([deudaOtro]),
+  ]);
+  if (gastoOtroError) throw gastoOtroError;
+  if (deudaCreadorError) throw deudaCreadorError;
+  if (deudaOtroError) throw deudaOtroError;
+
+  sendPushToUser(sharedWith.userId, {
+    title: '💸 Gasto compartido',
+    body: `${nombreCreador} te compartió: ${gasto.objeto}`,
+    data: { screen: 'Gastos' },
+  });
+}
+
 function mapFromDB(row) {
-  const isMultiCuotaCompartida =
-    !row.es_fijo && (row.cuotas ?? 1) > 1 && !!row.compartido_con_user_id;
-  const pagado = isMultiCuotaCompartida && row.pagado && row.fecha_pago
-    ? isSameYearMonth(row.fecha_pago)
-    : (row.pagado ?? false);
+  const pagado = pagadoDelMes(row);
 
   return {
     id: row.id,
@@ -315,13 +297,6 @@ function mapFromDB(row) {
   };
 }
 
-function isSameYearMonth(dateStr) {
-  if (!dateStr) return false;
-  const now = new Date();
-  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  return dateStr.slice(0, 7) === currentMonth;
-}
-
 function mapToDB(gasto) {
   const precioNumerico = parsePrecio(gasto.precio);
   let fechaISO = gasto.fecha;
@@ -342,6 +317,7 @@ function mapToDB(gasto) {
     etiqueta: gasto.etiqueta || null,
     compartido_con_nombre: gasto.compartidoConNombre || null,
     compartido_con_user_id: gasto.compartidoConUserId || null,
-    pagado: gasto.pagado ?? false,
+    // B5: sin `pagado` en el patch no se pisa el estado guardado (en cuotas es por mes).
+    ...(gasto.pagado !== undefined ? { pagado: gasto.pagado } : {}),
   };
 }

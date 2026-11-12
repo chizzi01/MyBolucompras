@@ -26,7 +26,7 @@ export const notificacionesPendientesService = {
     const desde = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { data, error } = await supabase
       .from('notificaciones_pendientes')
-      .select('monto, ultimos4, fecha_detectada, estado')
+      .select('monto, moneda, comercio_raw, ultimos4, fecha_detectada, estado')
       .eq('user_id', user.id)
       .gte('fecha_detectada', desde);
     if (error) throw error;

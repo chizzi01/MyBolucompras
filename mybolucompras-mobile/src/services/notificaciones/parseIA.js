@@ -2,7 +2,8 @@
 // Fallback de parseo cuando ninguna plantilla de reglas matchea. Mismo
 // proveedor que ocrService.js (OpenRouter), pero sobre texto en vez de imagen.
 
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const { aiFetch } = require('../../lib/aiClient');
+const { parseMontoBancario, normalizarMoneda } = require('./montos');
 
 const PROMPT = `Extraé los datos de esta notificación de una app de banco o billetera virtual argentina. Es una notificación de una COMPRA con tarjeta (no un resumen de cuenta, ni un envío/recepción de dinero, ni una promoción).
 Devolvé SOLO este JSON, sin texto adicional ni markdown:
@@ -18,27 +19,24 @@ Si el texto NO es una notificación de compra, respondé exactamente: {"esCompra
 
 async function parseConIA(titulo, texto, apiKey) {
   try {
-    const response = await fetch(OPENROUTER_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-        'HTTP-Referer': 'https://mybolucompras.app',
-        'X-Title': 'Budget Buddy',
-      },
-      body: JSON.stringify({
-        model: 'openai/gpt-4o-mini',
-        messages: [
-          { role: 'user', content: `${PROMPT}\n\nTítulo: ${titulo}\nTexto: ${texto}` },
-        ],
-        temperature: 0.1,
-      }),
-    });
+    const response = await aiFetch({
+      model: 'openai/gpt-4o-mini',
+      messages: [
+        { role: 'user', content: `${PROMPT}
 
+Título: ${titulo}
+Texto: ${texto}` },
+      ],
+      temperature: 0.1,
+    }, apiKey);
+
+    // Un fallo de transporte NO significa "no es una compra": se lanza para que
+    // quien llama reintente en vez de descartar la notificación para siempre.
+    // Solo `null` significa "la IA leyó el texto y no es una compra".
     if (!response.ok) {
       const body = await response.text().catch(() => '');
       console.log('[parseIA] respuesta HTTP no-ok:', response.status, body);
-      return null;
+      throw new Error(`parseIA HTTP ${response.status}`);
     }
 
     const data = await response.json();
@@ -57,8 +55,8 @@ async function parseConIA(titulo, texto, apiKey) {
     if (parsed.esCompra === false || parsed.monto == null) return null;
 
     return {
-      monto: Number(parsed.monto) || 0,
-      moneda: parsed.moneda || 'ARS',
+      monto: parseMontoBancario(parsed.monto),
+      moneda: normalizarMoneda(parsed.moneda),
       comercio_raw: parsed.comercio_raw || null,
       medio: parsed.medio || null,
       tipo: parsed.tipo || null,
@@ -66,7 +64,7 @@ async function parseConIA(titulo, texto, apiKey) {
     };
   } catch (err) {
     console.log('[parseIA] excepción durante el fetch:', err?.message ?? err);
-    return null;
+    throw err;
   }
 }
 

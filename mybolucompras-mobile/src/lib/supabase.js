@@ -43,3 +43,4 @@ export const supabase = missingSupabaseConfig
         detectSessionInUrl: false,
       },
     });
+export const SUPABASE_URL = supabaseUrl;

@@ -98,12 +98,16 @@ export default function GastosScreen({ navigation }) {
     return [...pendientesTag, ...gastosFiltrados];
   }, [gastosFiltrados, pendientes, tabActivo, search]);
 
+  const mostrarError = (e) => showModal({
+    type: 'danger', title: 'No se pudo completar', message: e?.message || 'Error inesperado', confirmText: 'Entendido',
+  });
+
   const handleDelete = (gasto) => {
     showModal({
       type: 'danger',
       title: 'Eliminar gasto',
       message: `¿Eliminar "${gasto.objeto}"?`,
-      onConfirm: () => eliminarMutation.mutate(gasto.id),
+      onConfirm: () => eliminarMutation.mutate(gasto.id, { onError: mostrarError }),
     });
   };
 
@@ -122,7 +126,7 @@ export default function GastosScreen({ navigation }) {
         gasto,
         nombre: user?.user_metadata?.nombre || user?.email || 'Alguien',
         mydata,
-      }),
+      }, { onError: mostrarError }),
     });
   };
 
@@ -137,7 +141,13 @@ export default function GastosScreen({ navigation }) {
         <PendienteGastoCard
           pendiente={item}
           onPress={() => navigation.navigate('Agregar', { pendiente: item })}
-          onDelete={() => descartarPendienteMutation.mutate(item.id)}
+          onDelete={() => showModal({
+            type: 'danger',
+            title: 'Descartar notificación',
+            message: 'Se descarta esta notificación detectada y no se registra como gasto.',
+            confirmText: 'Descartar',
+            onConfirm: () => descartarPendienteMutation.mutate(item.id, { onError: mostrarError }),
+          })}
         />
       );
     }

@@ -8,7 +8,7 @@ import { useDeudas } from '../hooks/queries/useDeudas';
 import { useNotificacionesPendientes } from '../hooks/queries/useNotificacionesPendientes';
 import { useCotizacionDolar } from '../hooks/queries/useCotizacionDolar';
 import { useTheme } from '../context/ThemeContext';
-import { getCuotasRestantes, montoMensualDeuda } from '../utils/cuotas';
+import { getCuotasRestantes, totalesDeudas } from '../utils/cuotas';
 import { getGastosMes, getCostoMes, calcularTotalesPorMoneda, formatAmountShort, getRangoMeses } from '../utils/proyeccion';
 import { parsePrecio, getCurrencySymbol, formatARS, formatPrecioEuropeo } from '../utils/formatters';
 import { colors, spacing, radius, typography, fonts, TAB_BAR_CLEARANCE } from '../constants/theme';
@@ -45,7 +45,9 @@ export default function DashboardScreen({ navigation }) {
 
   const notifBadgeCount = unreadCount + pendientes.length;
 
-  const hoy = new Date();
+  // B1: referencia estable durante el día (antes un Date nuevo por render invalidaba memos).
+  const diaKey = new Date().toDateString();
+  const hoy = useMemo(() => new Date(), [diaKey]);
   const [mesSel, setMesSel] = useState({ mes: hoy.getMonth(), anio: hoy.getFullYear() });
 
   const isHoy = mesSel.mes === hoy.getMonth() && mesSel.anio === hoy.getFullYear();
@@ -67,16 +69,20 @@ export default function DashboardScreen({ navigation }) {
 
   const stats = useMemo(() => {
     const gastosMes = getGastosMes(gastos, mesSel, mydata);
-    const totalesPorMoneda = calcularTotalesPorMoneda(gastosMes);
+    const totalesPorMoneda = calcularTotalesPorMoneda(gastosMes, mydata, mesSel);
 
     const cuotasActivas = gastos.filter(g => {
       if (g.isFijo) return true;
+      if (!(Number(g.cuotas) > 1)) return false; // T-05: un pago único no es una cuota activa
       const r = getCuotasRestantes(g, mydata);
       return r === 'N/A' || r > 0;
     }).length;
 
+    // T-01: sólo se comparan gastos de una misma moneda (ARS si hay, sino la primera).
+    const monedaMasCaro = totalesPorMoneda.ARS != null ? 'ARS' : Object.keys(totalesPorMoneda)[0];
     const masCaro = gastosMes.reduce((max, g) => {
-      const p = getCostoMes(g);
+      if ((g.moneda || 'ARS') !== monedaMasCaro) return max;
+      const p = getCostoMes(g, mydata, mesSel);
       return p > (max?.precio || 0) ? { ...g, precio: p } : max;
     }, null);
 
@@ -84,7 +90,7 @@ export default function DashboardScreen({ navigation }) {
     gastosMes.forEach(g => {
       if (g.moneda !== 'ARS') return;
       const etiq = g.etiqueta || 'Sin etiqueta';
-      porEtiqueta[etiq] = (porEtiqueta[etiq] || 0) + getCostoMes(g);
+      porEtiqueta[etiq] = (porEtiqueta[etiq] || 0) + getCostoMes(g, mydata, mesSel);
     });
     const maxEtiqueta = Math.max(...Object.values(porEtiqueta), 1);
 
@@ -119,11 +125,13 @@ export default function DashboardScreen({ navigation }) {
     const totalComparable = isHoy
       ? gastosMesAnterior
         .filter(g => {
+          // T-02: fijos y cuotas ya cuentan el mes completo en el actual; sólo el gasto variable se corta por día.
+          if (g.isFijo || Number(g.cuotas) > 1) return true;
           const d = parseInt((g.fecha || '').split('/')[0], 10);
           return isNaN(d) || d <= dia;
         })
-        .reduce((sum, g) => sum + getCostoMes(g), 0)
-      : gastosMesAnterior.reduce((sum, g) => sum + getCostoMes(g), 0);
+        .reduce((sum, g) => sum + getCostoMes(g, mydata, mesAnteriorSel), 0)
+      : gastosMesAnterior.reduce((sum, g) => sum + getCostoMes(g, mydata, mesAnteriorSel), 0);
 
     const deltaPct = totalComparable > 0 ? ((totalActual - totalComparable) / totalComparable) * 100 : null;
 
@@ -132,11 +140,13 @@ export default function DashboardScreen({ navigation }) {
       const esActual = idx === rango6.length - 1;
       const total = esActual
         ? totalActual
-        : calcularTotalesPorMoneda(getGastosMes(gastos, m, mydata))[monedaPrincipal] || 0;
+        : calcularTotalesPorMoneda(getGastosMes(gastos, m, mydata), mydata, m)[monedaPrincipal] || 0;
       return { label: MESES_ABR[m.mes], total, esActual };
     });
 
-    const promedio = historial.reduce((sum, h) => sum + h.total, 0) / historial.length;
+    // T-03: el mes en curso está incompleto, no entra en el promedio.
+    const previos = historial.filter(h => !h.esActual);
+    const promedio = previos.length ? previos.reduce((sum, h) => sum + h.total, 0) / previos.length : 0;
 
     // Proyección: sólo el gasto variable (débito/efectivo/crédito de un pago)
     // se extrapola por ritmo diario. Los fijos y las cuotas ya representan el
@@ -147,7 +157,7 @@ export default function DashboardScreen({ navigation }) {
     const gastosMesPrincipal = stats.gastosMes.filter(g => (g.moneda || 'ARS') === monedaPrincipal);
     const fijoYCuotas = gastosMesPrincipal
       .filter(esFijoOCuota)
-      .reduce((sum, g) => sum + getCostoMes(g), 0);
+      .reduce((sum, g) => sum + getCostoMes(g, mydata, mesSel), 0);
     const variableHastaHoy = totalActual - fijoYCuotas;
 
     const proyeccion = isHoy && dia > 0
@@ -165,7 +175,10 @@ export default function DashboardScreen({ navigation }) {
     // gastos en USD se convierten a ARS con la cotización del dólar blue
     // para que también descuenten del disponible.
     const gastoUSD = stats.totalesPorMoneda.USD || 0;
-    const disponible = monedaPrincipal === 'ARS' && mydata.fondos != null
+    // T-04: sin cotización (o con otras monedas sin convertir) no se muestra un disponible engañoso.
+    const sinConvertir = (gastoUSD > 0 && !cotizacionDolar)
+      || Object.entries(stats.totalesPorMoneda).some(([m, v]) => m !== 'ARS' && m !== 'USD' && v > 0);
+    const disponible = monedaPrincipal === 'ARS' && mydata.fondos != null && !sinConvertir
       ? mydata.fondos - totalActual - (gastoUSD * (cotizacionDolar || 0))
       : null;
 
@@ -191,27 +204,19 @@ export default function DashboardScreen({ navigation }) {
       : { mes: mesSel.mes + 1, anio: mesSel.anio };
     const gastosProx = getGastosMes(gastos, proxMesSel, mydata);
     return {
-      totalesPorMoneda: calcularTotalesPorMoneda(gastosProx),
+      totalesPorMoneda: calcularTotalesPorMoneda(gastosProx, mydata, proxMesSel),
       mesNombre: MESES[proxMesSel.mes],
     };
   }, [gastos, mydata, mesSel]);
 
   // Balance neto por moneda: lo que me deben menos lo que debo, en vez de mostrar
   // ambos totales por separado (misma simplificación que la pantalla de Deudores).
-  const deudaNeta = useMemo(() => {
-    const pendientes = deudas.filter(d => !d.pagado);
-    const porMoneda = {};
-    pendientes.forEach(d => {
-      const moneda = d.moneda || 'ARS';
-      if (!porMoneda[moneda]) porMoneda[moneda] = { neto: 0, count: 0 };
-      const monto = montoMensualDeuda(d, mydata);
-      porMoneda[moneda].neto += d.esAcreedor ? monto : -monto;
-      porMoneda[moneda].count += 1;
-    });
-    return porMoneda;
-  }, [deudas, mydata]);
+  const deudaNeta = useMemo(() => totalesDeudas(deudas, mydata), [deudas, mydata]);
 
-  const deudaNetaEntries = Object.entries(deudaNeta).filter(([, v]) => v.count > 0);
+  // [key, { moneda, neto (+ te deben / − debés), count }]
+  const deudaNetaEntries = deudaNeta.map(t => [t.moneda + t.lado, {
+    moneda: t.moneda, neto: t.lado === 'deben' ? t.total : -t.total, count: t.count,
+  }]);
   const hayDeudaNeta = deudaNetaEntries.length > 0;
 
   return (
@@ -307,11 +312,11 @@ export default function DashboardScreen({ navigation }) {
 
             {hayDeudaNeta && (
               <View style={s.deudaNetaStrip}>
-                {deudaNetaEntries.map(([moneda, { neto, count }]) => {
+                {deudaNetaEntries.map(([key, { moneda, neto, count }]) => {
                   const color = neto > 0 ? colors.warning : neto < 0 ? colors.error : colors.accent;
                   const label = neto > 0 ? 'te deben' : neto < 0 ? 'debés' : 'saldado';
                   return (
-                    <View key={moneda}>
+                    <View key={key}>
                       <Text style={[s.totalHeroMiDeuda, { color }]}>
                         {formatPrecioEuropeo(Math.abs(neto), moneda)}
                       </Text>
@@ -402,13 +407,13 @@ export default function DashboardScreen({ navigation }) {
         {!esMesFuturo && hayDeudaNeta && (
           <>
             <Text style={s.section}>Deudas con amigos</Text>
-            {deudaNetaEntries.map(([moneda, { neto, count }]) => {
+            {deudaNetaEntries.map(([key, { moneda, neto, count }]) => {
               const positivo = neto > 0;
               const saldado = neto === 0;
               const accent = saldado ? colors.accent : positivo ? colors.warning : colors.error;
               const cardStyle = saldado ? s.deudaCardSaldada : positivo ? s.deudaCard : s.miDeudaCard;
               return (
-                <View key={moneda} style={cardStyle}>
+                <View key={key} style={cardStyle}>
                   <View style={s.deudaLeft}>
                     <View style={[s.deudaBadge, { backgroundColor: accent }]}>
                       <Ionicons
@@ -424,7 +429,7 @@ export default function DashboardScreen({ navigation }) {
                   {!saldado && (
                     <View style={s.deudaAmounts}>
                       <Text style={[s.deudaAmount, { color: accent }]}>
-                        {moneda === 'ARS' ? '$' : moneda} {new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(neto))}
+                        {getCurrencySymbol(moneda)} {new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(neto))}
                       </Text>
                     </View>
                   )}
