@@ -1,5 +1,7 @@
 jest.mock('../../lib/supabase', () => ({ supabase: { auth: { getSession: jest.fn() }, from: jest.fn(), rpc: jest.fn() } }));
 jest.mock('../pushNotificationService', () => ({ sendPushToUser: jest.fn() }));
+// estos tests cubren el fallback sin RPC
+jest.mock('../../config/features', () => ({ FEATURES: { rpcPagos: false } }));
 import { supabase } from '../../lib/supabase';
 import { deudoresService } from '../deudoresService';
 

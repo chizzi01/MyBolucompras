@@ -222,10 +222,13 @@ export function dividirMonto(total) {
 // (compartidas o no); el pago único es permanente.
 export function pagadoDelMes(row, hoy = new Date()) {
   const porMes = !!row.es_fijo || (row.cuotas ?? 1) > 1;
-  if (!porMes || !row.pagado || !row.fecha_pago) return row.pagado ?? false;
+  if (!porMes || !row.pagado) return row.pagado ?? false;
   // V-04: si se pagó la última cuota (o el último mes del período), queda saldada.
+  // La 1ª cuota de crédito puede caer después de la compra: primera_cuota manda.
   const n = row.cuotas ?? 1;
-  const ini = String(row.fecha_deuda ?? row.fecha ?? '').slice(0, 7);
+  const ini = String(row.primera_cuota || row.fecha_deuda || row.fecha || '').slice(0, 7);
+  // V-08: pagado sin fecha_pago (legacy) = pagado en el mes de inicio, no para siempre.
+  if (!row.fecha_pago) row = { ...row, fecha_pago: `${ini}-01` };
   if (ini.length === 7 && (!row.es_fijo || n > 1) && n > 1) {
     const idx = (ym) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7));
     if (idx(row.fecha_pago.slice(0, 7)) >= idx(ini) + n - 1) return true;

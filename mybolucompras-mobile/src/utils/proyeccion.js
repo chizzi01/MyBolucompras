@@ -10,7 +10,10 @@ export function getCostoMes(gasto, mydata, mesSel) {
     if (!isNaN(r) && mesSel) {
       // V-01: restantes del mes visto = restantes de hoy - meses de distancia.
       const hoy = new Date();
-      r -= (mesSel.anio * 12 + mesSel.mes) - (hoy.getFullYear() * 12 + hoy.getMonth());
+      let dist = (mesSel.anio * 12 + mesSel.mes) - (hoy.getFullYear() * 12 + hoy.getMonth());
+      // V-01: compra post-cierre: hoy no cobra nada, la 1ª cuota es el mes siguiente.
+      if (!gastoEntraEsteMes(gasto, mydata)) dist = Math.max(0, dist - 1);
+      r -= dist;
     }
     if (!isNaN(r)) restantes = r;
   }

@@ -56,3 +56,22 @@ describe('D-08 totalesDeudas', () => {
     expect(r).toEqual([{ moneda: 'ARS', lado: 'deben', total: 2000, count: 2 }]);
   });
 });
+
+describe('V-01/V-04/V-08 menores del Analista', () => {
+  const ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  test('V-01 crédito post-cierre: 33,33 / 33,33 / 33,34 desde el mes siguiente', () => {
+    const g = { precio: 100, cuotas: 3, tipo: 'credito', fecha: fmt(mesesAtras(0)), primeraCuota: ym(mesesAtras(-1)) };
+    const c = [1, 2, 3].map(d => getCostoMes(g, mydata, mes(d)));
+    expect(c).toEqual([33.33, 33.33, 33.34]);
+  });
+  test('V-04 crédito con primera_cuota=ini+1: pagar cuota n-1 no salda', () => {
+    const row = { pagado: true, cuotas: 3, tipo: 'credito', fecha_deuda: `${ym(mesesAtras(2))}-05`,
+      primera_cuota: ym(mesesAtras(1)), fecha_pago: `${ym(mesesAtras(1))}-20` };
+    // hoy = ini+2 = última cuota-1 (cuota 2 de 3): pago del mes pasado no cuenta, no saldada
+    expect(pagadoDelMes(row, hoy)).toBe(false);
+  });
+  test('V-08 pagado sin fecha_pago (legacy) no queda pagado para siempre', () => {
+    const row = { pagado: true, fecha_pago: null, es_fijo: true, fecha_deuda: `${ym(mesesAtras(3))}-01` };
+    expect(pagadoDelMes(row, hoy)).toBe(false);
+  });
+});
