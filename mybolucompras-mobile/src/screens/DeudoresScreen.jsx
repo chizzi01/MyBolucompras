@@ -423,10 +423,11 @@ export default function DeudoresScreen({ navigation }) {
           return (
             <View key={moneda} style={i > 0 && { marginTop: spacing.xs }}>
               <Text
+                numberOfLines={1} adjustsFontSizeToFit
                 style={[i === 0 ? s.heroAmount : s.heroAmountSm, { color }]}
                 accessibilityLabel={`Neto del mes ${neto >= 0 ? 'a favor' : 'en contra'} ${formatTotal(Math.abs(neto))} ${moneda}`}
               >
-                {neto > 0 ? '+ ' : neto < 0 ? '− ' : ''}{sim} {formatTotal(Math.abs(neto))}
+                {neto > 0 ? '+' : neto < 0 ? '-' : ''}{sim} {formatTotal(Math.abs(neto))}
               </Text>
               <View style={s.heroChips}>
                 <View style={[s.heroChip, { backgroundColor: colors.positive + '1F' }]}>
@@ -445,9 +446,9 @@ export default function DeudoresScreen({ navigation }) {
 
       <View style={s.tabsRow}>
         {[
-          { key: 'deudores', icon: 'arrow-down-circle-outline', label: 'Me deben', count: deudoresPendientes.length },
-          { key: 'misdeudas', icon: 'arrow-up-circle-outline', label: 'Debo', count: misDeudas.length },
-          { key: 'pagadas', icon: 'checkmark-done-outline', label: 'Pagadas', count: deudas.filter(d => d.pagado).length },
+          { key: 'deudores', icon: 'arrow-down-circle-outline', label: 'Me deben', color: colors.positive, count: deudoresPendientes.length },
+          { key: 'misdeudas', icon: 'arrow-up-circle-outline', label: 'Debo', color: colors.negative, count: misDeudas.length },
+          { key: 'pagadas', icon: 'checkmark-done-outline', label: 'Pagadas', color: colors.primary, count: deudas.filter(d => d.pagado).length },
         ].map(t => (
           <TouchableOpacity
             key={t.key}
@@ -459,8 +460,13 @@ export default function DeudoresScreen({ navigation }) {
           >
             <Ionicons name={t.icon} size={15} color={tabActivo === t.key ? '#fff' : secundario} />
             <Text style={[s.tabBtnText, tabActivo === t.key && s.tabBtnTextActive]} numberOfLines={1}>
-              {t.label}{t.count > 0 ? ` ${t.count}` : ''}
+              {t.label}
             </Text>
+            {t.count > 0 && (
+              <View style={[s.tabBadge, { backgroundColor: tabActivo === t.key ? '#ffffff33' : t.color + '26' }]}>
+                <Text style={[s.tabBadgeText, { color: tabActivo === t.key ? '#fff' : t.color }]}>{t.count}</Text>
+              </View>
+            )}
           </TouchableOpacity>
         ))}
       </View>
@@ -558,6 +564,8 @@ const styles = (dark) => StyleSheet.create({
   tabBtnActive: { backgroundColor: colors.primary },
   tabBtnText: { fontSize: 13, fontFamily: fonts.semibold, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   tabBtnTextActive: { color: '#fff' },
+  tabBadge: { borderRadius: 99, minWidth: 20, paddingHorizontal: 6, paddingVertical: 1, alignItems: 'center' },
+  tabBadgeText: { fontSize: 12, fontFamily: fonts.bold },
   searchRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
     marginHorizontal: spacing.md, marginBottom: spacing.sm,

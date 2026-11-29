@@ -108,16 +108,14 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
               <View style={[styles.avatar, { backgroundColor: color }]}>
                 <Text style={styles.avatarText}>{p.nombre?.[0]?.toUpperCase()}</Text>
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.nombre, { color: textColor }]}>{p.nombre}</Text>
-                <Text style={[styles.sub, { color: subtextColor }]}>Pagó ${formatMontoEuropeo(p.total)} total</Text>
-              </View>
+              <Text style={[styles.nombre, { color: textColor, flex: 1 }]} numberOfLines={1}>{p.nombre}</Text>
               <Text style={[styles.neto, {
                 color: netoPositive ? colors.positive : p.neto < 0 ? colors.negative : subtextColor,
               }]}>
                 {netoPositive ? '+$' : p.neto < 0 ? '-$' : '$'}{formatMontoEuropeo(Math.abs(p.neto))}
               </Text>
             </View>
+            <Text style={[styles.sub, { color: subtextColor, marginTop: 0, marginBottom: spacing.xs }]}>Pagó ${formatMontoEuropeo(p.total)} total</Text>
             <View style={[styles.barBg, { backgroundColor: barBgColor }]}>
               <View style={[styles.bar, { width: `${(p.total / maxTotal) * 100}%`, backgroundColor: color }]} />
             </View>
