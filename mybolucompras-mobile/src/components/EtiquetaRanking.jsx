@@ -4,8 +4,8 @@ import { colors, fonts, typography } from '../constants/theme';
 import { getCurrencySymbol } from '../utils/formatters';
 
 // Paleta del ranking, por posición (idéntica al mockup). "Otras" va en gris.
-const RANK_COLORS = ['#818CF8', '#34D399', '#60A5FA', '#F59E0B', '#F472B6'];
-const OTRAS_COLOR = '#9691B0';
+const RANK_COLORS = ['#2E9B4F', '#3FB6B0', '#7FA896', '#FF7036', '#9DB5A6'];
+const OTRAS_COLOR = '#7FA896';
 
 // $ 842.300 / US$ 120 — sin decimales, como en el mockup.
 export function fmt0(v, moneda = 'ARS') {

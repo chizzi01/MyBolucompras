@@ -172,7 +172,7 @@ export default function ModoViajeModal({ visible, viaje, onClose }) {
               style={s.iconGradient}
             >
               <Animated.View style={{ transform: iconTransform }}>
-                <Ionicons name="airplane" size={34} color="#fff" />
+                <Ionicons name="airplane" size={34} color={colors.onPrimary} />
               </Animated.View>
             </LinearGradient>
           </View>
@@ -202,7 +202,7 @@ export default function ModoViajeModal({ visible, viaje, onClose }) {
               disabled={loading}
             >
               {loading
-                ? <ActivityIndicator size="small" color="#fff" />
+                ? <ActivityIndicator size="small" color={colors.onPrimary} />
                 : <Text style={s.primaryBtnText}>Confirmar</Text>
               }
             </TouchableOpacity>
@@ -297,7 +297,7 @@ const styles = (dark) => StyleSheet.create({
   },
   primaryBtnText: {
     ...typography.bodyMed,
-    color: '#fff',
+    color: colors.onPrimary,
     fontWeight: '700',
   },
 });

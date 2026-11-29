@@ -91,7 +91,7 @@ export default function ImagenGaleriaModal({
                     />
                     {isSelected && (
                       <View style={styles.checkBadge}>
-                        <Ionicons name="checkmark" size={10} color="#fff" />
+                        <Ionicons name="checkmark" size={10} color={colors.onPrimary} />
                       </View>
                     )}
                   </TouchableOpacity>
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   },
   catActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   catText: { fontSize: 13, color: '#94A3B8' },
-  catTextActive: { color: '#fff', fontWeight: '600' },
+  catTextActive: { color: colors.onPrimary, fontWeight: '600' },
   grid: { marginVertical: spacing.sm },
   gridRow: { gap: 6, marginBottom: 6 },
   thumb: {
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   confirmBtnDisabled: { opacity: 0.4 },
-  confirmText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  confirmText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   clearBtn: { alignItems: 'center', paddingVertical: 10 },
   clearText: { color: '#64748B', fontSize: 13 },
 });

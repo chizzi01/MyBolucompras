@@ -100,7 +100,7 @@ export default function CrearEtiquetaModal({ visible, onClose, onGuardar, existe
               <Text style={s.cancelText}>Cancelar</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[s.primaryBtn, { backgroundColor: colorSel }]} onPress={handleGuardar} activeOpacity={0.85} disabled={saving}>
-              {saving ? <ActivityIndicator size="small" color="#fff" /> : <Text style={s.primaryBtnText}>{editando ? 'Guardar' : 'Crear'}</Text>}
+              {saving ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={s.primaryBtnText}>{editando ? 'Guardar' : 'Crear'}</Text>}
             </TouchableOpacity>
           </View>
         </View>
@@ -225,7 +225,7 @@ const styles = (dark) => StyleSheet.create({
   },
   primaryBtnText: {
     ...typography.bodyMed,
-    color: '#fff',
+    color: colors.onPrimary,
     fontWeight: '700',
   },
 });

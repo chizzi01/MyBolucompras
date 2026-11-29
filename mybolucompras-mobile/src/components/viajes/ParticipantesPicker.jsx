@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, spacing, radius, typography } from '../../constants/theme';
 
-const PARTICIPANT_COLORS = ['#6366F1', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6', '#EC4899'];
 
 // participantes: [{userId, nombre}], currentUserId: string (always included, not removable)
 // selected: uuid[], onChange: (uuid[]) => void
@@ -76,5 +76,5 @@ const styles = StyleSheet.create({
   avatarText: { color: '#fff', fontWeight: '700', fontSize: 15 },
   nombre: { ...typography.bodyMed, flex: 1 },
   btn: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.md },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  btnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
 });

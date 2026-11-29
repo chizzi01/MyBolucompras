@@ -125,7 +125,7 @@ export default function AgregarActividadModal({ visible, onClose, dark, activida
             {!!error && <Text style={styles.error}>{error}</Text>}
 
             <TouchableOpacity style={styles.btn} onPress={handleGuardar} disabled={saving}>
-              {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>{isEditing ? 'Guardar cambios' : 'Agregar actividad'}</Text>}
+              {saving ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.btnText}>{isEditing ? 'Guardar cambios' : 'Agregar actividad'}</Text>}
             </TouchableOpacity>
 
             {isEditing && (
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   clearHoraBtn: { paddingHorizontal: spacing.sm, paddingVertical: 8 },
   error: { color: colors.error, fontSize: 13, marginBottom: spacing.sm },
   btn: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginBottom: spacing.sm },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  btnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   deleteBtn: { alignItems: 'center', paddingVertical: 10 },
   cancelBtn: { alignItems: 'center', paddingVertical: 10 },
 });

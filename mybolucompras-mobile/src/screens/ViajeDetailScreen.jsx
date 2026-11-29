@@ -22,7 +22,7 @@ const TABS = [
   { label: 'Notas', icon: 'checkmark-circle-outline' },
   { label: 'Calendario', icon: 'calendar-outline' },
 ];
-const PARTICIPANT_COLORS = ['#6366F1', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6', '#EC4899'];
 const MAX_AVATARS = 4;
 
 export default function ViajeDetailScreen() {
@@ -189,7 +189,7 @@ export default function ViajeDetailScreen() {
           {headerContent}
         </ImageBackground>
       ) : (
-        <LinearGradient colors={['#6366F1', '#4338CA']} style={styles.headerBg}>
+        <LinearGradient colors={['#15472F', colors.background.dark]} style={styles.headerBg}>
           {headerContent}
         </LinearGradient>
       )}

@@ -57,10 +57,10 @@ export default function BiometricLockScreen() {
 
         <TouchableOpacity style={s.btn} onPress={authenticate} disabled={loading} activeOpacity={0.82}>
           {loading ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <>
-              <Ionicons name="finger-print" size={20} color="#fff" />
+              <Ionicons name="finger-print" size={20} color={colors.onPrimary} />
               <Text style={s.btnText}>Desbloquear con huella</Text>
             </>
           )}
@@ -151,7 +151,7 @@ const styles = (dark) => StyleSheet.create({
     marginBottom: spacing.md,
   },
   btnText: {
-    color: '#fff',
+    color: colors.onPrimary,
     fontWeight: '700',
     fontSize: 16,
   },

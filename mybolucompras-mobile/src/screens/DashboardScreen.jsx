@@ -230,6 +230,7 @@ export default function DashboardScreen({ navigation }) {
 
   const text = dark ? colors.text.dark : colors.text.light;
   const text2 = dark ? colors.textSecondary.dark : colors.textSecondary.light;
+  const accent = dark ? colors.primary : colors.text.light;
   const border = dark ? colors.border.dark : colors.border.light;
   const surf = dark ? colors.surface.dark : colors.surface.light;
   const card = { backgroundColor: surf, borderWidth: 1, borderColor: border, borderRadius: radius.lg };
@@ -253,7 +254,7 @@ export default function DashboardScreen({ navigation }) {
               <Ionicons
                 name={notifBadgeCount > 0 ? 'notifications' : 'notifications-outline'}
                 size={20}
-                color={notifBadgeCount > 0 ? '#A5B4FC' : text2}
+                color={notifBadgeCount > 0 ? accent : text2}
               />
               {notifBadgeCount > 0 && (
                 <View style={s.badge}>
@@ -318,7 +319,7 @@ export default function DashboardScreen({ navigation }) {
           accessibilityLabel="Ver reporte completo"
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Ionicons name="stats-chart-outline" size={18} color="#A5B4FC" />
+            <Ionicons name="stats-chart-outline" size={18} color={accent} />
             <Text style={[s.reporteTxt, { color: text }]}>Ver reporte completo</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={text2} />
@@ -353,7 +354,7 @@ export default function DashboardScreen({ navigation }) {
           {!esMesLimite && (
             <TouchableOpacity style={[card, s.tile]} onPress={nextMes} activeOpacity={0.7} accessibilityRole="button">
               <Text style={s.hintTxt}>{prox}, ya comprometido</Text>
-              <Text style={[s.tileNum, { color: '#FBBF24' }]} numberOfLines={1} adjustsFontSizeToFit>{fmt0(comprometidoProx, 'ARS')}</Text>
+              <Text style={[s.tileNum, { color: dark ? colors.warn.dark : colors.warn.light }]} numberOfLines={1} adjustsFontSizeToFit>{fmt0(comprometidoProx, 'ARS')}</Text>
               <Text style={s.hintTxt}>Cuotas y fijos</Text>
             </TouchableOpacity>
           )}
@@ -367,12 +368,12 @@ export default function DashboardScreen({ navigation }) {
               {['ARS', 'USD'].map(m => (
                 <TouchableOpacity
                   key={m}
-                  style={[s.segBtn, monedaEtiq === m && { backgroundColor: '#4F46E5' }]}
+                  style={[s.segBtn, monedaEtiq === m && { backgroundColor: colors.primary }]}
                   onPress={() => setMonedaEtiq(m)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: monedaEtiq === m }}
                 >
-                  <Text style={[s.segTxt, { color: monedaEtiq === m ? '#fff' : text2 }]}>{m}</Text>
+                  <Text style={[s.segTxt, { color: monedaEtiq === m ? colors.onPrimary : text2 }]}>{m}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -564,8 +565,8 @@ const styles = (dark) => StyleSheet.create({
   reporteTxt: { fontSize: 15, fontFamily: fonts.semibold },
   detectadas: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.md },
   detTitulo: { fontSize: 15, fontFamily: fonts.semibold },
-  revisarBtn: { minHeight: 44, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: '#4F46E5', alignItems: 'center', justifyContent: 'center' },
-  revisarTxt: { color: '#fff', fontSize: 14, fontFamily: fonts.semibold },
+  revisarBtn: { minHeight: 44, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  revisarTxt: { color: colors.onPrimary, fontSize: 14, fontFamily: fonts.semibold },
   tiles: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
   tile: { flex: 1, padding: spacing.md, gap: 4 },
   tileNum: { fontSize: 24, fontFamily: fonts.display },
@@ -575,7 +576,7 @@ const styles = (dark) => StyleSheet.create({
   segBtn: { minHeight: 32, minWidth: 48, paddingHorizontal: 12, borderRadius: 9999, alignItems: 'center', justifyContent: 'center' },
   segTxt: { fontSize: 13, fontFamily: fonts.semibold },
   verTodas: { minHeight: 44, justifyContent: 'center' },
-  verTodasTxt: { ...typography.captionMed, color: '#A5B4FC' },
+  verTodasTxt: { ...typography.captionMed, color: colors.primary },
   deudaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 8 },
   avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   avatarTxt: { fontSize: 13, fontFamily: fonts.bold, color: dark ? colors.text.dark : colors.text.light },

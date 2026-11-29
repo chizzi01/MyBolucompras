@@ -106,7 +106,7 @@ export default function EditarViajeModal({ visible, onClose, viaje, dark: darkPr
             {!!error && <Text style={styles.error}>{error}</Text>}
 
             <TouchableOpacity style={styles.btn} onPress={handleGuardar} disabled={saving}>
-              {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Guardar cambios</Text>}
+              {saving ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.btnText}>Guardar cambios</Text>}
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
@@ -131,6 +131,6 @@ const styles = StyleSheet.create({
   fechasRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
   error: { color: colors.error, fontSize: 13, marginBottom: spacing.sm },
   btn: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginBottom: spacing.sm },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  btnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   cancelBtn: { alignItems: 'center', paddingVertical: 10 },
 });

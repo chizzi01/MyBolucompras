@@ -23,7 +23,7 @@ export const pushNotificationService = {
         name: 'Budget Buddy',
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#6366F1',
+        lightColor: '#92FF5F',
         sound: 'default',
         enableVibrate: true,
         showBadge: true,

@@ -76,12 +76,12 @@ function DataGate({ dark, children }) {
 
   if (sinDatos) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? '#0F172A' : '#FFFFFF', padding: 24 }}>
-        <Text style={{ color: dark ? '#F1F5F9' : '#0F172A', fontSize: 16, textAlign: 'center', marginBottom: 16 }}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? colors.background.dark : colors.background.light, padding: 24 }}>
+        <Text style={{ color: dark ? colors.text.dark : colors.text.light, fontSize: 16, textAlign: 'center', marginBottom: 16 }}>
           No se pudieron cargar tus datos. Revisá tu conexión.
         </Text>
-        <Pressable onPress={() => refetch()} style={{ paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12, backgroundColor: '#6366F1' }}>
-          <Text style={{ color: '#FFFFFF', fontWeight: '600' }}>Reintentar</Text>
+        <Pressable onPress={() => refetch()} style={{ paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12, backgroundColor: colors.primary }}>
+          <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>Reintentar</Text>
         </Pressable>
       </View>
     );

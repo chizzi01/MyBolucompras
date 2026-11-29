@@ -169,7 +169,7 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
           const isToday = dia.iso === todayIso;
           const isSelected = dia.iso === selectedIso;
           const chipBg = isSelected ? (isToday ? colors.primary : selectedOtherBg) : surfaceBg;
-          const chipTextColor = isSelected ? '#fff' : textColor;
+          const chipTextColor = isSelected ? colors.onPrimary : textColor;
           const chipSubTextColor = isSelected ? 'rgba(255,255,255,0.8)' : subtextColor;
 
           const inputRange = [(index - 1) * ITEM_WIDTH, index * ITEM_WIDTH, (index + 1) * ITEM_WIDTH];
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   emptyTitle: { ...typography.h3, marginTop: spacing.md, textAlign: 'center' },
   emptySubtitle: { ...typography.body, marginTop: spacing.xs, textAlign: 'center' },
   emptyBtn: { backgroundColor: colors.primary, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: 12, marginTop: spacing.md },
-  emptyBtnText: { color: '#fff', fontWeight: '700' },
+  emptyBtnText: { color: colors.onPrimary, fontWeight: '700' },
   diasStrip: { flexGrow: 0, paddingVertical: spacing.md },
   diasStripContent: { alignItems: 'center' },
   diaChip: { borderRadius: radius.md, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', position: 'relative' },

@@ -190,7 +190,7 @@ const styles = (dark) => StyleSheet.create({
   },
   primaryBtnText: {
     ...typography.bodyMed,
-    color: '#fff',
+    color: colors.onPrimary,
     fontWeight: '700',
   },
 

@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   title: { ...typography.h3 },
   subtitle: { ...typography.caption, marginTop: 2 },
   newBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.full },
-  newBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  newBtnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.sm, marginTop: spacing.md },
   sectionTitle: { ...typography.captionMed, fontSize: 12 },
   empty: { alignItems: 'center', paddingTop: 80, gap: spacing.md },

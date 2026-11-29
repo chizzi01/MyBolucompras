@@ -163,7 +163,7 @@ const DeudaCard = memo(function DeudaCard({ deuda, mydata, onMarkPaid, onDelete,
               hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
               activeOpacity={0.8}
             >
-              <Ionicons name="checkmark-circle-outline" size={16} color={colors.positive} />
+              <Ionicons name="checkmark-circle-outline" size={16} color={(dark ? colors.positiveText.dark : colors.positiveText.light)} />
               <Text style={s.pagarBtnText}>Marcar pagada</Text>
             </TouchableOpacity>
           )}
@@ -202,7 +202,7 @@ const styles = (dark, isPaid) => {
       marginTop: spacing.sm, height: 36, borderRadius: radius.md,
       borderWidth: 1, borderColor: colors.positive,
     },
-    pagarBtnText: { fontSize: 13, fontFamily: fonts.bold, color: colors.positive },
+    pagarBtnText: { fontSize: 13, fontFamily: fonts.bold, color: dark ? colors.positiveText.dark : colors.positiveText.light },
     actionsContainer: {
       position: 'absolute', right: 0, top: 0, bottom: 0,
       flexDirection: 'row', borderRadius: radius.lg, overflow: 'hidden',

@@ -11,7 +11,7 @@ import { viajeGastosService } from '../../services/viajeGastosService';
 import { formatMontoEuropeo } from '../../utils/formatters';
 import { colors, spacing, radius, typography } from '../../constants/theme';
 
-const PARTICIPANT_COLORS = ['#6366F1', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6', '#EC4899'];
 
 export default function ViajeResumenModal({ viaje, visible, onClose }) {
   const { dark } = useTheme();
@@ -186,7 +186,7 @@ export default function ViajeResumenModal({ viaje, visible, onClose }) {
                 activeOpacity={0.85}
               >
                 <Text style={s.detalleBtnText}>Ver detalle completo</Text>
-                <Ionicons name="arrow-forward" size={16} color="#fff" />
+                <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} />
               </TouchableOpacity>
             </ScrollView>
           )}
@@ -284,5 +284,5 @@ const s = StyleSheet.create({
     borderRadius: radius.full, paddingVertical: 13,
     marginTop: spacing.lg,
   },
-  detalleBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  detalleBtnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
 });

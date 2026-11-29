@@ -333,7 +333,7 @@ export default function ConfiguracionScreen({ navigation }) {
                   <Ionicons
                     name={opt.icon}
                     size={20}
-                    color={mode === opt.key ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
+                    color={mode === opt.key ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
                   />
                   <Text style={[s.themeBtnText, mode === opt.key && s.themeBtnTextActive]}>{opt.label}</Text>
                 </TouchableOpacity>
@@ -447,7 +447,7 @@ export default function ConfiguracionScreen({ navigation }) {
               style={[s.saveBtn, { marginTop: spacing.md, flexDirection: 'row', gap: 6 }]}
               onPress={() => { setEtiquetaEditando(null); setModalEtiquetaVisible(true); }}
             >
-              <Ionicons name="add" size={18} color="#fff" />
+              <Ionicons name="add" size={18} color={colors.onPrimary} />
               <Text style={s.saveBtnText}>Nueva etiqueta</Text>
             </TouchableOpacity>
           </View>
@@ -477,7 +477,7 @@ export default function ConfiguracionScreen({ navigation }) {
             />
             <TouchableOpacity style={s.saveBtn} onPress={handleGuardarFondos} disabled={loadingFondos}>
               {loadingFondos
-                ? <ActivityIndicator color="#fff" size="small" />
+                ? <ActivityIndicator color={colors.onPrimary} size="small" />
                 : <Text style={s.saveBtnText}>Actualizar fondos</Text>
               }
             </TouchableOpacity>
@@ -555,7 +555,7 @@ export default function ConfiguracionScreen({ navigation }) {
 
             <TouchableOpacity style={s.saveBtn} onPress={handleGuardarFechas} disabled={loadingFechas}>
               {loadingFechas
-                ? <ActivityIndicator color="#fff" size="small" />
+                ? <ActivityIndicator color={colors.onPrimary} size="small" />
                 : <Text style={s.saveBtnText}>Guardar fechas</Text>
               }
             </TouchableOpacity>
@@ -691,7 +691,7 @@ const styles = (dark) => StyleSheet.create({
     gap: spacing.md,
   },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: '#fff', fontSize: 20, fontWeight: '700' },
+  avatarText: { color: colors.onPrimary, fontSize: 20, fontWeight: '700' },
   profileInfo: { flex: 1 },
   profileNombre: { ...typography.bodyBold, color: dark ? colors.text.dark : colors.text.light },
   profileEmail: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, marginTop: 2 },
@@ -726,7 +726,7 @@ const styles = (dark) => StyleSheet.create({
     justifyContent: 'center',
     marginTop: spacing.xs,
   },
-  saveBtnText: { color: '#fff', fontWeight: '600', fontSize: 15 },
+  saveBtnText: { color: colors.onPrimary, fontWeight: '600', fontSize: 15 },
   themeRow: { flexDirection: 'row', gap: spacing.sm },
   themeBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
@@ -736,7 +736,7 @@ const styles = (dark) => StyleSheet.create({
   },
   themeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   themeBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  themeBtnTextActive: { color: '#fff', fontWeight: '600' },
+  themeBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
   // Pills para medios/bancos
   pillsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   togglePill: {
@@ -749,7 +749,7 @@ const styles = (dark) => StyleSheet.create({
   },
   togglePillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   togglePillText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  togglePillTextActive: { color: '#fff', fontWeight: '600' },
+  togglePillTextActive: { color: colors.onPrimary, fontWeight: '600' },
   // Dropdown moneda
   dropdownList: { borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, borderRadius: radius.md, marginTop: 4, overflow: 'hidden' },
   dropdownItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.md, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: dark ? colors.border.dark : colors.border.light },

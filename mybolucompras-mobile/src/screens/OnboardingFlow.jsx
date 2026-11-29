@@ -375,7 +375,7 @@ const styles = (dark) => StyleSheet.create({
     alignItems: 'center',
     marginTop: spacing.md,
   },
-  primaryBtnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  primaryBtnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   monedaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginBottom: spacing.lg },
   monedaItem: { flex: 1, minWidth: '45%', padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, alignItems: 'center', backgroundColor: dark ? '#0F172A' : '#F8FAFC' },
   monedaItemActive: { borderColor: colors.primary, backgroundColor: colors.primary + '10' },
@@ -397,7 +397,7 @@ const styles = (dark) => StyleSheet.create({
   },
   themeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   themeBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  themeBtnTextActive: { color: '#fff', fontWeight: '600' },
+  themeBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
   bioCard: { padding: spacing.xl, borderRadius: radius.lg, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, alignItems: 'center', gap: spacing.md, marginBottom: spacing.xl, backgroundColor: dark ? '#0F172A' : '#F8FAFC' },
   bioText: { ...typography.body, textAlign: 'center', color: dark ? colors.text.dark : colors.text.light },
 });

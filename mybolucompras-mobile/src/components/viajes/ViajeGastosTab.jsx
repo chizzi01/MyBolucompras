@@ -205,7 +205,7 @@ export default function ViajeGastosTab({ viaje, gastos, onGastoAdded, participan
       />
       {activo && (
         <TouchableOpacity style={styles.fab} onPress={handleAgregarGasto} activeOpacity={0.9}>
-          <Ionicons name="add" size={22} color="#fff" />
+          <Ionicons name="add" size={22} color={colors.onPrimary} />
           <Text style={styles.fabText}>Agregar gasto</Text>
         </TouchableOpacity>
       )}
@@ -268,5 +268,5 @@ const styles = StyleSheet.create({
     shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.45, shadowRadius: 10, elevation: 8,
   },
-  fabText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  fabText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
 });

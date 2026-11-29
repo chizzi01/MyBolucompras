@@ -1,48 +1,58 @@
-// "Modo Previa": fondo casi negro con números grandes en Archivo Black para el
-// tema oscuro, y un equivalente cálido (no el slate frío anterior) para el claro.
-// Índigo/verde de marca se mantienen iguales en los dos modos.
+// Paleta "Signal Lime / Move Green": lima como único acento, verde profundo de
+// fondo, naranja solo para plata que sale. Texto sobre `primary` usa `onPrimary`.
 export const colors = {
-  primary: '#6366F1',
-  primaryLight: '#818CF8',
-  accent: '#10B981',
-  positive: '#10B981', // a mi favor, cobrado (alias de accent)
-  negative: '#EF4444', // debo (alias de error)
-  accentGlow: '#34D399',
-  error: '#EF4444',
-  warning: '#F59E0B',
-  success: '#10B981',
-  info: '#3B82F6',
+  primary: '#92FF5F',
+  primaryLight: '#B8FF94',
+  onPrimary: '#0F3B27', // texto/icono sobre fondo primary
+  accent: '#92FF5F',
+  positive: '#92FF5F', // a mi favor, cobrado: fondos/tintes. Texto: positiveText[modo]
+  negative: '#FF7036', // debo / plata que sale (alias de error)
+  accentGlow: '#B8FF94',
+  error: '#FF7036',
+  warning: '#FF7036',
+  success: '#92FF5F',
+  info: '#BFF2F0',
+  ice: '#BFF2F0',
+  mint: '#CFF1D2',
+  positiveText: {
+    light: '#1E7A3C',
+    dark: '#92FF5F',
+  },
+  warn: { // texto naranja: chico en claro usa el oscuro
+    light: '#B83F14',
+    dark: '#FF7036',
+  },
   background: {
-    light: '#FBF8F3',
-    dark: '#0B0A10',
+    light: '#F7F9F7',
+    dark: '#0F3B27',
   },
   surface: {
     light: '#FFFFFF',
-    dark: '#18151F',
+    dark: '#15472F',
   },
   surfaceSecondary: {
-    light: '#F3EEE4',
-    dark: '#1F1B2B',
+    light: '#E4EEE6',
+    dark: '#0A2A1B',
   },
   text: {
-    light: '#211D2E',
-    dark: '#F3F1FA',
+    light: '#0F3B27',
+    dark: '#F7F9F7',
   },
   textSecondary: {
-    light: '#726C87',
-    dark: '#9691B0',
+    light: '#4F6F5E',
+    dark: '#A9C9B6',
   },
   border: {
-    light: '#E8E1D3',
-    dark: '#2A2740',
+    light: '#DCE8DF',
+    dark: '#2B6148',
   },
   tabBar: {
-    light: '#FFFFFF',
-    dark: '#18151F',
+    light: '#0F3B27',
+    dark: '#0A2A1B',
   },
   glow: {
-    light: 'rgba(99,102,241,0.18)',
-    dark: 'rgba(129,140,248,0.5)',
+    light: 'rgba(15,59,39,0.18)',
+    dark: 'rgba(146,255,95,0.35)',
   },
 };
 

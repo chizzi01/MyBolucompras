@@ -23,7 +23,7 @@ export default function ViajeCard({ viaje, onPress, dark }) {
   const tieneMonto = viaje._total !== undefined;
   const sim = getCurrencySymbol(viaje._moneda || 'ARS');
   const neto = viaje._miNeto ?? 0;
-  const netoColor = neto > 0.5 ? colors.positive : neto < -0.5 ? colors.negative : secundario;
+  const netoColor = neto > 0.5 ? (dark ? colors.positiveText.dark : colors.positiveText.light) : neto < -0.5 ? colors.negative : secundario;
   const netoTxt = neto > 0.5 ? `Te deben ${sim} ${fmt(neto)}` : neto < -0.5 ? `Debés ${sim} ${fmt(neto)}` : 'Estás al día';
   const gastadoTxt = `${sim} ${fmt(viaje._total ?? 0)}${viaje._multiMoneda ? ' *' : ''}`;
 
@@ -89,8 +89,8 @@ export default function ViajeCard({ viaje, onPress, dark }) {
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full, backgroundColor: colors.positive + '22' }}>
-          <Ionicons name="radio-button-on" size={12} color={colors.positive} />
-          <Text style={{ fontSize: 12, fontFamily: fonts.semibold, color: colors.positive }}>Activo</Text>
+          <Ionicons name="radio-button-on" size={12} color={(dark ? colors.positiveText.dark : colors.positiveText.light)} />
+          <Text style={{ fontSize: 12, fontFamily: fonts.semibold, color: (dark ? colors.positiveText.dark : colors.positiveText.light) }}>Activo</Text>
         </View>
       </View>
 

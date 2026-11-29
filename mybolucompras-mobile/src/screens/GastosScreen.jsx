@@ -298,7 +298,7 @@ const styles = (dark) => StyleSheet.create({
     ...typography.captionMed,
     color: dark ? colors.textSecondary.dark : colors.textSecondary.light,
   },
-  mesChipTextActive: { color: '#fff', fontWeight: '600' },
+  mesChipTextActive: { color: colors.onPrimary, fontWeight: '600' },
   tabsRow: {
     flexDirection: 'row',
     marginHorizontal: spacing.md,

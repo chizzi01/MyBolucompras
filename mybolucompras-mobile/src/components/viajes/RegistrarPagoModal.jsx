@@ -57,7 +57,7 @@ export default function RegistrarPagoModal({ visible, onClose, onSuccess, viaje,
           <Text style={[styles.sub, { color: subtextColor }]}>
             {transaccion.deNombre} → {transaccion.haciaNombre}
           </Text>
-          <Text style={[styles.deuda, { color: dark ? '#818CF8' : '#4F46E5' }]}>
+          <Text style={[styles.deuda, { color: dark ? colors.primaryLight : colors.text.light }]}>
             Deuda total: ${formatMontoEuropeo(transaccion.monto)}
           </Text>
 
@@ -81,7 +81,7 @@ export default function RegistrarPagoModal({ visible, onClose, onSuccess, viaje,
             disabled={registrar.isPending}
           >
             {registrar.isPending
-              ? <ActivityIndicator color="#fff" />
+              ? <ActivityIndicator color={colors.onPrimary} />
               : <Text style={styles.btnText}>Confirmar pago</Text>
             }
           </TouchableOpacity>
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md, paddingVertical: 14,
     alignItems: 'center', marginBottom: spacing.sm,
   },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  btnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   cancelBtn: { alignItems: 'center', paddingVertical: 10 },
   error: { color: '#EF4444', fontSize: 13, textAlign: 'center', marginBottom: spacing.sm },
 });

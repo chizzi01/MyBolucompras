@@ -39,12 +39,12 @@ export default function ModoPreviaTabBar({ state, navigation }) {
         <Ionicons
           name={focused ? cfg.on : cfg.off}
           size={25}
-          color={focused ? colors.primary : (dark ? '#6B6785' : '#B7B2C9')}
+          color={focused ? '#92FF5F' : (dark ? '#A9C9B6' : '#B7D3C2')}
         />
         <Text
           style={[
             styles.label,
-            { color: focused ? colors.primary : (dark ? '#6B6785' : '#B7B2C9') },
+            { color: focused ? '#92FF5F' : (dark ? '#A9C9B6' : '#B7D3C2') },
           ]}
         >
           {cfg.label}
@@ -68,7 +68,7 @@ export default function ModoPreviaTabBar({ state, navigation }) {
       <View
         style={[
           styles.pill,
-          { backgroundColor: dark ? 'rgba(24,22,36,0.96)' : '#FFFFFF' },
+          { backgroundColor: dark ? '#0A2A1B' : '#0F3B27' },
           dark ? styles.pillBorderDark : styles.pillBorderLight,
         ]}
       >
@@ -94,7 +94,7 @@ export default function ModoPreviaTabBar({ state, navigation }) {
         accessibilityRole="button"
         accessibilityLabel="Agregar gasto"
       >
-        <Ionicons name="add" size={30} color="#fff" />
+        <Ionicons name="add" size={30} color={colors.onPrimary} />
       </TouchableOpacity>
     </View>
   );
@@ -124,8 +124,8 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 10,
   },
-  pillBorderDark: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  pillBorderLight: { borderWidth: 1, borderColor: '#E8E1D3' },
+  pillBorderDark: { borderWidth: 1, borderColor: '#2B6148' },
+  pillBorderLight: { borderWidth: 1, borderColor: '#0F3B27' },
   group: { flex: 1, flexDirection: 'row', justifyContent: 'space-evenly' },
   fabGap: { width: 74 },
   item: { alignItems: 'center', justifyContent: 'center', gap: 3, minWidth: 52 },

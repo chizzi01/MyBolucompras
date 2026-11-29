@@ -113,7 +113,7 @@ export default function ActualizarCierreModal({ visible, onClose }) {
             </TouchableOpacity>
             <TouchableOpacity style={s.primaryBtn} onPress={handleGuardar} activeOpacity={0.85} disabled={loading}>
               {loading
-                ? <ActivityIndicator size="small" color="#fff" />
+                ? <ActivityIndicator size="small" color={colors.onPrimary} />
                 : <Text style={s.primaryBtnText}>Guardar</Text>
               }
             </TouchableOpacity>
@@ -222,7 +222,7 @@ const styles = (dark) => StyleSheet.create({
   },
   primaryBtnText: {
     ...typography.bodyMed,
-    color: '#fff',
+    color: colors.onPrimary,
     fontWeight: '700',
   },
 });

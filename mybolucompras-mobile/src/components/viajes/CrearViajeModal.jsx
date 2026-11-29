@@ -181,7 +181,7 @@ export default function CrearViajeModal({ visible, onClose }) {
                 onSubmitEditing={handleSearch}
               />
               <TouchableOpacity style={styles.searchBtn} onPress={handleSearch} disabled={searching}>
-                {searching ? <ActivityIndicator color="#fff" size="small" /> : <Ionicons name="search" size={18} color="#fff" />}
+                {searching ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Ionicons name="search" size={18} color={colors.onPrimary} />}
               </TouchableOpacity>
             </View>
 
@@ -217,7 +217,7 @@ export default function CrearViajeModal({ visible, onClose }) {
             {!!error && <Text style={styles.error}>{error}</Text>}
 
             <TouchableOpacity style={styles.btn} onPress={handleCrear} disabled={saving}>
-              {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Crear Viaje</Text>}
+              {saving ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.btnText}>Crear Viaje</Text>}
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full },
   error: { color: colors.error, fontSize: 13, marginBottom: spacing.sm },
   btn: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginBottom: spacing.sm },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  btnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   cancelBtn: { alignItems: 'center', paddingVertical: 10 },
   portadaEmpty: {
     height: 52,

@@ -102,7 +102,7 @@ function PersonaGroupCard({ grupo, compensacion, mydata, onMarkPaid, onMarkAllPa
             ) : <View />}
             {pendientes.length > 1 && (
               <TouchableOpacity style={gs.pagarTodo} onPress={() => onMarkAllPaid(grupo)} activeOpacity={0.8}>
-                <Ionicons name="checkmark-done-outline" size={15} color="#fff" />
+                <Ionicons name="checkmark-done-outline" size={15} color={colors.onPrimary} />
                 <Text style={gs.pagarTodoText}>Pagar todo</Text>
               </TouchableOpacity>
             )}
@@ -160,7 +160,7 @@ const groupStyles = (dark) => ({
     flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, height: 32, borderRadius: radius.md, justifyContent: 'center',
     backgroundColor: colors.positive,
   },
-  pagarTodoText: { fontSize: 12, fontFamily: fonts.bold, color: '#fff' },
+  pagarTodoText: { fontSize: 12, fontFamily: fonts.bold, color: colors.onPrimary },
 });
 
 export default function DeudoresScreen({ navigation }) {
@@ -419,7 +419,7 @@ export default function DeudoresScreen({ navigation }) {
           const debo = totalMisDeudas[moneda] || 0;
           const neto = deben - debo;
           const sim = getCurrencySymbol(moneda);
-          const color = neto > 0 ? colors.positive : neto < 0 ? colors.negative : secundario;
+          const color = neto > 0 ? (dark ? colors.positiveText.dark : colors.positiveText.light) : neto < 0 ? colors.negative : secundario;
           return (
             <View key={moneda} style={i > 0 && { marginTop: spacing.xs }}>
               <Text
@@ -431,8 +431,8 @@ export default function DeudoresScreen({ navigation }) {
               </Text>
               <View style={s.heroChips}>
                 <View style={[s.heroChip, { backgroundColor: colors.positive + '1F' }]}>
-                  <Ionicons name="arrow-down-circle-outline" size={15} color={colors.positive} />
-                  <Text style={[s.heroChipText, { color: colors.positive }]}>Te deben {sim} {formatTotal(deben)}</Text>
+                  <Ionicons name="arrow-down-circle-outline" size={15} color={(dark ? colors.positiveText.dark : colors.positiveText.light)} />
+                  <Text style={[s.heroChipText, { color: (dark ? colors.positiveText.dark : colors.positiveText.light) }]}>Te deben {sim} {formatTotal(deben)}</Text>
                 </View>
                 <View style={[s.heroChip, { backgroundColor: colors.negative + '1F' }]}>
                   <Ionicons name="arrow-up-circle-outline" size={15} color={colors.negative} />
@@ -446,7 +446,7 @@ export default function DeudoresScreen({ navigation }) {
 
       <View style={s.tabsRow}>
         {[
-          { key: 'deudores', icon: 'arrow-down-circle-outline', label: 'Me deben', color: colors.positive, count: deudoresPendientes.length },
+          { key: 'deudores', icon: 'arrow-down-circle-outline', label: 'Me deben', color: (dark ? colors.positiveText.dark : colors.positiveText.light), count: deudoresPendientes.length },
           { key: 'misdeudas', icon: 'arrow-up-circle-outline', label: 'Debo', color: colors.negative, count: misDeudas.length },
           { key: 'pagadas', icon: 'checkmark-done-outline', label: 'Pagadas', color: colors.primary, count: deudas.filter(d => d.pagado).length },
         ].map(t => (
@@ -458,13 +458,13 @@ export default function DeudoresScreen({ navigation }) {
             accessibilityRole="tab"
             accessibilityState={{ selected: tabActivo === t.key }}
           >
-            <Ionicons name={t.icon} size={15} color={tabActivo === t.key ? '#fff' : secundario} />
+            <Ionicons name={t.icon} size={15} color={tabActivo === t.key ? colors.onPrimary : secundario} />
             <Text style={[s.tabBtnText, tabActivo === t.key && s.tabBtnTextActive]} numberOfLines={1}>
               {t.label}
             </Text>
             {t.count > 0 && (
-              <View style={[s.tabBadge, { backgroundColor: tabActivo === t.key ? '#ffffff33' : t.color + '26' }]}>
-                <Text style={[s.tabBadgeText, { color: tabActivo === t.key ? '#fff' : t.color }]}>{t.count}</Text>
+              <View style={[s.tabBadge, { backgroundColor: tabActivo === t.key ? 'rgba(15,59,39,0.15)' : t.color + '26' }]}>
+                <Text style={[s.tabBadgeText, { color: tabActivo === t.key ? colors.onPrimary : t.color }]}>{t.count}</Text>
               </View>
             )}
           </TouchableOpacity>
@@ -536,7 +536,7 @@ const styles = (dark) => StyleSheet.create({
     backgroundColor: colors.positive + '22',
     borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3,
   },
-  pendienteBadgeText: { ...typography.captionMed, color: colors.positive },
+  pendienteBadgeText: { ...typography.captionMed, color: dark ? colors.positiveText.dark : colors.positiveText.light },
   addBtn: {
     backgroundColor: colors.primary, borderRadius: radius.full,
     width: 36, height: 36, alignItems: 'center', justifyContent: 'center',
@@ -563,7 +563,7 @@ const styles = (dark) => StyleSheet.create({
   tabBtn: { flex: 1, flexDirection: 'row', gap: 5, paddingVertical: 9, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 1 },
   tabBtnActive: { backgroundColor: colors.primary },
   tabBtnText: { fontSize: 13, fontFamily: fonts.semibold, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  tabBtnTextActive: { color: '#fff' },
+  tabBtnTextActive: { color: colors.onPrimary },
   tabBadge: { borderRadius: 99, minWidth: 20, paddingHorizontal: 6, paddingVertical: 1, alignItems: 'center' },
   tabBadgeText: { fontSize: 12, fontFamily: fonts.bold },
   searchRow: {

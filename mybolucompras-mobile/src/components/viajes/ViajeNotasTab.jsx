@@ -12,7 +12,7 @@ import { useViajeNotas } from '../../hooks/queries/useViajeNotas';
 import { useViajeNotasMutations } from '../../hooks/mutations/useViajeNotasMutations';
 import { colors, spacing, radius, typography } from '../../constants/theme';
 
-const PARTICIPANT_COLORS = ['#6366F1', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6', '#EC4899'];
 
 export default function ViajeNotasTab({ viaje, dark }) {
   const { user } = useAuth();
@@ -126,7 +126,7 @@ export default function ViajeNotasTab({ viaje, dark }) {
             autoFocus
           />
           <TouchableOpacity style={styles.addBtn} onPress={handleAgregarItem} disabled={agregarItem.isPending}>
-            {agregarItem.isPending ? <ActivityIndicator color="#fff" size="small" /> : <Ionicons name="checkmark" size={18} color="#fff" />}
+            {agregarItem.isPending ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Ionicons name="checkmark" size={18} color={colors.onPrimary} />}
           </TouchableOpacity>
         </View>
       )}
@@ -193,7 +193,7 @@ export default function ViajeNotasTab({ viaje, dark }) {
             autoFocus
           />
           <TouchableOpacity style={styles.addBtn} onPress={handleAgregarNota} disabled={agregarNota.isPending}>
-            {agregarNota.isPending ? <ActivityIndicator color="#fff" size="small" /> : <Ionicons name="checkmark" size={18} color="#fff" />}
+            {agregarNota.isPending ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Ionicons name="checkmark" size={18} color={colors.onPrimary} />}
           </TouchableOpacity>
         </View>
       )}
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
   },
   checklistTabBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   checklistTabText: { fontSize: 12, fontWeight: '600' },
-  checklistTabTextActive: { color: '#fff' },
+  checklistTabTextActive: { color: colors.onPrimary },
   checklistEmpty: { ...typography.body, textAlign: 'center', paddingVertical: spacing.md },
   notaCard: { borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.sm },
   notaHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: 6 },

@@ -515,7 +515,7 @@ export default function AgregarScreen() {
                 setSelectedViajeId(next ? routeViajeId : null);
               }}
             >
-              <Text style={{ color: viajeToggleOn ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light), fontSize: 12, fontWeight: '600' }}>
+              <Text style={{ color: viajeToggleOn ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light), fontSize: 12, fontWeight: '600' }}>
                 {viajeToggleOn ? 'ON' : 'OFF'}
               </Text>
             </TouchableOpacity>
@@ -539,7 +539,7 @@ export default function AgregarScreen() {
                 setSelectedViajeId(next ? viajesActivos[0].id : null);
               }}
             >
-              <Text style={{ color: viajeToggleOn ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light), fontSize: 12, fontWeight: '600' }}>
+              <Text style={{ color: viajeToggleOn ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light), fontSize: 12, fontWeight: '600' }}>
                 {viajeToggleOn ? 'ON' : 'OFF'}
               </Text>
             </TouchableOpacity>
@@ -636,7 +636,7 @@ export default function AgregarScreen() {
                   autoCapitalize="none"
                 />
                 <TouchableOpacity style={s.searchBtn} onPress={handleSearchUser} disabled={searching}>
-                  {searching ? <ActivityIndicator color="#fff" size="small" /> : <Ionicons name="search" size={20} color="#fff" />}
+                  {searching ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Ionicons name="search" size={20} color={colors.onPrimary} />}
                 </TouchableOpacity>
               </View>
             ) : (
@@ -745,10 +745,10 @@ export default function AgregarScreen() {
 
         <TouchableOpacity style={s.btn} onPress={handleGuardar} disabled={loading} activeOpacity={0.85}>
           {loading ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <>
-              <Ionicons name="save-outline" size={20} color="#fff" />
+              <Ionicons name="save-outline" size={20} color={colors.onPrimary} />
               <Text style={s.btnText}>Guardar gasto</Text>
             </>
           )}
@@ -911,7 +911,7 @@ export default function AgregarScreen() {
               </TouchableOpacity>
               
               <TouchableOpacity style={[s.btn, { flex: 1.5 }]} onPress={handleSaveBulk} disabled={loading}>
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={s.btnText}>Guardar {ocrItems.length} gastos</Text>}
+                {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.btnText}>Guardar {ocrItems.length} gastos</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -1053,7 +1053,7 @@ function TipoSelector({ value, onChange, dark, s }) {
             <Ionicons
               name={op.icon}
               size={18}
-              color={activo ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
+              color={activo ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
             />
             <Text style={[s.tipoBtnText, activo && s.tipoBtnTextActive]}>{op.label}</Text>
           </TouchableOpacity>
@@ -1082,7 +1082,7 @@ function FijoSelector({ value, onChange, dark, s }) {
             <Ionicons
               name={op.icon}
               size={18}
-              color={activo ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
+              color={activo ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
             />
             <Text
               style={[s.tipoBtnText, activo && s.tipoBtnTextActive]}
@@ -1251,7 +1251,7 @@ const styles = (dark) => StyleSheet.create({
     color: dark ? colors.textSecondary.dark : colors.textSecondary.light,
   },
   tipoBtnTextActive: {
-    color: '#fff',
+    color: colors.onPrimary,
   },
   btn: {
     backgroundColor: colors.primary,
@@ -1267,7 +1267,7 @@ const styles = (dark) => StyleSheet.create({
     shadowRadius: 8,
     elevation: 4,
   },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  btnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   shareCard: {
     backgroundColor: dark ? colors.surface.dark : '#fff',
     borderRadius: radius.md,
@@ -1281,13 +1281,13 @@ const styles = (dark) => StyleSheet.create({
   sharedInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: dark ? '#0F172A' : '#F8FAFC', padding: 10, borderRadius: radius.md },
   userInfo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   miniAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  miniAvatarText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  miniAvatarText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
   userName: { ...typography.bodyMed, color: dark ? colors.text.dark : colors.text.light },
   modeRow: { flexDirection: 'row', gap: 10, marginTop: spacing.md },
   modeBtn: { flex: 1, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, alignItems: 'center' },
   modeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   modeBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  modeBtnTextActive: { color: '#fff', fontWeight: '600' },
+  modeBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
   recentPill: { backgroundColor: dark ? '#1e293b' : '#F1F5F9', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light },
   recentPillText: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   cuotasPill: {
@@ -1319,7 +1319,7 @@ const styles = (dark) => StyleSheet.create({
     color: dark ? colors.textSecondary.dark : colors.textSecondary.light,
   },
   cuotasPillTextActive: {
-    color: '#fff',
+    color: colors.onPrimary,
     fontWeight: '600',
   },
   dateBtn: {
@@ -1395,7 +1395,7 @@ const styles = (dark) => StyleSheet.create({
   },
   miniTabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   miniTabText: { fontSize: 11, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  miniTabTextActive: { color: '#fff', fontWeight: '700' },
+  miniTabTextActive: { color: colors.onPrimary, fontWeight: '700' },
   viajeBanner: {
     borderWidth: 1, borderRadius: radius.md, padding: spacing.md,
     marginBottom: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm,

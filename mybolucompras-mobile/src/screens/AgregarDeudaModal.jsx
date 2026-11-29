@@ -191,7 +191,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
                   <Ionicons
                     name={op.icon}
                     size={15}
-                    color={activo ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
+                    color={activo ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
                   />
                   <Text style={[s.tipoBtnText, activo && s.tipoBtnTextActive]}>{op.label}</Text>
                 </TouchableOpacity>
@@ -371,8 +371,8 @@ export default function AgregarDeudaModal({ route, navigation }) {
                   />
                   <TouchableOpacity style={s.searchBtn} onPress={handleSearchUser} disabled={searching}>
                     {searching
-                      ? <ActivityIndicator color="#fff" size="small" />
-                      : <Ionicons name="search" size={20} color="#fff" />
+                      ? <ActivityIndicator color={colors.onPrimary} size="small" />
+                      : <Ionicons name="search" size={20} color={colors.onPrimary} />
                     }
                   </TouchableOpacity>
                 </View>
@@ -419,7 +419,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
             activeOpacity={0.85}
           >
             {loading
-              ? <ActivityIndicator color="#fff" />
+              ? <ActivityIndicator color={colors.onPrimary} />
               : <Text style={s.btnText}>{isEditing ? 'Guardar cambios' : 'Agregar deuda'}</Text>
             }
           </TouchableOpacity>
@@ -561,7 +561,7 @@ const styles = (dark) => StyleSheet.create({
   },
   tipoBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tipoBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  tipoBtnTextActive: { color: '#fff', fontWeight: '600' },
+  tipoBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
   cuotasRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: spacing.xs },
   cuotasPill: {
     paddingHorizontal: spacing.sm, paddingVertical: 7,
@@ -571,7 +571,7 @@ const styles = (dark) => StyleSheet.create({
   },
   cuotasPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   cuotasPillText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  cuotasPillTextActive: { color: '#fff', fontWeight: '600' },
+  cuotasPillTextActive: { color: colors.onPrimary, fontWeight: '600' },
   shareCard: {
     backgroundColor: dark ? '#0F172A' : '#F8FAFC',
     borderRadius: radius.md, borderWidth: 1,
@@ -620,5 +620,5 @@ const styles = (dark) => StyleSheet.create({
     shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
   },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  btnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
 });

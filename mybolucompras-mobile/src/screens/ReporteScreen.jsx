@@ -18,12 +18,11 @@ const PERIODOS = [
   { key: 12, label: 'Año' }, { key: 'rango', label: 'Rango' },
 ];
 const PAGOS = ['Crédito', 'Débito', 'Transferencia', 'Efectivo'];
-const PAGO_COLORS = { Crédito: '#818CF8', Débito: '#34D399', Transferencia: '#F59E0B', Efectivo: '#F472B6' };
-const C_FIJO = '#6366F1';
-const C_CUOTA = '#F59E0B';
-const C_VAR = '#34D399';
-const BRAND = '#4F46E5';
-const LINK = '#A5B4FC';
+const PAGO_COLORS = { Crédito: '#2E9B4F', Débito: '#3FB6B0', Transferencia: '#FF7036', Efectivo: '#7FA896' };
+const C_FIJO = '#2E9B4F';
+const C_CUOTA = '#FF7036';
+const C_VAR = '#3FB6B0';
+const BRAND = colors.primary;
 const CHART_H = 140;
 
 const idx = (m) => m.anio * 12 + m.mes;
@@ -48,6 +47,7 @@ export default function ReporteScreen({ navigation }) {
   const { deudas } = useDeudas();
   const { dark } = useTheme();
   const s = styles(dark);
+  const LINK = dark ? colors.primary : colors.text.light;
   const text = dark ? colors.text.dark : colors.text.light;
   const text2 = dark ? colors.textSecondary.dark : colors.textSecondary.light;
 
@@ -403,7 +403,7 @@ export default function ReporteScreen({ navigation }) {
                   <Text style={{ fontSize: 15, fontFamily: fonts.regular, color: text }}>{fmt0(v.c, moneda)}</Text>
                 </View>
                 <View style={[s.track6, { backgroundColor: dark ? colors.border.dark : colors.border.light }]}>
-                  <View style={{ width: `${Math.round((v.c / maxViaje) * 100)}%`, height: 6, borderRadius: 9999, backgroundColor: '#818CF8' }} />
+                  <View style={{ width: `${Math.round((v.c / maxViaje) * 100)}%`, height: 6, borderRadius: 9999, backgroundColor: colors.primary }} />
                 </View>
               </View>
             ))}
@@ -464,6 +464,7 @@ function Sheet({ visible, onClose, title, s, children }) {
 }
 
 function FiltrosSheet({ visible, onClose, dark, s, etiquetas, value, onApply }) {
+  const LINK = dark ? colors.primary : colors.text.light;
   const [draft, setDraft] = useState(value);
   React.useEffect(() => { if (visible) setDraft(value); }, [visible]);
   const text = dark ? colors.text.dark : colors.text.light;
@@ -486,13 +487,14 @@ function FiltrosSheet({ visible, onClose, dark, s, etiquetas, value, onApply }) 
       </ScrollView>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
         <TouchableOpacity style={[s.btn, s.btnGhost, { flex: 1 }]} onPress={() => setDraft({ etiquetas: [], pagos: [] })}><Text style={[s.btnTxt, { color: LINK }]}>Limpiar</Text></TouchableOpacity>
-        <TouchableOpacity style={[s.btn, { flex: 1, backgroundColor: BRAND }]} onPress={() => onApply(draft)}><Text style={[s.btnTxt, { color: '#fff' }]}>Aplicar</Text></TouchableOpacity>
+        <TouchableOpacity style={[s.btn, { flex: 1, backgroundColor: BRAND }]} onPress={() => onApply(draft)}><Text style={[s.btnTxt, { color: colors.onPrimary }]}>Aplicar</Text></TouchableOpacity>
       </View>
     </Sheet>
   );
 }
 
 function RangoSheet({ visible, onClose, dark, s, value, max, onApply }) {
+  const LINK = dark ? colors.primary : colors.text.light;
   const [r, setR] = useState(value);
   React.useEffect(() => { if (visible) setR(value); }, [visible]);
   const text = dark ? colors.text.dark : colors.text.light;
@@ -516,12 +518,13 @@ function RangoSheet({ visible, onClose, dark, s, value, max, onApply }) {
     <Sheet visible={visible} onClose={onClose} title="Rango de meses" s={s}>
       <Row k="desde" label="Desde" />
       <Row k="hasta" label="Hasta" />
-      <TouchableOpacity style={[s.btn, { backgroundColor: BRAND, marginTop: 8 }]} onPress={() => onApply(r)}><Text style={[s.btnTxt, { color: '#fff' }]}>Aplicar</Text></TouchableOpacity>
+      <TouchableOpacity style={[s.btn, { backgroundColor: BRAND, marginTop: 8 }]} onPress={() => onApply(r)}><Text style={[s.btnTxt, { color: colors.onPrimary }]}>Aplicar</Text></TouchableOpacity>
     </Sheet>
   );
 }
 
 const styles = (dark) => {
+  const LINK = dark ? colors.primary : colors.text.light;
   const text = dark ? colors.text.dark : colors.text.light;
   const text2 = dark ? colors.textSecondary.dark : colors.textSecondary.light;
   const surf = dark ? colors.surface.dark : colors.surface.light;
@@ -538,7 +541,7 @@ const styles = (dark) => {
     pillOn: { backgroundColor: BRAND },
     pillOff: { backgroundColor: surf, borderWidth: 1, borderColor: border },
     pillSoft: { backgroundColor: surf2, paddingHorizontal: 12, gap: 8 },
-    filtroBtn: { borderWidth: 1, borderColor: '#818CF8' },
+    filtroBtn: { borderWidth: 1, borderColor: colors.primary },
     pillTxt: { fontSize: 13 },
     dot8: { width: 8, height: 8, borderRadius: 9999 },
     monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -573,13 +576,13 @@ const styles = (dark) => {
     track10: { flex: 1, height: 10, borderRadius: 9999 },
     track6: { height: 6, borderRadius: 9999 },
     topRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12 },
-    verTodos: { marginTop: 8, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: '#818CF8', alignItems: 'center', justifyContent: 'center' },
+    verTodos: { marginTop: 8, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
     backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' },
     sheet: { backgroundColor: surf, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.md, paddingBottom: spacing.lg, gap: 12 },
     grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: border },
     wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     btn: { minHeight: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-    btnGhost: { borderWidth: 1, borderColor: '#818CF8' },
+    btnGhost: { borderWidth: 1, borderColor: colors.primary },
     btnTxt: { fontSize: 15, fontFamily: fonts.bold },
     rangoRow: { flexDirection: 'row', alignItems: 'center' },
   });

@@ -16,7 +16,7 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
   const subtextColor = dark ? colors.textSecondary.dark : colors.textSecondary.light;
   const borderColor = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
   const barBgColor = dark ? '#263347' : '#E2E8F0';
-  const amountColor = dark ? '#818CF8' : '#4F46E5';
+  const amountColor = dark ? colors.primaryLight : colors.text.light;
 
   const { porPersona, liquidacion } = useMemo(
     () => viajeGastosService.calcularBalance(gastos, viaje.participantes, pagos),
