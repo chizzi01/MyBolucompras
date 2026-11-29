@@ -196,7 +196,7 @@ const styles = (dark) => StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
+    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
   },
   actions: {
     flexDirection: 'row',

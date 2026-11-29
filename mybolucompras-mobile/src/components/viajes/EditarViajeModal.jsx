@@ -64,7 +64,7 @@ export default function EditarViajeModal({ visible, onClose, viaje, dark: darkPr
 
   const bg = dark ? colors.background.dark : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
-  const inputBg = dark ? '#0F3B27' : '#F7F9F7';
+  const inputBg = dark ? '#0B3021' : '#F7F9F7';
   const border = dark ? colors.border.dark : colors.border.light;
 
   return (

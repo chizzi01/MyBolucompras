@@ -521,7 +521,7 @@ const styles = (dark) => StyleSheet.create({
     fontWeight: '600',
   },
   otpInput: {
-    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
+    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
     borderWidth: 1.5,
     borderColor: dark ? colors.border.dark : colors.border.light,
     borderRadius: radius.md,
@@ -589,7 +589,7 @@ const styles = (dark) => StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
+    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
     borderRadius: radius.md,

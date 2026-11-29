@@ -18,7 +18,7 @@ export default function ViajeResumenModal({ viaje, visible, onClose }) {
   const navigation = useNavigation();
   const { gastos, pagos, loading } = useViajeDetalle(viaje?.id);
 
-  const bg = dark ? '#0F3B27' : '#fff';
+  const bg = dark ? '#0B3021' : '#fff';
   const surface = dark ? '#15472F' : '#E4EEE6';
   const textPrimary = dark ? colors.text.dark : colors.text.light;
   const textSecondary = dark ? colors.textSecondary.dark : colors.textSecondary.light;

@@ -24,7 +24,7 @@ export const colors = {
   },
   background: {
     light: '#F7F9F7',
-    dark: '#0F3B27',
+    dark: '#0B3021',
   },
   surface: {
     light: '#FFFFFF',
@@ -32,7 +32,7 @@ export const colors = {
   },
   surfaceSecondary: {
     light: '#E4EEE6',
-    dark: '#0A2A1B',
+    dark: '#071F15',
   },
   text: {
     light: '#0F3B27',
@@ -48,7 +48,7 @@ export const colors = {
   },
   tabBar: {
     light: '#0F3B27',
-    dark: '#0A2A1B',
+    dark: '#071F15',
   },
   glow: {
     light: 'rgba(15,59,39,0.18)',

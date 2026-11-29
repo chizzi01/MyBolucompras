@@ -569,7 +569,7 @@ const styles = (dark) => StyleSheet.create({
   searchRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
     marginHorizontal: spacing.md, marginBottom: spacing.sm,
-    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
+    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
     borderRadius: radius.md, borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
     height: 40,

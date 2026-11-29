@@ -65,12 +65,12 @@ const resolveEtiqueta = (nombre, etiquetas = []) => {
 };
 
 function BoardingPassContent({ gasto, precioDisplay, dark }) {
-  const mainBg = dark ? '#0A2A1B' : '#F7F9F7';
-  const titleColor = dark ? '#DCE8DF' : '#0A2A1B';
+  const mainBg = dark ? '#071F15' : '#F7F9F7';
+  const titleColor = dark ? '#DCE8DF' : '#071F15';
   const priceColor = dark ? '#92FF5F' : '#0F3B27';
   const labelColor = dark ? '#92FF5F' : '#92FF5F';
   const dateColor = dark ? '#6F8F7E' : '#6F8F7E';
-  const dividerColor = dark ? '#0F3B27' : '#CFF1D2';
+  const dividerColor = dark ? '#0B3021' : '#CFF1D2';
 
   return (
     <View style={bpStyles.card}>

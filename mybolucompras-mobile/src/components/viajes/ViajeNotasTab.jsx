@@ -117,7 +117,7 @@ export default function ViajeNotasTab({ viaje, dark }) {
       {showItemInput && activo && (
         <View style={styles.inputRow}>
           <TextInput
-            style={[styles.input, { flex: 1, backgroundColor: dark ? '#0F3B27' : '#F7F9F7', borderColor: border, color: textColor }]}
+            style={[styles.input, { flex: 1, backgroundColor: dark ? '#0B3021' : '#F7F9F7', borderColor: border, color: textColor }]}
             placeholder={checklistTab === 'general' ? 'Ej: Protector solar...' : 'Ej: Mi pasaporte...'}
             placeholderTextColor={subtextColor}
             value={nuevoItem}
@@ -184,7 +184,7 @@ export default function ViajeNotasTab({ viaje, dark }) {
       {showNotaInput && activo && (
         <View style={styles.inputRow}>
           <TextInput
-            style={[styles.input, { flex: 1, backgroundColor: dark ? '#0F3B27' : '#F7F9F7', borderColor: border, color: textColor }]}
+            style={[styles.input, { flex: 1, backgroundColor: dark ? '#0B3021' : '#F7F9F7', borderColor: border, color: textColor }]}
             placeholder="Escribe una nota..."
             placeholderTextColor={subtextColor}
             value={nuevaNota}

@@ -68,7 +68,7 @@ export default function ModoPreviaTabBar({ state, navigation }) {
       <View
         style={[
           styles.pill,
-          { backgroundColor: dark ? '#0A2A1B' : '#0F3B27' },
+          { backgroundColor: dark ? '#071F15' : '#0F3B27' },
           dark ? styles.pillBorderDark : styles.pillBorderLight,
         ]}
       >
