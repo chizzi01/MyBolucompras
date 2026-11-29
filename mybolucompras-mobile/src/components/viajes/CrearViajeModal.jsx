@@ -91,7 +91,7 @@ export default function CrearViajeModal({ visible, onClose }) {
 
   const bg = dark ? colors.background.dark : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
-  const inputBg = dark ? '#0B3021' : '#F7F9F7';
+  const inputBg = dark ? '#08261A' : '#F7F9F7';
   const border = dark ? colors.border.dark : colors.border.light;
 
   return (
@@ -129,7 +129,7 @@ export default function CrearViajeModal({ visible, onClose }) {
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
-                style={[styles.portadaEmpty, { borderColor: dark ? '#2B6148' : '#B7D3C2' }]}
+                style={[styles.portadaEmpty, { borderColor: dark ? '#245440' : '#B7D3C2' }]}
                 onPress={() => setShowGaleria(true)}
                 activeOpacity={0.7}
               >

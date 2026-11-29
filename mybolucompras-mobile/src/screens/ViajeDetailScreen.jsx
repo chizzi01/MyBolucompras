@@ -189,7 +189,7 @@ export default function ViajeDetailScreen() {
           {headerContent}
         </ImageBackground>
       ) : (
-        <LinearGradient colors={['#15472F', colors.background.dark]} style={styles.headerBg}>
+        <LinearGradient colors={['#0F3826', colors.background.dark]} style={styles.headerBg}>
           {headerContent}
         </LinearGradient>
       )}

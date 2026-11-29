@@ -35,7 +35,7 @@ export default function PendientesComprasScreen() {
 
       {!loading && pendientes.length === 0 ? (
         <View style={s.empty}>
-          <Ionicons name="checkmark-done-circle-outline" size={48} color={dark ? '#2B6148' : '#B7D3C2'} />
+          <Ionicons name="checkmark-done-circle-outline" size={48} color={dark ? '#245440' : '#B7D3C2'} />
           <Text style={s.emptyText}>No hay compras pendientes de confirmar.</Text>
         </View>
       ) : (

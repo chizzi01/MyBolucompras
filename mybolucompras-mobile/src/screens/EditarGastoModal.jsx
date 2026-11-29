@@ -255,7 +255,7 @@ export default function EditarGastoScreen({ route, navigation }) {
             <Switch
               value={form.isFijo}
               onValueChange={v => set('isFijo', v)}
-              trackColor={{ false: dark ? '#2B6148' : '#B7D3C2', true: colors.primary }}
+              trackColor={{ false: dark ? '#245440' : '#B7D3C2', true: colors.primary }}
               thumbColor="#fff"
             />
           </View>
@@ -414,12 +414,12 @@ const styles = (dark) => StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: spacing.md, borderBottomWidth: 1, borderBottomColor: dark ? colors.border.dark : colors.border.light },
   title: { ...typography.h2, color: dark ? colors.text.dark : colors.text.light },
   scroll: { padding: spacing.md, paddingBottom: spacing.xl },
-  input: { backgroundColor: dark ? '#0B3021' : '#F7F9F7', borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 12, ...typography.body, color: dark ? colors.text.dark : colors.text.light },
+  input: { backgroundColor: dark ? '#08261A' : '#F7F9F7', borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 12, ...typography.body, color: dark ? colors.text.dark : colors.text.light },
   tipoBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     paddingVertical: 12, borderRadius: radius.md, borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
+    backgroundColor: dark ? '#08261A' : '#F7F9F7',
   },
   tipoBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tipoBtnText: { ...typography.bodyMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
@@ -432,7 +432,7 @@ const styles = (dark) => StyleSheet.create({
   shareCard: { backgroundColor: dark ? colors.surface.dark : colors.onPrimary, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, marginVertical: spacing.md },
   shareTitle: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, marginBottom: spacing.sm, textTransform: 'uppercase' },
   searchBtn: { backgroundColor: colors.primary, borderRadius: radius.md, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  sharedInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: dark ? '#0B3021' : '#F7F9F7', padding: 10, borderRadius: radius.md },
+  sharedInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: dark ? '#08261A' : '#F7F9F7', padding: 10, borderRadius: radius.md },
   userInfo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   miniAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   miniAvatarText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
@@ -442,14 +442,14 @@ const styles = (dark) => StyleSheet.create({
   modeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   modeBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   modeBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
-  recentPill: { backgroundColor: dark ? '#15472F' : '#E4EEE6', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light },
+  recentPill: { backgroundColor: dark ? '#0F3826' : '#E4EEE6', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light },
   recentPillText: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  shareCardDisabled: { opacity: 0.8, backgroundColor: dark ? '#15472F' : '#F7F9F7' },
+  shareCardDisabled: { opacity: 0.8, backgroundColor: dark ? '#0F3826' : '#F7F9F7' },
   sharedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary + '20', paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.full },
   sharedBadgeText: { fontSize: 10, fontWeight: '700' },
   paidBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: dark ? '#15472F' : '#E4EEE6',
+    backgroundColor: dark ? '#0F3826' : '#E4EEE6',
     borderRadius: radius.md, padding: spacing.sm + 2,
     marginBottom: spacing.md,
     borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light,

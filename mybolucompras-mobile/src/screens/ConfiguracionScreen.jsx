@@ -581,7 +581,7 @@ export default function ConfiguracionScreen({ navigation }) {
                 value={biometricEnabled}
                 onValueChange={biometricAvailable ? enableBiometric : undefined}
                 disabled={!biometricAvailable}
-                trackColor={{ false: dark ? '#2B6148' : '#B7D3C2', true: colors.primary }}
+                trackColor={{ false: dark ? '#245440' : '#B7D3C2', true: colors.primary }}
                 thumbColor="#fff"
               />
             </View>
@@ -609,7 +609,7 @@ export default function ConfiguracionScreen({ navigation }) {
                 <Switch
                   value={deteccionAutomaticaActiva}
                   onValueChange={handleToggleDeteccionAutomatica}
-                  trackColor={{ false: dark ? '#2B6148' : '#B7D3C2', true: colors.primary }}
+                  trackColor={{ false: dark ? '#245440' : '#B7D3C2', true: colors.primary }}
                   thumbColor="#fff"
                 />
               </View>
@@ -639,7 +639,7 @@ export default function ConfiguracionScreen({ navigation }) {
                 value={mydata.modoViajeActivo}
                 onValueChange={(mydata.modoViajeActivo || viajeParaActivar) ? handleToggleModoViaje : undefined}
                 disabled={!mydata.modoViajeActivo && !viajeParaActivar}
-                trackColor={{ false: dark ? '#2B6148' : '#B7D3C2', true: colors.primary }}
+                trackColor={{ false: dark ? '#245440' : '#B7D3C2', true: colors.primary }}
                 thumbColor="#fff"
               />
             </View>
@@ -707,7 +707,7 @@ const styles = (dark) => StyleSheet.create({
   fondosValue: { color: colors.accent, fontWeight: '700' },
   hint: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, marginBottom: spacing.sm, fontStyle: 'italic' },
   input: {
-    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
+    backgroundColor: dark ? '#08261A' : '#F7F9F7',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
     borderRadius: radius.sm,
@@ -732,7 +732,7 @@ const styles = (dark) => StyleSheet.create({
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 6, paddingVertical: 11, borderRadius: radius.md, borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
+    backgroundColor: dark ? '#08261A' : '#F7F9F7',
   },
   themeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   themeBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
@@ -745,7 +745,7 @@ const styles = (dark) => StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
+    backgroundColor: dark ? '#08261A' : '#F7F9F7',
   },
   togglePillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   togglePillText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
@@ -753,7 +753,7 @@ const styles = (dark) => StyleSheet.create({
   // Dropdown moneda
   dropdownList: { borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, borderRadius: radius.md, marginTop: 4, overflow: 'hidden' },
   dropdownItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.md, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: dark ? colors.border.dark : colors.border.light },
-  dropdownItemActive: { backgroundColor: dark ? '#15472F' : '#E4EEE6' },
+  dropdownItemActive: { backgroundColor: dark ? '#0F3826' : '#E4EEE6' },
   dropdownItemText: { ...typography.body, color: dark ? colors.text.dark : colors.text.light },
   dropdownItemTextActive: { color: colors.primary, fontWeight: '600' },
   // Etiquetas

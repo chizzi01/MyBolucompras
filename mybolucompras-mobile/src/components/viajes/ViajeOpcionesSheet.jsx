@@ -22,7 +22,7 @@ export default function ViajeOpcionesSheet({ visible, onClose, viaje, gastos, on
   const [showImagenGaleria, setShowImagenGaleria] = useState(false);
   const [showEditar, setShowEditar] = useState(false);
 
-  const bg = dark ? '#15472F' : '#fff';
+  const bg = dark ? '#0F3826' : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
   const subtextColor = dark ? colors.textSecondary.dark : colors.textSecondary.light;
 

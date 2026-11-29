@@ -43,7 +43,7 @@ export default function EliminarViajeModal({ visible, onClose, viaje, gastos, on
             Esta acción no se puede deshacer. Se borrarán permanentemente todos los datos, gastos y deudas asociados a este viaje.
           </Text>
 
-          <View style={[styles.summary, { backgroundColor: dark ? '#15472F' : '#F7F9F7' }]}>
+          <View style={[styles.summary, { backgroundColor: dark ? '#0F3826' : '#F7F9F7' }]}>
             <View style={styles.summaryRow}>
               <Text style={[styles.summaryLabel, { color: subtextColor }]}>Nombre del viaje</Text>
               <Text style={[styles.summaryValue, { color: textColor }]}>{viaje?.emoji} {viaje?.titulo}</Text>

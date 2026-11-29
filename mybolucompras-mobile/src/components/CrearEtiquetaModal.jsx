@@ -186,7 +186,7 @@ const styles = (dark) => StyleSheet.create({
   },
   swatchSelected: {
     borderWidth: 3,
-    borderColor: dark ? '#fff' : '#15472F',
+    borderColor: dark ? '#fff' : '#0F3826',
   },
   iconSwatch: {
     width: 34,
@@ -196,7 +196,7 @@ const styles = (dark) => StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
+    backgroundColor: dark ? '#08261A' : '#F7F9F7',
   },
   actions: {
     flexDirection: 'row',
@@ -211,7 +211,7 @@ const styles = (dark) => StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#15472F' : '#E4EEE6',
+    backgroundColor: dark ? '#0F3826' : '#E4EEE6',
   },
   cancelText: {
     ...typography.bodyMed,

@@ -178,7 +178,7 @@ const styles = (dark) => StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: 13,
-    backgroundColor: dark ? '#15472F' : '#F7F9F7',
+    backgroundColor: dark ? '#0F3826' : '#F7F9F7',
     marginBottom: spacing.lg,
     gap: spacing.xs,
   },
@@ -207,7 +207,7 @@ const styles = (dark) => StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#15472F' : '#E4EEE6',
+    backgroundColor: dark ? '#0F3826' : '#E4EEE6',
   },
   cancelText: {
     ...typography.bodyMed,

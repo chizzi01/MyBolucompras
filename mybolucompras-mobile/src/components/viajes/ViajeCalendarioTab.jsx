@@ -51,7 +51,7 @@ function sortActividades(list) {
 export default function ViajeCalendarioTab({ viaje, dark }) {
   const { user } = useAuth();
   const bg = dark ? colors.background.dark : colors.background.light;
-  const surfaceBg = dark ? '#15472F' : '#fff';
+  const surfaceBg = dark ? '#0F3826' : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
   const subtextColor = dark ? colors.textSecondary.dark : colors.textSecondary.light;
 
@@ -67,7 +67,7 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
   const { width: windowWidth } = useWindowDimensions();
   const scrollRef = useRef(null);
   const scrollX = useRef(new Animated.Value(0)).current;
-  const selectedOtherBg = dark ? '#2B6148' : '#0F3B27';
+  const selectedOtherBg = dark ? '#245440' : '#0F3B27';
   const accentText = dark ? colors.positiveText.dark : colors.positiveText.light;
   const sidePadding = (windowWidth - ITEM_WIDTH) / 2;
 

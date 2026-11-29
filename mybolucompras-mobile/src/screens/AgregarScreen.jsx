@@ -592,7 +592,7 @@ export default function AgregarScreen() {
             value={precioDisplay}
             onChangeText={handlePriceChange}
             placeholder={`${getCurrencySymbol(form.moneda)} 0,00`}
-            placeholderTextColor={dark ? '#2B6148' : '#D8CBAE'}
+            placeholderTextColor={dark ? '#245440' : '#D8CBAE'}
             keyboardType="decimal-pad"
             returnKeyType="done"
             autoFocus
@@ -899,7 +899,7 @@ export default function AgregarScreen() {
 
             <View style={s.bulkFooter}>
               <TouchableOpacity 
-                style={[s.btn, { flex: 1, backgroundColor: dark ? '#15472F' : '#E4EEE6' }]} 
+                style={[s.btn, { flex: 1, backgroundColor: dark ? '#0F3826' : '#E4EEE6' }]} 
                 onPress={() => {
                   const total = ocrItems.reduce((acc, curr) => acc + Number(curr.precio), 0);
                   const { items, ...common } = ocrCommonData;
@@ -1239,7 +1239,7 @@ const styles = (dark) => StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
+    backgroundColor: dark ? '#08261A' : '#F7F9F7',
   },
   tipoBtnActive: {
     backgroundColor: colors.primary,
@@ -1278,7 +1278,7 @@ const styles = (dark) => StyleSheet.create({
   },
   shareTitle: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, marginBottom: spacing.sm, textTransform: 'uppercase' },
   searchBtn: { backgroundColor: colors.primary, borderRadius: radius.md, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  sharedInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: dark ? '#0B3021' : '#F7F9F7', padding: 10, borderRadius: radius.md },
+  sharedInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: dark ? '#08261A' : '#F7F9F7', padding: 10, borderRadius: radius.md },
   userInfo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   miniAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   miniAvatarText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
@@ -1288,7 +1288,7 @@ const styles = (dark) => StyleSheet.create({
   modeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   modeBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   modeBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
-  recentPill: { backgroundColor: dark ? '#15472F' : '#E4EEE6', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light },
+  recentPill: { backgroundColor: dark ? '#0F3826' : '#E4EEE6', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light },
   recentPillText: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   cuotasPill: {
     paddingHorizontal: 14,
@@ -1297,7 +1297,7 @@ const styles = (dark) => StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
+    backgroundColor: dark ? '#08261A' : '#F7F9F7',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1376,7 +1376,7 @@ const styles = (dark) => StyleSheet.create({
   bulkItem: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
   bulkFooter: { flexDirection: 'row', gap: 10, marginTop: spacing.md, paddingBottom: 20 },
   bulkCommonSection: {
-    backgroundColor: dark ? '#15472F' : '#F7F9F7',
+    backgroundColor: dark ? '#0F3826' : '#F7F9F7',
     padding: spacing.sm,
     borderRadius: radius.md,
     marginBottom: spacing.md,
@@ -1391,7 +1391,7 @@ const styles = (dark) => StyleSheet.create({
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
     alignItems: 'center',
-    backgroundColor: dark ? '#0B3021' : '#fff',
+    backgroundColor: dark ? '#08261A' : '#fff',
   },
   miniTabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   miniTabText: { fontSize: 11, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },

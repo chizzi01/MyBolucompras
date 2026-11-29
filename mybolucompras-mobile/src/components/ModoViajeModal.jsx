@@ -34,7 +34,7 @@ function TravelSwitch({ value, onValueChange, disabled, dark }) {
       activeOpacity={0.85}
       disabled={disabled}
       onPress={() => onValueChange(!value)}
-      style={[s2.track, { backgroundColor: dark ? '#2B6148' : '#B7D3C2', opacity: disabled ? 0.6 : 1 }]}
+      style={[s2.track, { backgroundColor: dark ? '#245440' : '#B7D3C2', opacity: disabled ? 0.6 : 1 }]}
     >
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: gradientOpacity }]}>
         <LinearGradient
@@ -277,7 +277,7 @@ const styles = (dark) => StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: 12,
-    backgroundColor: dark ? '#15472F' : '#F7F9F7',
+    backgroundColor: dark ? '#0F3826' : '#F7F9F7',
     marginBottom: spacing.lg,
   },
   switchRowActive: {

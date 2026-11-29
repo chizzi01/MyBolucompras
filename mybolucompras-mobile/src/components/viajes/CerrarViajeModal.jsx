@@ -48,7 +48,7 @@ export default function CerrarViajeModal({ visible, onClose, viaje, gastos, onCe
             El viaje quedará archivado. Podrás consultarlo pero no agregar gastos.
           </Text>
 
-          <View style={[styles.summary, { backgroundColor: dark ? '#15472F' : '#F7F9F7' }]}>
+          <View style={[styles.summary, { backgroundColor: dark ? '#0F3826' : '#F7F9F7' }]}>
             <View style={styles.summaryRow}>
               <Text style={[styles.summaryLabel, { color: subtextColor }]}>Total gastado</Text>
               <Text style={[styles.summaryValue, { color: textColor }]}>${totalGastado.toFixed(0)}</Text>

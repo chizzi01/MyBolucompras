@@ -117,7 +117,7 @@ function SwipeableGastoRow({ g, activo, surfaceBg, textColor, subtextColor, bord
             <Text style={[styles.objeto, { color: textColor }]} numberOfLines={1}>{g.objeto}</Text>
             <View style={styles.metaRow}>
               <Text style={[styles.metaText, { color: subtextColor }]}>{g.pagadorNombre}</Text>
-              <View style={[styles.metaDot, { backgroundColor: dark ? '#2B6148' : '#B7D3C2' }]} />
+              <View style={[styles.metaDot, { backgroundColor: dark ? '#245440' : '#B7D3C2' }]} />
               <Text style={[styles.metaText, { color: subtextColor }]}>{splitText}</Text>
             </View>
           </View>
@@ -139,7 +139,7 @@ export default function ViajeGastosTab({ viaje, gastos, onGastoAdded, participan
   const { eliminar } = useViajeGastoMutations(viaje.id);
   const { showModal, modal } = useModal();
   const bg = dark ? colors.background.dark : colors.background.light;
-  const surfaceBg = dark ? '#15472F' : '#fff';
+  const surfaceBg = dark ? '#0F3826' : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
   const subtextColor = dark ? colors.textSecondary.dark : colors.textSecondary.light;
   const borderColor = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';

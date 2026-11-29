@@ -172,7 +172,7 @@ const styles = (dark) => StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#15472F' : '#E4EEE6',
+    backgroundColor: dark ? '#0F3826' : '#E4EEE6',
   },
   cancelText: {
     ...typography.bodyMed,
@@ -257,7 +257,7 @@ const styles = (dark) => StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 14,
     borderRadius: radius.md,
-    backgroundColor: dark ? '#15472F' : '#E4EEE6',
+    backgroundColor: dark ? '#0F3826' : '#E4EEE6',
   },
   sheetCancelText: {
     ...typography.bodyMed,

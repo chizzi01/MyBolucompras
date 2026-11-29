@@ -65,12 +65,12 @@ const resolveEtiqueta = (nombre, etiquetas = []) => {
 };
 
 function BoardingPassContent({ gasto, precioDisplay, dark }) {
-  const mainBg = dark ? '#071F15' : '#F7F9F7';
-  const titleColor = dark ? '#DCE8DF' : '#071F15';
+  const mainBg = dark ? '#051A12' : '#F7F9F7';
+  const titleColor = dark ? '#DCE8DF' : '#051A12';
   const priceColor = dark ? '#92FF5F' : '#0F3B27';
   const labelColor = dark ? '#92FF5F' : '#92FF5F';
   const dateColor = dark ? '#6F8F7E' : '#6F8F7E';
-  const dividerColor = dark ? '#0B3021' : '#CFF1D2';
+  const dividerColor = dark ? '#08261A' : '#CFF1D2';
 
   return (
     <View style={bpStyles.card}>
@@ -232,7 +232,7 @@ export default function GastoCard({ gasto, mydata, onPress, onDelete, onMarkPaid
             />
           ) : (
             <View style={[s.rowContent, !entraEsteMes && s.contentDimmed]}>
-              <CategoryBadge medio={gasto.medio} color={etiquetaObj?.color || (dark ? '#2B6148' : '#D8CBAE')} icono={etiquetaObj?.icono} />
+              <CategoryBadge medio={gasto.medio} color={etiquetaObj?.color || (dark ? '#245440' : '#D8CBAE')} icono={etiquetaObj?.icono} />
               <View style={s.left}>
                 <Text style={s.objeto} numberOfLines={1}>{gasto.objeto}</Text>
                 <View style={s.meta}>
@@ -280,8 +280,8 @@ export default function GastoCard({ gasto, mydata, onPress, onDelete, onMarkPaid
 
 function getCuotasColor(cuotasRest, dark) {
   if (cuotasRest === '∞') return { bg: dark ? '#1a3a2e' : '#D1FAE5', text: '#10B981' };
-  if (cuotasRest === 'N/A') return { bg: dark ? '#15472F' : '#E4EEE6', text: dark ? '#6F8F7E' : '#6F8F7E' };
-  if (cuotasRest <= 0) return { bg: dark ? '#15472F' : '#E4EEE6', text: dark ? '#4F6F5E' : '#6F8F7E' };
+  if (cuotasRest === 'N/A') return { bg: dark ? '#0F3826' : '#E4EEE6', text: dark ? '#6F8F7E' : '#6F8F7E' };
+  if (cuotasRest <= 0) return { bg: dark ? '#0F3826' : '#E4EEE6', text: dark ? '#4F6F5E' : '#6F8F7E' };
   if (cuotasRest === 1) return { bg: dark ? '#2d2010' : '#FEF3C7', text: '#F59E0B' };
   return { bg: dark ? '#1a3a2e' : '#D1FAE5', text: '#10B981' };
 }
@@ -319,7 +319,7 @@ const styles = (dark, isPaidShared) => StyleSheet.create({
   nextMonthBadge: {
     width: 20, height: 20, borderRadius: 10,
     alignItems: 'center', justifyContent: 'center',
-    backgroundColor: dark ? '#15472F' : '#E4EEE6',
+    backgroundColor: dark ? '#0F3826' : '#E4EEE6',
     borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light,
   },
   actionsContainer: {
@@ -352,7 +352,7 @@ const styles = (dark, isPaidShared) => StyleSheet.create({
   },
   sharedBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: dark ? '#15472F' : '#E4EEE6',
+    backgroundColor: dark ? '#0F3826' : '#E4EEE6',
     paddingHorizontal: 8, paddingVertical: 2,
     borderRadius: radius.full, borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,

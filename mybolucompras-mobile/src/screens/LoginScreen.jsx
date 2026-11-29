@@ -204,7 +204,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={[s.otpInput, otpError ? s.otpInputError : null]}
                   placeholder="12345678"
-                  placeholderTextColor={dark ? '#2B6148' : '#B7D3C2'}
+                  placeholderTextColor={dark ? '#245440' : '#B7D3C2'}
                   value={otp}
                   onChangeText={v => { setOtp(v.replace(/\D/g, '')); setOtpError(''); }}
                   keyboardType="number-pad"
@@ -356,7 +356,7 @@ export default function LoginScreen() {
                           s.strengthSegment,
                           i <= strength.segments
                             ? { backgroundColor: strength.color }
-                            : { backgroundColor: dark ? '#15472F' : '#DCE8DF' },
+                            : { backgroundColor: dark ? '#0F3826' : '#DCE8DF' },
                         ]}
                       />
                     ))}
@@ -521,7 +521,7 @@ const styles = (dark) => StyleSheet.create({
     fontWeight: '600',
   },
   otpInput: {
-    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
+    backgroundColor: dark ? '#08261A' : '#F7F9F7',
     borderWidth: 1.5,
     borderColor: dark ? colors.border.dark : colors.border.light,
     borderRadius: radius.md,
@@ -589,7 +589,7 @@ const styles = (dark) => StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: dark ? '#0B3021' : '#F7F9F7',
+    backgroundColor: dark ? '#08261A' : '#F7F9F7',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
     borderRadius: radius.md,

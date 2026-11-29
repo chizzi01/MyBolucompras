@@ -552,7 +552,7 @@ const styles = (dark) => StyleSheet.create({
   totalHeroEmpty: {
     fontSize: 36,
     fontFamily: fonts.display,
-    color: dark ? '#2B6148' : '#DCD3BF',
+    color: dark ? '#245440' : '#DCD3BF',
   },
   circleBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   hintRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
@@ -634,7 +634,7 @@ const styles = (dark) => StyleSheet.create({
   barTrack: {
     flex: 1,
     height: 8,
-    backgroundColor: dark ? '#2B6148' : '#DCE8DF',
+    backgroundColor: dark ? '#245440' : '#DCE8DF',
     borderRadius: 4,
     overflow: 'hidden',
   },

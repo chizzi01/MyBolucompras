@@ -70,7 +70,7 @@ export default function ModoPreviaTabBar({ state, navigation }) {
         onLayout={(e) => setPillH(e.nativeEvent.layout.height)}
         style={[
           styles.pill,
-          { backgroundColor: dark ? '#071F15' : '#0F3B27' },
+          { backgroundColor: dark ? '#051A12' : '#0F3B27' },
           dark ? styles.pillBorderDark : styles.pillBorderLight,
         ]}
       >
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 10,
   },
-  pillBorderDark: { borderWidth: 1, borderColor: '#2B6148' },
+  pillBorderDark: { borderWidth: 1, borderColor: '#245440' },
   pillBorderLight: { borderWidth: 1, borderColor: '#0F3B27' },
   group: { flex: 1, flexDirection: 'row', justifyContent: 'space-evenly' },
   fabGap: { width: 74 },

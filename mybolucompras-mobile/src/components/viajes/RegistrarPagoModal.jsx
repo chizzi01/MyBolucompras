@@ -23,7 +23,7 @@ export default function RegistrarPagoModal({ visible, onClose, onSuccess, viaje,
   const bg = dark ? colors.background.dark : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
   const subtextColor = dark ? colors.textSecondary.dark : colors.textSecondary.light;
-  const inputBg = dark ? '#15472F' : '#F7F9F7';
+  const inputBg = dark ? '#0F3826' : '#F7F9F7';
   const borderColor = dark ? colors.border.dark : colors.border.light;
 
   const registrar = useMutation({

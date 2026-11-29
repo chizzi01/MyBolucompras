@@ -18,8 +18,8 @@ export default function ViajeResumenModal({ viaje, visible, onClose }) {
   const navigation = useNavigation();
   const { gastos, pagos, loading } = useViajeDetalle(viaje?.id);
 
-  const bg = dark ? '#0B3021' : '#fff';
-  const surface = dark ? '#15472F' : '#E4EEE6';
+  const bg = dark ? '#08261A' : '#fff';
+  const surface = dark ? '#0F3826' : '#E4EEE6';
   const textPrimary = dark ? colors.text.dark : colors.text.light;
   const textSecondary = dark ? colors.textSecondary.dark : colors.textSecondary.light;
   const border = dark ? colors.border.dark : colors.border.light;
@@ -49,7 +49,7 @@ export default function ViajeResumenModal({ viaje, visible, onClose }) {
       <View style={s.overlay}>
         <TouchableOpacity style={s.backdrop} activeOpacity={1} onPress={onClose} />
         <View style={[s.sheet, { backgroundColor: bg }]}>
-          <View style={[s.handle, { backgroundColor: dark ? '#2B6148' : '#B7D3C2' }]} />
+          <View style={[s.handle, { backgroundColor: dark ? '#245440' : '#B7D3C2' }]} />
 
           {/* Header */}
           <View style={[s.header, { borderBottomColor: border }]}>

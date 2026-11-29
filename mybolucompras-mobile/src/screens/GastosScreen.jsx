@@ -275,7 +275,7 @@ const styles = (dark) => StyleSheet.create({
   title: { ...typography.h2, color: dark ? colors.text.dark : colors.text.light },
   count: {
     ...typography.captionMed,
-    backgroundColor: dark ? '#15472F' : '#E4EEE6',
+    backgroundColor: dark ? '#0F3826' : '#E4EEE6',
     color: dark ? colors.primaryLight : colors.primary,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -303,7 +303,7 @@ const styles = (dark) => StyleSheet.create({
     flexDirection: 'row',
     marginHorizontal: spacing.md,
     marginBottom: spacing.xs,
-    backgroundColor: dark ? '#15472F' : '#E4EEE6',
+    backgroundColor: dark ? '#0F3826' : '#E4EEE6',
     borderRadius: radius.md,
     padding: 3,
   },

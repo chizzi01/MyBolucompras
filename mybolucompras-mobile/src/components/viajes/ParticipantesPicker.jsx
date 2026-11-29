@@ -13,7 +13,7 @@ const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6
 // selected: uuid[], onChange: (uuid[]) => void
 export default function ParticipantesPicker({ visible, onClose, participantes, selected, onChange, currentUserId, dark }) {
   const insets = useSafeAreaInsets();
-  const bg = dark ? '#15472F' : '#fff';
+  const bg = dark ? '#0F3826' : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
 
   const toggle = (userId) => {

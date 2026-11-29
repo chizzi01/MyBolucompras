@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/BudgetBuddy.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0B3021"
+      "backgroundColor": "#08261A"
     },
     "ios": {
       "supportsTablet": true,
@@ -19,7 +19,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#0B3021"
+        "backgroundColor": "#08261A"
       },
       "edgeToEdgeEnabled": true,
       "softwareKeyboardLayoutMode": "pan",

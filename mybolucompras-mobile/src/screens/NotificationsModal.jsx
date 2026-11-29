@@ -197,7 +197,7 @@ export default function NotificationsModal({ visible, onClose, onRefresh, naviga
               contentContainerStyle={s.list}
               ListEmptyComponent={
                 <View style={s.center}>
-                  <Ionicons name="notifications-off-outline" size={48} color={dark ? '#2B6148' : '#B7D3C2'} />
+                  <Ionicons name="notifications-off-outline" size={48} color={dark ? '#245440' : '#B7D3C2'} />
                   <Text style={s.emptyText}>No tenés notificaciones</Text>
                 </View>
               }

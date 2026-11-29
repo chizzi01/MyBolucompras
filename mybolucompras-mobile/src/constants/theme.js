@@ -23,16 +23,16 @@ export const colors = {
     dark: '#FF7036',
   },
   background: {
-    light: '#F7F9F7',
-    dark: '#0B3021',
+    light: '#EDF3EE',
+    dark: '#08261A',
   },
   surface: {
     light: '#FFFFFF',
-    dark: '#15472F',
+    dark: '#0F3826',
   },
   surfaceSecondary: {
     light: '#E4EEE6',
-    dark: '#071F15',
+    dark: '#051A12',
   },
   text: {
     light: '#0F3B27',
@@ -44,11 +44,11 @@ export const colors = {
   },
   border: {
     light: '#DCE8DF',
-    dark: '#2B6148',
+    dark: '#245440',
   },
   tabBar: {
     light: '#0F3B27',
-    dark: '#071F15',
+    dark: '#051A12',
   },
   glow: {
     light: 'rgba(15,59,39,0.18)',

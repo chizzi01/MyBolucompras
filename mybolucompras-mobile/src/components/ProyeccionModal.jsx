@@ -137,7 +137,7 @@ function ExpenseRow({ gasto, mes, mydata, dark }) {
       alignItems: 'center',
       paddingVertical: spacing.sm,
       borderBottomWidth: 1,
-      borderBottomColor: dark ? '#15472F' : '#E4EEE6',
+      borderBottomColor: dark ? '#0F3826' : '#E4EEE6',
     },
     left: { flex: 1, marginRight: spacing.sm },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },
@@ -256,7 +256,7 @@ const styles = (dark) => StyleSheet.create({
     marginTop: spacing.sm,
     paddingTop: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: dark ? '#15472F' : '#E4EEE6',
+    borderTopColor: dark ? '#0F3826' : '#E4EEE6',
   },
   subtotalItem: {
     alignItems: 'flex-end',
