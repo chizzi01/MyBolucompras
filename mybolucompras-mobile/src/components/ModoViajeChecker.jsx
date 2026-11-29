@@ -9,13 +9,14 @@ import ModoViajeModal from './ModoViajeModal';
 export default function ModoViajeChecker() {
   const { mydata } = useConfiguracion();
   const { actualizar } = useConfiguracionMutations();
-  const { viajesActivos, loading } = useViajes();
+  const { viajesActivos, loading, isError } = useViajes();
   const [candidato, setCandidato] = useState(null);
   const redirectedRef = useRef(false);
 
   useEffect(() => {
     if (!mydata) return;
-    if (loading) return;
+    // isError: sin datos de viajes no se puede decidir (borraría el modo por un fallo de red).
+    if (loading || isError) return;
 
     const today = toISODate(new Date());
     const todayDate = parseISODate(today);
@@ -40,7 +41,8 @@ export default function ModoViajeChecker() {
         let timer;
         const tryNavigate = () => {
           if (redirectedRef.current) return;
-          if (navigationRef.isReady()) {
+          // 'Main' = el navigator anidado (donde vive ViajeDetail) todavía no montó.
+          if (navigationRef.isReady() && navigationRef.getCurrentRoute()?.name !== 'Main') {
             redirectedRef.current = true;
             navigate('ViajeDetail', { viajeId });
           } else {
@@ -65,7 +67,7 @@ export default function ModoViajeChecker() {
       );
       setCandidato(elegido);
     }
-  }, [mydata, viajesActivos, loading]);
+  }, [mydata, viajesActivos, loading, isError]);
 
   return (
     <ModoViajeModal
