@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -18,6 +18,7 @@ const ITEMS = {
 export default function ModoPreviaTabBar({ state, navigation }) {
   const { dark } = useTheme();
   const insets = useSafeAreaInsets();
+  const [pillH, setPillH] = useState(76);
 
   const openAgregar = () => {
     const parent = navigation.getParent();
@@ -66,6 +67,7 @@ export default function ModoPreviaTabBar({ state, navigation }) {
       style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 14) }]}
     >
       <View
+        onLayout={(e) => setPillH(e.nativeEvent.layout.height)}
         style={[
           styles.pill,
           { backgroundColor: dark ? '#071F15' : '#0F3B27' },
@@ -87,7 +89,7 @@ export default function ModoPreviaTabBar({ state, navigation }) {
         style={[
           styles.fab,
           {
-            bottom: Math.max(insets.bottom, 14) + 34,
+            bottom: Math.max(insets.bottom, 14) + (pillH - 62) / 2,
             borderColor: dark ? colors.background.dark : colors.background.light,
           },
         ]}
