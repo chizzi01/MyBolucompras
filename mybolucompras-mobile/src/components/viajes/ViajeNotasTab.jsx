@@ -18,7 +18,7 @@ export default function ViajeNotasTab({ viaje, dark }) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const bg = dark ? colors.background.dark : colors.background.light;
-  const surfaceBg = dark ? '#1E293B' : '#fff';
+  const surfaceBg = dark ? '#15472F' : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
   const subtextColor = dark ? colors.textSecondary.dark : colors.textSecondary.light;
   const border = dark ? colors.border.dark : colors.border.light;
@@ -117,7 +117,7 @@ export default function ViajeNotasTab({ viaje, dark }) {
       {showItemInput && activo && (
         <View style={styles.inputRow}>
           <TextInput
-            style={[styles.input, { flex: 1, backgroundColor: dark ? '#0F172A' : '#F8FAFC', borderColor: border, color: textColor }]}
+            style={[styles.input, { flex: 1, backgroundColor: dark ? '#0F3B27' : '#F7F9F7', borderColor: border, color: textColor }]}
             placeholder={checklistTab === 'general' ? 'Ej: Protector solar...' : 'Ej: Mi pasaporte...'}
             placeholderTextColor={subtextColor}
             value={nuevoItem}
@@ -184,7 +184,7 @@ export default function ViajeNotasTab({ viaje, dark }) {
       {showNotaInput && activo && (
         <View style={styles.inputRow}>
           <TextInput
-            style={[styles.input, { flex: 1, backgroundColor: dark ? '#0F172A' : '#F8FAFC', borderColor: border, color: textColor }]}
+            style={[styles.input, { flex: 1, backgroundColor: dark ? '#0F3B27' : '#F7F9F7', borderColor: border, color: textColor }]}
             placeholder="Escribe una nota..."
             placeholderTextColor={subtextColor}
             value={nuevaNota}

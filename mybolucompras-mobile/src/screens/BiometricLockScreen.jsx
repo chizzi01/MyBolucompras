@@ -109,7 +109,7 @@ const styles = (dark) => StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: dark ? colors.surface.dark : '#EEF2FF',
+    backgroundColor: dark ? colors.surface.dark : '#E4EEE6',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

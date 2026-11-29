@@ -34,7 +34,7 @@ function TravelSwitch({ value, onValueChange, disabled, dark }) {
       activeOpacity={0.85}
       disabled={disabled}
       onPress={() => onValueChange(!value)}
-      style={[s2.track, { backgroundColor: dark ? '#334155' : '#CBD5E1', opacity: disabled ? 0.6 : 1 }]}
+      style={[s2.track, { backgroundColor: dark ? '#2B6148' : '#B7D3C2', opacity: disabled ? 0.6 : 1 }]}
     >
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: gradientOpacity }]}>
         <LinearGradient
@@ -51,7 +51,7 @@ function TravelSwitch({ value, onValueChange, disabled, dark }) {
         ]}
       >
         <Animated.View style={{ transform: [{ rotate: iconRotate }] }}>
-          <Ionicons name="airplane" size={15} color={value ? colors.primary : (dark ? '#64748B' : '#94A3B8')} />
+          <Ionicons name="airplane" size={15} color={value ? colors.primary : (dark ? '#6F8F7E' : '#6F8F7E')} />
         </Animated.View>
       </Animated.View>
     </TouchableOpacity>
@@ -277,7 +277,7 @@ const styles = (dark) => StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: 12,
-    backgroundColor: dark ? '#1e293b' : '#F8FAFC',
+    backgroundColor: dark ? '#15472F' : '#F7F9F7',
     marginBottom: spacing.lg,
   },
   switchRowActive: {

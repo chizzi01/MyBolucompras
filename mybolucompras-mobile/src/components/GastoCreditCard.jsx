@@ -19,13 +19,37 @@ export const fgOf = (dark, a) => (dark ? `rgba(15,59,39,${a})` : `rgba(247,249,2
 // Fondo del hero según el mockup: color plano + dos círculos.
 const heroBg = (dark) => (dark ? '#92FF5F' : '#0F3B27');
 const heroSec = (dark) => (dark ? '#2F5642' : '#B7D3C2');
+// Cada círculo deriva en loop (ida y vuelta) con fases distintas; native driver.
+function useDrift(duration, delay = 0) {
+  const v = useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(v, { toValue: 1, duration, delay, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(v, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [v, duration, delay]);
+  return v;
+}
 function HeroBackdrop({ dark }) {
   const c1 = dark ? 'rgba(255,255,255,0.35)' : 'rgba(146,255,95,0.18)';
   const c2 = dark ? 'rgba(15,59,39,0.08)' : 'rgba(146,255,95,0.10)';
+  const a = useDrift(5200);
+  const b = useDrift(6800, 600);
+  const mv = (v, x, y, sc) => ({
+    transform: [
+      { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, x] }) },
+      { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, y] }) },
+      { scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, sc] }) },
+    ],
+  });
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', right: -60, top: -70, width: 220, height: 220, borderRadius: 110, backgroundColor: c1 }} />
-      <View pointerEvents="none" style={{ position: 'absolute', right: 30, bottom: -90, width: 190, height: 190, borderRadius: 95, backgroundColor: c2 }} />
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', right: -60, top: -70, width: 220, height: 220, borderRadius: 110, backgroundColor: c1 }, mv(a, -38, 30, 1.12)]} />
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', right: 30, bottom: -90, width: 190, height: 190, borderRadius: 95, backgroundColor: c2 }, mv(b, 46, -26, 1.18)]} />
     </>
   );
 }

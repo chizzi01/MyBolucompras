@@ -198,7 +198,7 @@ export default function ReporteScreen({ navigation }) {
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
               >
-                <Text style={[s.pillTxt, { color: on ? '#fff' : text, fontFamily: on ? fonts.bold : fonts.semibold }]}>{p.label}</Text>
+                <Text style={[s.pillTxt, { color: on ? colors.onPrimary : text, fontFamily: on ? fonts.bold : fonts.semibold }]}>{p.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -239,7 +239,7 @@ export default function ReporteScreen({ navigation }) {
           <View style={s.seg}>
             {['ARS', 'USD'].map(m => (
               <TouchableOpacity key={m} style={[s.segBtn, moneda === m && { backgroundColor: BRAND }]} onPress={() => setMoneda(m)} accessibilityRole="button" accessibilityState={{ selected: moneda === m }}>
-                <Text style={[s.segTxt, { color: moneda === m ? '#fff' : text2 }]}>{m}</Text>
+                <Text style={[s.segTxt, { color: moneda === m ? colors.onPrimary : text2 }]}>{m}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -473,7 +473,7 @@ function FiltrosSheet({ visible, onClose, dark, s, etiquetas, value, onApply }) 
     const on = draft[k].includes(v);
     return (
       <TouchableOpacity style={[s.pill, on ? s.pillOn : s.pillOff]} onPress={() => tog(k, v)} accessibilityRole="button" accessibilityState={{ selected: on }}>
-        <Text style={[s.pillTxt, { color: on ? '#fff' : text, fontFamily: on ? fonts.bold : fonts.semibold }]}>{v}</Text>
+        <Text style={[s.pillTxt, { color: on ? colors.onPrimary : text, fontFamily: on ? fonts.bold : fonts.semibold }]}>{v}</Text>
       </TouchableOpacity>
     );
   };

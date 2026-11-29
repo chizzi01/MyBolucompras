@@ -205,7 +205,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
             value={form.nombre}
             onChangeText={v => set('nombre', v)}
             placeholder="Ej: Juan"
-            placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+            placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
             autoCapitalize="words"
           />
 
@@ -215,7 +215,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
             value={form.descripcion}
             onChangeText={v => set('descripcion', v)}
             placeholder="Ej: Préstamo para el asado"
-            placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+            placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
             multiline
             numberOfLines={2}
           />
@@ -228,7 +228,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
                 value={precioDisplay}
                 onChangeText={handlePrecioChange}
                 placeholder={`${getCurrencySymbol(form.moneda)} 0,00`}
-                placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+                placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
                 keyboardType="decimal-pad"
                 returnKeyType="done"
               />
@@ -307,7 +307,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
                   onChangeText={v => set('cuotas', v)}
                   keyboardType="number-pad"
                   placeholder="Ej: 9"
-                  placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+                  placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
                   autoFocus
                 />
               )}
@@ -324,7 +324,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
                   value={form.cantidad}
                   onChangeText={v => set('cantidad', v)}
                   keyboardType="number-pad"
-                  placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+                  placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
                 />
               </View>
               <View style={{ flex: 1 }}>
@@ -335,7 +335,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
                   onChangeText={v => set('cuotas', v || '0')}
                   keyboardType="number-pad"
                   placeholder="0 = indefinida"
-                  placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+                  placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
                 />
               </View>
             </View>
@@ -361,7 +361,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
                   <TextInput
                     style={[s.input, { flex: 1, marginBottom: 0 }]}
                     placeholder="Email del contacto..."
-                    placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+                    placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
                     value={searchEmail}
                     onChangeText={setSearchEmail}
                     autoCapitalize="none"
@@ -493,7 +493,7 @@ function MiniSelect({ options, value, onChange, dark, inputStyle, placeholder })
     <View style={{ marginBottom: 0 }}>
       <TouchableOpacity style={[inputStyle, s.selectBtn]} onPress={() => setOpen(o => !o)} activeOpacity={0.8}>
         <Text style={s.selectText}>{label || placeholder || 'Seleccionar'}</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={dark ? '#475569' : '#94A3B8'} />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={dark ? '#4F6F5E' : '#6F8F7E'} />
       </TouchableOpacity>
       {open && (
         <View style={s.dropdown}>
@@ -545,7 +545,7 @@ const styles = (dark) => StyleSheet.create({
     textTransform: 'uppercase', fontSize: 11,
   },
   input: {
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
     borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light,
     borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 12,
     ...typography.body, color: dark ? colors.text.dark : colors.text.light,
@@ -557,7 +557,7 @@ const styles = (dark) => StyleSheet.create({
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 5, paddingVertical: 10, borderRadius: radius.md,
     borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
   },
   tipoBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tipoBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
@@ -567,13 +567,13 @@ const styles = (dark) => StyleSheet.create({
     paddingHorizontal: spacing.sm, paddingVertical: 7,
     borderRadius: radius.full,
     borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
   },
   cuotasPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   cuotasPillText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   cuotasPillTextActive: { color: colors.onPrimary, fontWeight: '600' },
   shareCard: {
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
     borderRadius: radius.md, borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
     padding: spacing.md, marginTop: spacing.sm, marginBottom: spacing.xs,

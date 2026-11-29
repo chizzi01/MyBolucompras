@@ -72,7 +72,7 @@ export default function AgregarActividadModal({ visible, onClose, dark, activida
   const bg = dark ? colors.background.dark : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
   const subtextColor = dark ? colors.textSecondary.dark : colors.textSecondary.light;
-  const inputBg = dark ? '#0F172A' : '#F8FAFC';
+  const inputBg = dark ? '#0F3B27' : '#F7F9F7';
   const border = dark ? colors.border.dark : colors.border.light;
 
   return (
@@ -147,7 +147,7 @@ export default function AgregarActividadModal({ visible, onClose, dark, activida
 const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.md },
-  handle: { width: 40, height: 4, backgroundColor: '#CBD5E1', borderRadius: 2, alignSelf: 'center', marginBottom: spacing.md },
+  handle: { width: 40, height: 4, backgroundColor: '#B7D3C2', borderRadius: 2, alignSelf: 'center', marginBottom: spacing.md },
   title: { ...typography.h2, marginBottom: spacing.md },
   input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 12, ...typography.body, marginBottom: spacing.md },
   label: { ...typography.captionMed, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 },

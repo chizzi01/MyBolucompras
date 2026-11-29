@@ -18,8 +18,8 @@ export default function ViajeResumenModal({ viaje, visible, onClose }) {
   const navigation = useNavigation();
   const { gastos, pagos, loading } = useViajeDetalle(viaje?.id);
 
-  const bg = dark ? '#0F172A' : '#fff';
-  const surface = dark ? '#1E293B' : '#F1F5F9';
+  const bg = dark ? '#0F3B27' : '#fff';
+  const surface = dark ? '#15472F' : '#E4EEE6';
   const textPrimary = dark ? colors.text.dark : colors.text.light;
   const textSecondary = dark ? colors.textSecondary.dark : colors.textSecondary.light;
   const border = dark ? colors.border.dark : colors.border.light;
@@ -49,7 +49,7 @@ export default function ViajeResumenModal({ viaje, visible, onClose }) {
       <View style={s.overlay}>
         <TouchableOpacity style={s.backdrop} activeOpacity={1} onPress={onClose} />
         <View style={[s.sheet, { backgroundColor: bg }]}>
-          <View style={[s.handle, { backgroundColor: dark ? '#334155' : '#CBD5E1' }]} />
+          <View style={[s.handle, { backgroundColor: dark ? '#2B6148' : '#B7D3C2' }]} />
 
           {/* Header */}
           <View style={[s.header, { borderBottomColor: border }]}>
@@ -60,8 +60,8 @@ export default function ViajeResumenModal({ viaje, visible, onClose }) {
                   {viaje?.titulo}
                 </Text>
                 <View style={s.cerradoBadge}>
-                  <View style={[s.cerradoDot, { backgroundColor: '#64748B' }]} />
-                  <Text style={[s.cerradoText, { color: '#64748B' }]}>Archivado</Text>
+                  <View style={[s.cerradoDot, { backgroundColor: '#6F8F7E' }]} />
+                  <Text style={[s.cerradoText, { color: '#6F8F7E' }]}>Archivado</Text>
                 </View>
               </View>
             </View>

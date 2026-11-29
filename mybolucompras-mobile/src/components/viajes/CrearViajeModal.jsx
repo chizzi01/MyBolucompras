@@ -91,7 +91,7 @@ export default function CrearViajeModal({ visible, onClose }) {
 
   const bg = dark ? colors.background.dark : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
-  const inputBg = dark ? '#0F172A' : '#F8FAFC';
+  const inputBg = dark ? '#0F3B27' : '#F7F9F7';
   const border = dark ? colors.border.dark : colors.border.light;
 
   return (
@@ -122,19 +122,19 @@ export default function CrearViajeModal({ visible, onClose }) {
                 <ImageBackground source={{ uri: imagenUrl }} style={styles.portadaPreview} resizeMode="cover">
                   <View style={styles.portadaOverlay} />
                   <View style={styles.portadaChangeBtn}>
-                    <Ionicons name="image-outline" size={16} color="#fff" />
+                    <Ionicons name="image-outline" size={16} color={colors.onPrimary} />
                     <Text style={styles.portadaChangeText}>Cambiar foto</Text>
                   </View>
                 </ImageBackground>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
-                style={[styles.portadaEmpty, { borderColor: dark ? '#334155' : '#CBD5E1' }]}
+                style={[styles.portadaEmpty, { borderColor: dark ? '#2B6148' : '#B7D3C2' }]}
                 onPress={() => setShowGaleria(true)}
                 activeOpacity={0.7}
               >
-                <Ionicons name="image-outline" size={20} color={dark ? '#475569' : '#94A3B8'} />
-                <Text style={[styles.portadaEmptyText, { color: dark ? '#475569' : '#94A3B8' }]}>
+                <Ionicons name="image-outline" size={20} color={dark ? '#4F6F5E' : '#6F8F7E'} />
+                <Text style={[styles.portadaEmptyText, { color: dark ? '#4F6F5E' : '#6F8F7E' }]}>
                   Elegir foto de portada
                 </Text>
               </TouchableOpacity>
@@ -143,7 +143,7 @@ export default function CrearViajeModal({ visible, onClose }) {
             <TextInput
               style={[styles.input, { backgroundColor: inputBg, borderColor: border, color: textColor }]}
               placeholder="Nombre del viaje"
-              placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+              placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
               value={titulo}
               onChangeText={setTitulo}
             />
@@ -173,7 +173,7 @@ export default function CrearViajeModal({ visible, onClose }) {
               <TextInput
                 style={[styles.input, { flex: 1, marginBottom: 0, backgroundColor: inputBg, borderColor: border, color: textColor }]}
                 placeholder="Buscar por email..."
-                placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+                placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
                 value={searchEmail}
                 onChangeText={v => { setSearchEmail(v); setError(''); }}
                 autoCapitalize="none"
@@ -242,7 +242,7 @@ export default function CrearViajeModal({ visible, onClose }) {
 const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.md },
-  handle: { width: 40, height: 4, backgroundColor: '#CBD5E1', borderRadius: 2, alignSelf: 'center', marginBottom: spacing.md },
+  handle: { width: 40, height: 4, backgroundColor: '#B7D3C2', borderRadius: 2, alignSelf: 'center', marginBottom: spacing.md },
   title: { ...typography.h2, marginBottom: spacing.md },
   emojiBtn: { padding: 8, marginRight: 6, borderRadius: radius.md, borderWidth: 2, borderColor: 'transparent' },
   emojiBtnActive: { borderColor: colors.primary, backgroundColor: colors.primary + '20' },
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   searchRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
   searchBtn: { backgroundColor: colors.primary, borderRadius: radius.md, width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
   recents: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: spacing.sm },
-  recentPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#E2E8F0' },
+  recentPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, backgroundColor: '#E4EEE6', borderWidth: 1, borderColor: '#DCE8DF' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: spacing.md },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full },
   error: { color: colors.error, fontSize: 13, marginBottom: spacing.sm },

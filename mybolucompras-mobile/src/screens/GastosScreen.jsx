@@ -184,7 +184,7 @@ export default function GastosScreen({ navigation }) {
             <Ionicons
               name={soloEsteMes ? 'calendar' : 'calendar-outline'}
               size={13}
-              color={soloEsteMes ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
+              color={soloEsteMes ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
             />
             <Text style={[s.mesChipText, soloEsteMes && s.mesChipTextActive]}>
               {soloEsteMes ? mesNombre : 'Todos'}
@@ -203,7 +203,7 @@ export default function GastosScreen({ navigation }) {
           <Ionicons
             name="flash-outline"
             size={14}
-            color={tabActivo === 'variables' ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
+            color={tabActivo === 'variables' ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
             style={s.tabBtnIcon}
           />
           <Text style={[s.tabBtnText, tabActivo === 'variables' && s.tabBtnTextActive]}>Variables</Text>
@@ -216,7 +216,7 @@ export default function GastosScreen({ navigation }) {
           <Ionicons
             name="repeat-outline"
             size={14}
-            color={tabActivo === 'fijos' ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
+            color={tabActivo === 'fijos' ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
             style={s.tabBtnIcon}
           />
           <Text style={[s.tabBtnText, tabActivo === 'fijos' && s.tabBtnTextActive]}>Fijos</Text>
@@ -275,7 +275,7 @@ const styles = (dark) => StyleSheet.create({
   title: { ...typography.h2, color: dark ? colors.text.dark : colors.text.light },
   count: {
     ...typography.captionMed,
-    backgroundColor: dark ? '#1e3a5f' : '#EEF2FF',
+    backgroundColor: dark ? '#15472F' : '#E4EEE6',
     color: dark ? colors.primaryLight : colors.primary,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -303,7 +303,7 @@ const styles = (dark) => StyleSheet.create({
     flexDirection: 'row',
     marginHorizontal: spacing.md,
     marginBottom: spacing.xs,
-    backgroundColor: dark ? '#1e293b' : '#F1F5F9',
+    backgroundColor: dark ? '#15472F' : '#E4EEE6',
     borderRadius: radius.md,
     padding: 3,
   },
@@ -333,7 +333,7 @@ const styles = (dark) => StyleSheet.create({
     elevation: 3,
   },
   tabBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  tabBtnTextActive: { color: '#fff', fontWeight: '600' },
+  tabBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
   empty: { alignItems: 'center', paddingTop: spacing.xl * 2 },
   emptyIcon: { fontSize: 48, marginBottom: spacing.md },
   emptyText: { ...typography.body, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, textAlign: 'center' },

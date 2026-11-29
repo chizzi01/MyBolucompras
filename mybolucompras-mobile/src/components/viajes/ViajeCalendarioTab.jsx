@@ -51,7 +51,7 @@ function sortActividades(list) {
 export default function ViajeCalendarioTab({ viaje, dark }) {
   const { user } = useAuth();
   const bg = dark ? colors.background.dark : colors.background.light;
-  const surfaceBg = dark ? '#1E293B' : '#fff';
+  const surfaceBg = dark ? '#15472F' : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
   const subtextColor = dark ? colors.textSecondary.dark : colors.textSecondary.light;
 
@@ -67,7 +67,7 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
   const { width: windowWidth } = useWindowDimensions();
   const scrollRef = useRef(null);
   const scrollX = useRef(new Animated.Value(0)).current;
-  const selectedOtherBg = dark ? '#334155' : '#475569';
+  const selectedOtherBg = dark ? '#2B6148' : '#4F6F5E';
   const sidePadding = (windowWidth - ITEM_WIDTH) / 2;
 
   const initialIndex = useMemo(() => {
@@ -157,7 +157,7 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
         onMomentumScrollEnd={handleMomentumScrollEnd}
       >
         <LinearGradient
-          colors={dark ? ['rgba(99,102,241,0.30)', 'rgba(99,102,241,0.04)'] : ['rgba(99,102,241,0.18)', 'rgba(99,102,241,0.02)']}
+          colors={dark ? ['rgba(146,255,95,0.30)', 'rgba(146,255,95,0.04)'] : ['rgba(146,255,95,0.18)', 'rgba(146,255,95,0.02)']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.edgeFiller, { width: sidePadding }]}

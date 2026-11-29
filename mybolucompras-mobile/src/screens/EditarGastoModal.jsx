@@ -192,7 +192,7 @@ export default function EditarGastoScreen({ route, navigation }) {
           )}
 
           <Label text="Objeto" dark={dark} />
-          <TextInput style={s.input} value={form.objeto} onChangeText={v => set('objeto', v)} placeholderTextColor={dark ? '#475569' : '#94A3B8'} />
+          <TextInput style={s.input} value={form.objeto} onChangeText={v => set('objeto', v)} placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'} />
 
           <Label text="Precio" dark={dark} />
           <TextInput
@@ -200,13 +200,13 @@ export default function EditarGastoScreen({ route, navigation }) {
             value={precioDisplay}
             onChangeText={handlePrecioChange}
             placeholder={`${getCurrencySymbol(form.moneda)} 0,00`}
-            placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+            placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
             keyboardType="decimal-pad"
             returnKeyType="done"
           />
 
           <Label text="Fecha (DD/MM/AAAA)" dark={dark} />
-          <TextInput style={s.input} value={form.fecha} onChangeText={v => set('fecha', v)} keyboardType="numeric" placeholderTextColor={dark ? '#475569' : '#94A3B8'} />
+          <TextInput style={s.input} value={form.fecha} onChangeText={v => set('fecha', v)} keyboardType="numeric" placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'} />
 
           <Label text="Medio de pago" dark={dark} />
           <MiniSelect options={mediosDisponibles} value={form.medio} onChange={v => set('medio', v)} dark={dark} inputStyle={s.input} />
@@ -218,11 +218,11 @@ export default function EditarGastoScreen({ route, navigation }) {
             <View style={{ flexDirection: 'row', gap: spacing.sm }}>
               <View style={{ flex: 1 }}>
                 <Label text="Rep en el mes" dark={dark} />
-                <TextInput style={s.input} value={form.cantidad} onChangeText={v => set('cantidad', v)} keyboardType="number-pad" placeholderTextColor={dark ? '#475569' : '#94A3B8'} />
+                <TextInput style={s.input} value={form.cantidad} onChangeText={v => set('cantidad', v)} keyboardType="number-pad" placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'} />
               </View>
               <View style={{ flex: 1 }}>
                 <Label text="Periodo en meses" dark={dark} />
-                <TextInput style={s.input} value={form.cuotas} onChangeText={v => set('cuotas', v)} keyboardType="number-pad" placeholderTextColor={dark ? '#475569' : '#94A3B8'} />
+                <TextInput style={s.input} value={form.cuotas} onChangeText={v => set('cuotas', v)} keyboardType="number-pad" placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'} />
               </View>
             </View>
           )}
@@ -255,7 +255,7 @@ export default function EditarGastoScreen({ route, navigation }) {
             <Switch
               value={form.isFijo}
               onValueChange={v => set('isFijo', v)}
-              trackColor={{ false: dark ? '#334155' : '#CBD5E1', true: colors.primary }}
+              trackColor={{ false: dark ? '#2B6148' : '#B7D3C2', true: colors.primary }}
               thumbColor="#fff"
             />
           </View>
@@ -282,7 +282,7 @@ export default function EditarGastoScreen({ route, navigation }) {
                   <TextInput
                     style={[s.input, { flex: 1 }]}
                     placeholder="Email del contacto..."
-                    placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+                    placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
                     value={searchEmail}
                     onChangeText={setSearchEmail}
                     autoCapitalize="none"
@@ -293,7 +293,7 @@ export default function EditarGastoScreen({ route, navigation }) {
                     onPress={handleSearchUser}
                     disabled={searching || isAlreadyShared}
                   >
-                    {searching ? <ActivityIndicator color="#fff" size="small" /> : <Ionicons name="search" size={20} color="#fff" />}
+                    {searching ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Ionicons name="search" size={20} color={colors.onPrimary} />}
                   </TouchableOpacity>
                 </View>
                 {!isAlreadyShared && recentContacts.length > 0 && (
@@ -341,7 +341,7 @@ export default function EditarGastoScreen({ route, navigation }) {
           </View>
 
           <TouchableOpacity style={s.btn} onPress={handleGuardar} disabled={loading} activeOpacity={0.85}>
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={s.btnText}>Guardar cambios</Text>}
+            {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.btnText}>Guardar cambios</Text>}
           </TouchableOpacity>
         </ScrollView>
         {modal}
@@ -369,7 +369,7 @@ function TipoSelector({ value, onChange, dark, s }) {
             <Ionicons
               name={op.icon}
               size={18}
-              color={activo ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
+              color={activo ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
             />
             <Text style={[s.tipoBtnText, activo && s.tipoBtnTextActive]}>{op.label}</Text>
           </TouchableOpacity>
@@ -393,7 +393,7 @@ function MiniSelect({ options, value, onChange, dark, inputStyle, placeholder })
   return (
     <View>
       <TouchableOpacity style={[inputStyle, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setOpen(o => !o)}>
-        <Text style={{ ...typography.body, color: value ? (dark ? colors.text.dark : colors.text.light) : (dark ? '#475569' : '#94A3B8') }}>{value || placeholder || 'Seleccionar'}</Text>
+        <Text style={{ ...typography.body, color: value ? (dark ? colors.text.dark : colors.text.light) : (dark ? '#4F6F5E' : '#6F8F7E') }}>{value || placeholder || 'Seleccionar'}</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={dark ? colors.textSecondary.dark : colors.textSecondary.light} />
       </TouchableOpacity>
       {open && (
@@ -414,12 +414,12 @@ const styles = (dark) => StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: spacing.md, borderBottomWidth: 1, borderBottomColor: dark ? colors.border.dark : colors.border.light },
   title: { ...typography.h2, color: dark ? colors.text.dark : colors.text.light },
   scroll: { padding: spacing.md, paddingBottom: spacing.xl },
-  input: { backgroundColor: dark ? '#0F172A' : '#F8FAFC', borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 12, ...typography.body, color: dark ? colors.text.dark : colors.text.light },
+  input: { backgroundColor: dark ? '#0F3B27' : '#F7F9F7', borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 12, ...typography.body, color: dark ? colors.text.dark : colors.text.light },
   tipoBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     paddingVertical: 12, borderRadius: radius.md, borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
   },
   tipoBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tipoBtnText: { ...typography.bodyMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
@@ -432,7 +432,7 @@ const styles = (dark) => StyleSheet.create({
   shareCard: { backgroundColor: dark ? colors.surface.dark : colors.onPrimary, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, marginVertical: spacing.md },
   shareTitle: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, marginBottom: spacing.sm, textTransform: 'uppercase' },
   searchBtn: { backgroundColor: colors.primary, borderRadius: radius.md, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  sharedInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: dark ? '#0F172A' : '#F8FAFC', padding: 10, borderRadius: radius.md },
+  sharedInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: dark ? '#0F3B27' : '#F7F9F7', padding: 10, borderRadius: radius.md },
   userInfo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   miniAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   miniAvatarText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
@@ -442,14 +442,14 @@ const styles = (dark) => StyleSheet.create({
   modeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   modeBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   modeBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
-  recentPill: { backgroundColor: dark ? '#1e293b' : '#F1F5F9', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light },
+  recentPill: { backgroundColor: dark ? '#15472F' : '#E4EEE6', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light },
   recentPillText: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  shareCardDisabled: { opacity: 0.8, backgroundColor: dark ? '#1e293b' : '#f8fafc' },
+  shareCardDisabled: { opacity: 0.8, backgroundColor: dark ? '#15472F' : '#F7F9F7' },
   sharedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary + '20', paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.full },
   sharedBadgeText: { fontSize: 10, fontWeight: '700' },
   paidBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: dark ? '#1e293b' : '#F1F5F9',
+    backgroundColor: dark ? '#15472F' : '#E4EEE6',
     borderRadius: radius.md, padding: spacing.sm + 2,
     marginBottom: spacing.md,
     borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light,

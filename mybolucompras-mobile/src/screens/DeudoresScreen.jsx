@@ -405,7 +405,7 @@ export default function DeudoresScreen({ navigation }) {
             onPress={() => navigation.navigate('AgregarDeuda', {})}
             activeOpacity={0.8}
           >
-            <Ionicons name="add" size={22} color="#fff" />
+            <Ionicons name="add" size={22} color={colors.onPrimary} />
           </TouchableOpacity>
           <ProfileAvatarButton size={30} />
         </View>
@@ -479,7 +479,7 @@ export default function DeudoresScreen({ navigation }) {
             value={search}
             onChangeText={setSearch}
             placeholder="Buscar por nombre..."
-            placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+            placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
             returnKeyType="search"
             clearButtonMode="while-editing"
             autoFocus
@@ -557,7 +557,7 @@ const styles = (dark) => StyleSheet.create({
   heroChipText: { fontSize: 13, fontFamily: fonts.semibold },
   tabsRow: {
     flexDirection: 'row', marginHorizontal: spacing.md, marginBottom: spacing.md,
-    backgroundColor: dark ? '#1e293b' : '#F1F5F9',
+    backgroundColor: dark ? '#15472F' : '#E4EEE6',
     borderRadius: radius.md, padding: 3,
   },
   tabBtn: { flex: 1, flexDirection: 'row', gap: 5, paddingVertical: 9, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 1 },
@@ -569,7 +569,7 @@ const styles = (dark) => StyleSheet.create({
   searchRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
     marginHorizontal: spacing.md, marginBottom: spacing.sm,
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
     borderRadius: radius.md, borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
     height: 40,

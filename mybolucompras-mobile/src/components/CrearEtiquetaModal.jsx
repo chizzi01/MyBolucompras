@@ -65,7 +65,7 @@ export default function CrearEtiquetaModal({ visible, onClose, onGuardar, existe
             value={nombre}
             onChangeText={t => { setNombre(t); setError(''); }}
             placeholder="Nombre de la etiqueta"
-            placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+            placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
             autoFocus
             onSubmitEditing={handleGuardar}
           />
@@ -186,7 +186,7 @@ const styles = (dark) => StyleSheet.create({
   },
   swatchSelected: {
     borderWidth: 3,
-    borderColor: dark ? '#fff' : '#1E293B',
+    borderColor: dark ? '#fff' : '#15472F',
   },
   iconSwatch: {
     width: 34,
@@ -196,7 +196,7 @@ const styles = (dark) => StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
   },
   actions: {
     flexDirection: 'row',
@@ -211,7 +211,7 @@ const styles = (dark) => StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#1e293b' : '#F1F5F9',
+    backgroundColor: dark ? '#15472F' : '#E4EEE6',
   },
   cancelText: {
     ...typography.bodyMed,

@@ -119,13 +119,13 @@ export default function OnboardingFlow() {
           <TextInput
             style={s.input}
             placeholder="0.00"
-            placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+            placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
             keyboardType="decimal-pad"
             value={fondos}
             onChangeText={setFondos}
           />
           <TouchableOpacity style={s.primaryBtn} onPress={saveFondos} disabled={loading}>
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={s.primaryBtnText}>Siguiente</Text>}
+            {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.primaryBtnText}>Siguiente</Text>}
           </TouchableOpacity>
         </View>
       )
@@ -155,7 +155,7 @@ export default function OnboardingFlow() {
           <Text style={s.helperText}>El vencimiento se calculará como 10 días hábiles después del cierre.</Text>
 
           <TouchableOpacity style={s.primaryBtn} onPress={saveFechas} disabled={loading}>
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={s.primaryBtnText}>Siguiente</Text>}
+            {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.primaryBtnText}>Siguiente</Text>}
           </TouchableOpacity>
         </View>
       )
@@ -178,7 +178,7 @@ export default function OnboardingFlow() {
             ))}
           </View>
           <TouchableOpacity style={s.primaryBtn} onPress={saveMoneda} disabled={loading}>
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={s.primaryBtnText}>Siguiente</Text>}
+            {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.primaryBtnText}>Siguiente</Text>}
           </TouchableOpacity>
         </View>
       )
@@ -219,7 +219,7 @@ export default function OnboardingFlow() {
           </View>
 
           <TouchableOpacity style={s.primaryBtn} onPress={savePagos} disabled={loading}>
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={s.primaryBtnText}>Siguiente</Text>}
+            {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.primaryBtnText}>Siguiente</Text>}
           </TouchableOpacity>
         </View>
       )
@@ -244,7 +244,7 @@ export default function OnboardingFlow() {
                 <Ionicons
                   name={opt.icon}
                   size={24}
-                  color={mode === opt.key ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
+                  color={mode === opt.key ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
                 />
                 <Text style={[s.themeBtnText, mode === opt.key && s.themeBtnTextActive]}>{opt.label}</Text>
               </TouchableOpacity>
@@ -272,12 +272,12 @@ export default function OnboardingFlow() {
               <Switch
                 value={biometricEnabled}
                 onValueChange={enableBiometric}
-                trackColor={{ false: '#334155', true: colors.primary }}
+                trackColor={{ false: '#2B6148', true: colors.primary }}
               />
             )}
           </View>
           <TouchableOpacity style={s.primaryBtn} onPress={handleFinish} disabled={loading}>
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={s.primaryBtnText}>Finalizar</Text>}
+            {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.primaryBtnText}>Finalizar</Text>}
           </TouchableOpacity>
         </View>
       )
@@ -332,17 +332,17 @@ export default function OnboardingFlow() {
 const styles = (dark) => StyleSheet.create({
   root: { flex: 1, backgroundColor: dark ? colors.background.dark : colors.background.light },
   header: { padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  progressBar: { flex: 1, height: 6, backgroundColor: dark ? '#1E293B' : '#E2E8F0', borderRadius: 3, overflow: 'hidden' },
+  progressBar: { flex: 1, height: 6, backgroundColor: dark ? '#15472F' : '#DCE8DF', borderRadius: 3, overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: colors.primary },
   skipBtn: { paddingHorizontal: 12, paddingVertical: 6 },
-  skipText: { color: dark ? '#94A3B8' : '#64748B', fontWeight: '600' },
+  skipText: { color: dark ? '#6F8F7E' : '#6F8F7E', fontWeight: '600' },
   scroll: { padding: spacing.xl, alignItems: 'center' },
   iconContainer: { marginBottom: spacing.xl, width: 100, height: 100, borderRadius: 50, backgroundColor: colors.primary + '15', alignItems: 'center', justifyContent: 'center' },
   title: { ...typography.h2, color: dark ? colors.text.dark : colors.text.light, textAlign: 'center', marginBottom: spacing.sm },
   desc: { ...typography.body, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, textAlign: 'center', marginBottom: spacing.xl },
   stepContent: { width: '100%' },
   input: {
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
     borderRadius: radius.md,
@@ -353,7 +353,7 @@ const styles = (dark) => StyleSheet.create({
     marginBottom: spacing.lg,
   },
   dateField: {
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
     borderRadius: radius.md,
@@ -377,13 +377,13 @@ const styles = (dark) => StyleSheet.create({
   },
   primaryBtnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   monedaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginBottom: spacing.lg },
-  monedaItem: { flex: 1, minWidth: '45%', padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, alignItems: 'center', backgroundColor: dark ? '#0F172A' : '#F8FAFC' },
+  monedaItem: { flex: 1, minWidth: '45%', padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, alignItems: 'center', backgroundColor: dark ? '#0F3B27' : '#F7F9F7' },
   monedaItemActive: { borderColor: colors.primary, backgroundColor: colors.primary + '10' },
   monedaSimbolo: { fontSize: 24, fontWeight: '700', color: dark ? colors.text.dark : colors.text.light },
   monedaNombre: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, marginTop: 4 },
   monedaTextActive: { color: colors.primary },
   selectionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
-  selectionItem: { flex: 1, minWidth: '45%', paddingVertical: 12, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, alignItems: 'center', backgroundColor: dark ? '#0F172A' : '#F8FAFC' },
+  selectionItem: { flex: 1, minWidth: '45%', paddingVertical: 12, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, alignItems: 'center', backgroundColor: dark ? '#0F3B27' : '#F7F9F7' },
   selectionItemActive: { borderColor: colors.primary, backgroundColor: colors.primary + '10' },
   selectionText: { ...typography.body, color: dark ? colors.text.dark : colors.text.light, fontWeight: '500' },
   selectionTextActive: { color: colors.primary, fontWeight: '700' },
@@ -393,11 +393,11 @@ const styles = (dark) => StyleSheet.create({
     flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
     gap: 8, paddingVertical: 16, borderRadius: radius.md, borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
   },
   themeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   themeBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   themeBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
-  bioCard: { padding: spacing.xl, borderRadius: radius.lg, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, alignItems: 'center', gap: spacing.md, marginBottom: spacing.xl, backgroundColor: dark ? '#0F172A' : '#F8FAFC' },
+  bioCard: { padding: spacing.xl, borderRadius: radius.lg, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, alignItems: 'center', gap: spacing.md, marginBottom: spacing.xl, backgroundColor: dark ? '#0F3B27' : '#F7F9F7' },
   bioText: { ...typography.body, textAlign: 'center', color: dark ? colors.text.dark : colors.text.light },
 });

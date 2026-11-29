@@ -65,12 +65,12 @@ const resolveEtiqueta = (nombre, etiquetas = []) => {
 };
 
 function BoardingPassContent({ gasto, precioDisplay, dark }) {
-  const mainBg = dark ? '#1e1b4b' : '#f8faff';
-  const titleColor = dark ? '#e2e8f0' : '#1e1b4b';
-  const priceColor = dark ? '#818cf8' : '#4338ca';
-  const labelColor = dark ? '#6366f1' : '#818cf8';
-  const dateColor = dark ? '#64748b' : '#94a3b8';
-  const dividerColor = dark ? '#4338ca' : '#c7d2fe';
+  const mainBg = dark ? '#0A2A1B' : '#F7F9F7';
+  const titleColor = dark ? '#DCE8DF' : '#0A2A1B';
+  const priceColor = dark ? '#92FF5F' : '#0F3B27';
+  const labelColor = dark ? '#92FF5F' : '#92FF5F';
+  const dateColor = dark ? '#6F8F7E' : '#6F8F7E';
+  const dividerColor = dark ? '#0F3B27' : '#CFF1D2';
 
   return (
     <View style={bpStyles.card}>
@@ -126,7 +126,7 @@ const bpStyles = StyleSheet.create({
   },
   stub: {
     width: 64,
-    backgroundColor: '#6366f1',
+    backgroundColor: '#92FF5F',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
@@ -136,7 +136,7 @@ const bpStyles = StyleSheet.create({
     fontSize: 20,
   },
   stubText: {
-    color: '#e0e7ff',
+    color: '#CFF1D2',
     fontSize: 9,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -232,7 +232,7 @@ export default function GastoCard({ gasto, mydata, onPress, onDelete, onMarkPaid
             />
           ) : (
             <View style={[s.rowContent, !entraEsteMes && s.contentDimmed]}>
-              <CategoryBadge medio={gasto.medio} color={etiquetaObj?.color || (dark ? '#3A3652' : '#D8CBAE')} icono={etiquetaObj?.icono} />
+              <CategoryBadge medio={gasto.medio} color={etiquetaObj?.color || (dark ? '#2B6148' : '#D8CBAE')} icono={etiquetaObj?.icono} />
               <View style={s.left}>
                 <Text style={s.objeto} numberOfLines={1}>{gasto.objeto}</Text>
                 <View style={s.meta}>
@@ -246,7 +246,7 @@ export default function GastoCard({ gasto, mydata, onPress, onDelete, onMarkPaid
                     </View>
                   ) : gasto.compartidoConNombre ? (
                     <View style={s.sharedBadge}>
-                      <Ionicons name="people-outline" size={10} color={dark ? '#94A3B8' : '#64748B'} />
+                      <Ionicons name="people-outline" size={10} color={dark ? '#6F8F7E' : '#6F8F7E'} />
                       <Text style={s.sharedBadgeText} numberOfLines={1}>{gasto.compartidoConNombre}</Text>
                     </View>
                   ) : null}
@@ -261,7 +261,7 @@ export default function GastoCard({ gasto, mydata, onPress, onDelete, onMarkPaid
               <View style={s.badgesRow}>
                 {!entraEsteMes && (
                   <View style={s.nextMonthBadge}>
-                    <Ionicons name="time-outline" size={11} color={dark ? '#64748B' : '#94A3B8'} />
+                    <Ionicons name="time-outline" size={11} color={dark ? '#6F8F7E' : '#6F8F7E'} />
                   </View>
                 )}
                 <View style={[s.cuotasBadge, { backgroundColor: cuotasColor.bg }]}>
@@ -280,8 +280,8 @@ export default function GastoCard({ gasto, mydata, onPress, onDelete, onMarkPaid
 
 function getCuotasColor(cuotasRest, dark) {
   if (cuotasRest === '∞') return { bg: dark ? '#1a3a2e' : '#D1FAE5', text: '#10B981' };
-  if (cuotasRest === 'N/A') return { bg: dark ? '#1e293b' : '#F1F5F9', text: dark ? '#94A3B8' : '#64748B' };
-  if (cuotasRest <= 0) return { bg: dark ? '#1e293b' : '#F1F5F9', text: dark ? '#475569' : '#94A3B8' };
+  if (cuotasRest === 'N/A') return { bg: dark ? '#15472F' : '#E4EEE6', text: dark ? '#6F8F7E' : '#6F8F7E' };
+  if (cuotasRest <= 0) return { bg: dark ? '#15472F' : '#E4EEE6', text: dark ? '#4F6F5E' : '#6F8F7E' };
   if (cuotasRest === 1) return { bg: dark ? '#2d2010' : '#FEF3C7', text: '#F59E0B' };
   return { bg: dark ? '#1a3a2e' : '#D1FAE5', text: '#10B981' };
 }
@@ -312,14 +312,14 @@ const styles = (dark, isPaidShared) => StyleSheet.create({
   metaText: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   right: { alignItems: 'flex-end' },
   precio: { ...typography.bodyBold, color: dark ? colors.text.dark : colors.text.light, marginBottom: 2 },
-  precioTotal: { ...typography.caption, color: dark ? '#475569' : '#94A3B8', marginBottom: 4 },
+  precioTotal: { ...typography.caption, color: dark ? '#4F6F5E' : '#6F8F7E', marginBottom: 4 },
   badgesRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   cuotasBadge: { borderRadius: radius.full, paddingHorizontal: 8, paddingVertical: 2, minWidth: 44, alignItems: 'center' },
   cuotasText: { ...typography.captionMed, fontWeight: '600' },
   nextMonthBadge: {
     width: 20, height: 20, borderRadius: 10,
     alignItems: 'center', justifyContent: 'center',
-    backgroundColor: dark ? '#1e293b' : '#F1F5F9',
+    backgroundColor: dark ? '#15472F' : '#E4EEE6',
     borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light,
   },
   actionsContainer: {
@@ -352,7 +352,7 @@ const styles = (dark, isPaidShared) => StyleSheet.create({
   },
   sharedBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: dark ? '#1e293b' : '#F1F5F9',
+    backgroundColor: dark ? '#15472F' : '#E4EEE6',
     paddingHorizontal: 8, paddingVertical: 2,
     borderRadius: radius.full, borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,

@@ -204,7 +204,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={[s.otpInput, otpError ? s.otpInputError : null]}
                   placeholder="12345678"
-                  placeholderTextColor={dark ? '#334155' : '#CBD5E1'}
+                  placeholderTextColor={dark ? '#2B6148' : '#B7D3C2'}
                   value={otp}
                   onChangeText={v => { setOtp(v.replace(/\D/g, '')); setOtpError(''); }}
                   keyboardType="number-pad"
@@ -225,10 +225,10 @@ export default function LoginScreen() {
                 activeOpacity={0.85}
               >
                 {loading ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color={colors.onPrimary} />
                 ) : (
                   <>
-                    <Ionicons name="checkmark-circle-outline" size={18} color="#fff" />
+                    <Ionicons name="checkmark-circle-outline" size={18} color={colors.onPrimary} />
                     <Text style={s.btnText}>Verificar código</Text>
                   </>
                 )}
@@ -297,11 +297,11 @@ export default function LoginScreen() {
               <View style={s.field}>
                 <Text style={s.label}>Nombre</Text>
                 <View style={s.inputRow}>
-                  <Ionicons name="person-outline" size={18} color={dark ? '#475569' : '#94A3B8'} style={s.inputIcon} />
+                  <Ionicons name="person-outline" size={18} color={dark ? '#4F6F5E' : '#6F8F7E'} style={s.inputIcon} />
                   <TextInput
                     style={s.input}
                     placeholder="Tu nombre"
-                    placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+                    placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
                     value={nombre}
                     onChangeText={setNombre}
                     autoCapitalize="words"
@@ -313,11 +313,11 @@ export default function LoginScreen() {
             <View style={s.field}>
               <Text style={s.label}>Email</Text>
               <View style={s.inputRow}>
-                <Ionicons name="mail-outline" size={18} color={dark ? '#475569' : '#94A3B8'} style={s.inputIcon} />
+                <Ionicons name="mail-outline" size={18} color={dark ? '#4F6F5E' : '#6F8F7E'} style={s.inputIcon} />
                 <TextInput
                   style={s.input}
                   placeholder="correo@ejemplo.com"
-                  placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+                  placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -331,17 +331,17 @@ export default function LoginScreen() {
             <View style={s.field}>
               <Text style={s.label}>Contraseña</Text>
               <View style={s.inputRow}>
-                <Ionicons name="lock-closed-outline" size={18} color={dark ? '#475569' : '#94A3B8'} style={s.inputIcon} />
+                <Ionicons name="lock-closed-outline" size={18} color={dark ? '#4F6F5E' : '#6F8F7E'} style={s.inputIcon} />
                 <TextInput
                   style={[s.input, { flex: 1 }]}
                   placeholder="••••••••"
-                  placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+                  placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
                   value={password}
                   onChangeText={v => { setPassword(v); setPasswordTouched(true); }}
                   secureTextEntry={!showPass}
                 />
                 <TouchableOpacity onPress={() => setShowPass(v => !v)} style={s.eyeBtn}>
-                  <Ionicons name={showPass ? 'eye-off-outline' : 'eye-outline'} size={18} color={dark ? '#475569' : '#94A3B8'} />
+                  <Ionicons name={showPass ? 'eye-off-outline' : 'eye-outline'} size={18} color={dark ? '#4F6F5E' : '#6F8F7E'} />
                 </TouchableOpacity>
               </View>
 
@@ -356,7 +356,7 @@ export default function LoginScreen() {
                           s.strengthSegment,
                           i <= strength.segments
                             ? { backgroundColor: strength.color }
-                            : { backgroundColor: dark ? '#1E293B' : '#E2E8F0' },
+                            : { backgroundColor: dark ? '#15472F' : '#DCE8DF' },
                         ]}
                       />
                     ))}
@@ -378,17 +378,17 @@ export default function LoginScreen() {
                   passwordsMatch && s.inputRowSuccess,
                   passwordsMismatch && s.inputRowError,
                 ]}>
-                  <Ionicons name="lock-closed-outline" size={18} color={dark ? '#475569' : '#94A3B8'} style={s.inputIcon} />
+                  <Ionicons name="lock-closed-outline" size={18} color={dark ? '#4F6F5E' : '#6F8F7E'} style={s.inputIcon} />
                   <TextInput
                     style={[s.input, { flex: 1 }]}
                     placeholder="Repetí la contraseña"
-                    placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+                    placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
                     secureTextEntry={!showConfirmPass}
                   />
                   <TouchableOpacity onPress={() => setShowConfirmPass(v => !v)} style={s.eyeBtn}>
-                    <Ionicons name={showConfirmPass ? 'eye-off-outline' : 'eye-outline'} size={18} color={dark ? '#475569' : '#94A3B8'} />
+                    <Ionicons name={showConfirmPass ? 'eye-off-outline' : 'eye-outline'} size={18} color={dark ? '#4F6F5E' : '#6F8F7E'} />
                   </TouchableOpacity>
                 </View>
                 {passwordsMatch && <Text style={s.matchSuccess}>✓ Las contraseñas coinciden</Text>}
@@ -398,12 +398,12 @@ export default function LoginScreen() {
 
             <TouchableOpacity style={s.btn} onPress={handleSubmit} disabled={loading} activeOpacity={0.85}>
               {loading ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={colors.onPrimary} />
               ) : (
                 <>
                   <Ionicons
                     name={mode === 'login' ? 'log-in-outline' : 'person-add-outline'}
-                    size={18} color="#fff"
+                    size={18} color={colors.onPrimary}
                   />
                   <Text style={s.btnText}>{mode === 'login' ? 'Entrar' : 'Crear cuenta'}</Text>
                 </>
@@ -521,7 +521,7 @@ const styles = (dark) => StyleSheet.create({
     fontWeight: '600',
   },
   otpInput: {
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
     borderWidth: 1.5,
     borderColor: dark ? colors.border.dark : colors.border.light,
     borderRadius: radius.md,
@@ -589,7 +589,7 @@ const styles = (dark) => StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
     borderRadius: radius.md,

@@ -137,7 +137,7 @@ function ExpenseRow({ gasto, mes, mydata, dark }) {
       alignItems: 'center',
       paddingVertical: spacing.sm,
       borderBottomWidth: 1,
-      borderBottomColor: dark ? '#1e293b' : '#F1F5F9',
+      borderBottomColor: dark ? '#15472F' : '#E4EEE6',
     },
     left: { flex: 1, marginRight: spacing.sm },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },
@@ -193,7 +193,7 @@ const styles = (dark) => StyleSheet.create({
   handle: {
     width: 36,
     height: 4,
-    backgroundColor: dark ? '#475569' : '#CBD5E1',
+    backgroundColor: dark ? '#4F6F5E' : '#B7D3C2',
     borderRadius: 2,
     alignSelf: 'center',
     marginTop: spacing.sm,
@@ -243,7 +243,7 @@ const styles = (dark) => StyleSheet.create({
   },
   groupLabel: {
     ...typography.caption,
-    color: dark ? '#475569' : '#94A3B8',
+    color: dark ? '#4F6F5E' : '#6F8F7E',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginTop: spacing.sm,
@@ -256,14 +256,14 @@ const styles = (dark) => StyleSheet.create({
     marginTop: spacing.sm,
     paddingTop: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: dark ? '#1e293b' : '#F1F5F9',
+    borderTopColor: dark ? '#15472F' : '#E4EEE6',
   },
   subtotalItem: {
     alignItems: 'flex-end',
   },
   subtotalLabel: {
     ...typography.caption,
-    color: dark ? '#475569' : '#94A3B8',
+    color: dark ? '#4F6F5E' : '#6F8F7E',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },

@@ -43,7 +43,7 @@ export default function EliminarViajeModal({ visible, onClose, viaje, gastos, on
             Esta acción no se puede deshacer. Se borrarán permanentemente todos los datos, gastos y deudas asociados a este viaje.
           </Text>
 
-          <View style={[styles.summary, { backgroundColor: dark ? '#1E293B' : '#F8FAFC' }]}>
+          <View style={[styles.summary, { backgroundColor: dark ? '#15472F' : '#F7F9F7' }]}>
             <View style={styles.summaryRow}>
               <Text style={[styles.summaryLabel, { color: subtextColor }]}>Nombre del viaje</Text>
               <Text style={[styles.summaryValue, { color: textColor }]}>{viaje?.emoji} {viaje?.titulo}</Text>
@@ -78,7 +78,7 @@ export default function EliminarViajeModal({ visible, onClose, viaje, gastos, on
 const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.md },
-  handle: { width: 40, height: 4, backgroundColor: '#CBD5E1', borderRadius: 2, alignSelf: 'center', marginBottom: spacing.lg },
+  handle: { width: 40, height: 4, backgroundColor: '#B7D3C2', borderRadius: 2, alignSelf: 'center', marginBottom: spacing.lg },
   iconWrap: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, borderColor: colors.error, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: spacing.md },
   title: { ...typography.h2, textAlign: 'center', marginBottom: spacing.sm },
   sub: { ...typography.body, textAlign: 'center', lineHeight: 22, marginBottom: spacing.md },

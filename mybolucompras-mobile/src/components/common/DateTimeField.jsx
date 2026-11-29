@@ -22,11 +22,11 @@ export default function DateTimeField({ value, onChange, dark, mode = 'date', pl
     : (placeholder || (mode === 'time' ? 'Seleccionar hora' : 'Seleccionar fecha'));
 
   const border = dark ? colors.border.dark : colors.border.light;
-  const inputBg = dark ? '#0F172A' : '#F8FAFC';
+  const inputBg = dark ? '#0F3B27' : '#F7F9F7';
   const textColor = value
     ? (dark ? colors.text.dark : colors.text.light)
     : (dark ? colors.textSecondary.dark : colors.textSecondary.light);
-  const modalBg = dark ? '#1E293B' : '#fff';
+  const modalBg = dark ? '#15472F' : '#fff';
   const titleColor = dark ? colors.text.dark : colors.text.light;
 
   return (

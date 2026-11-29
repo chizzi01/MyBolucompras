@@ -73,7 +73,7 @@ export default function ViajesScreen() {
             onPress={() => setShowCrear(true)}
             activeOpacity={0.8}
           >
-            <Ionicons name="add" size={18} color="#fff" />
+            <Ionicons name="add" size={18} color={colors.onPrimary} />
             <Text style={styles.newBtnText}>Nuevo</Text>
           </TouchableOpacity>
           <ProfileAvatarButton size={30} />

@@ -103,8 +103,8 @@ export default function ViajeDetailScreen() {
             backgroundColor: activo ? 'rgba(16,185,129,0.22)' : 'rgba(100,116,139,0.22)',
             borderColor: activo ? 'rgba(16,185,129,0.35)' : 'rgba(100,116,139,0.35)',
           }]}>
-            <View style={[styles.badgeDot, { backgroundColor: activo ? '#10B981' : '#64748B' }]} />
-            <Text style={[styles.badgeText, { color: activo ? '#6EE7B7' : '#CBD5E1' }]}>
+            <View style={[styles.badgeDot, { backgroundColor: activo ? '#10B981' : '#6F8F7E' }]} />
+            <Text style={[styles.badgeText, { color: activo ? '#6EE7B7' : '#B7D3C2' }]}>
               {activo ? 'Activo' : 'Archivado'}
             </Text>
           </View>

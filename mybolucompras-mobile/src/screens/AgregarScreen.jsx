@@ -592,7 +592,7 @@ export default function AgregarScreen() {
             value={precioDisplay}
             onChangeText={handlePriceChange}
             placeholder={`${getCurrencySymbol(form.moneda)} 0,00`}
-            placeholderTextColor={dark ? '#3A3652' : '#D8CBAE'}
+            placeholderTextColor={dark ? '#2B6148' : '#D8CBAE'}
             keyboardType="decimal-pad"
             returnKeyType="done"
             autoFocus
@@ -605,7 +605,7 @@ export default function AgregarScreen() {
             value={form.objeto}
             onChangeText={v => set('objeto', v)}
             placeholder="¿En qué se fue? Ej: Zapatillas"
-            placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+            placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
             returnKeyType="next"
           />
         </Field>
@@ -630,7 +630,7 @@ export default function AgregarScreen() {
                 <TextInput
                   style={[s.input, { flex: 1, marginBottom: 0 }]}
                   placeholder="Email del contacto..."
-                  placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+                  placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
                   value={searchEmail}
                   onChangeText={setSearchEmail}
                   autoCapitalize="none"
@@ -716,10 +716,10 @@ export default function AgregarScreen() {
             {form.isFijo && (
               <Row>
                 <Field label="Rep en el mes" dark={dark} flex>
-                  <TextInput style={s.input} value={form.cantidad} onChangeText={v => set('cantidad', v)} keyboardType="number-pad" placeholderTextColor={dark ? '#475569' : '#94A3B8'} />
+                  <TextInput style={s.input} value={form.cantidad} onChangeText={v => set('cantidad', v)} keyboardType="number-pad" placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'} />
                 </Field>
                 <Field label="Periodo en meses (0 = indefinido)" dark={dark} flex>
-                  <TextInput style={s.input} value={form.cuotas} onChangeText={v => set('cuotas', v)} keyboardType="number-pad" placeholderTextColor={dark ? '#475569' : '#94A3B8'} />
+                  <TextInput style={s.input} value={form.cuotas} onChangeText={v => set('cuotas', v)} keyboardType="number-pad" placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'} />
                 </Field>
               </Row>
             )}
@@ -899,7 +899,7 @@ export default function AgregarScreen() {
 
             <View style={s.bulkFooter}>
               <TouchableOpacity 
-                style={[s.btn, { flex: 1, backgroundColor: dark ? '#1e293b' : '#f1f5f9' }]} 
+                style={[s.btn, { flex: 1, backgroundColor: dark ? '#15472F' : '#E4EEE6' }]} 
                 onPress={() => {
                   const total = ocrItems.reduce((acc, curr) => acc + Number(curr.precio), 0);
                   const { items, ...common } = ocrCommonData;
@@ -1026,7 +1026,7 @@ function CuotasSelector({ value, onChange, dark, s }) {
           onChangeText={onChange}
           keyboardType="number-pad"
           placeholder="Ej: 9"
-          placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+          placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
           autoFocus
         />
       )}
@@ -1117,7 +1117,7 @@ function SelectRow({ options, value, onChange, dark, style, placeholder }) {
   const [open, setOpen] = useState(false);
   const s = StyleSheet.create({
     btn: { ...style, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    val: { ...typography.body, color: value ? (dark ? colors.text.dark : colors.text.light) : (dark ? '#475569' : '#94A3B8') },
+    val: { ...typography.body, color: value ? (dark ? colors.text.dark : colors.text.light) : (dark ? '#4F6F5E' : '#6F8F7E') },
     dropdown: { backgroundColor: dark ? colors.surface.dark : '#fff', borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, borderRadius: radius.md, marginTop: 4, maxHeight: 200, zIndex: 20, elevation: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 8 },
     opt: { paddingHorizontal: spacing.md, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: dark ? colors.border.dark : colors.border.light },
     optTxt: { ...typography.body, color: dark ? colors.text.dark : colors.text.light },
@@ -1239,7 +1239,7 @@ const styles = (dark) => StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
   },
   tipoBtnActive: {
     backgroundColor: colors.primary,
@@ -1278,7 +1278,7 @@ const styles = (dark) => StyleSheet.create({
   },
   shareTitle: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, marginBottom: spacing.sm, textTransform: 'uppercase' },
   searchBtn: { backgroundColor: colors.primary, borderRadius: radius.md, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  sharedInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: dark ? '#0F172A' : '#F8FAFC', padding: 10, borderRadius: radius.md },
+  sharedInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: dark ? '#0F3B27' : '#F7F9F7', padding: 10, borderRadius: radius.md },
   userInfo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   miniAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   miniAvatarText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
@@ -1288,7 +1288,7 @@ const styles = (dark) => StyleSheet.create({
   modeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   modeBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   modeBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
-  recentPill: { backgroundColor: dark ? '#1e293b' : '#F1F5F9', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light },
+  recentPill: { backgroundColor: dark ? '#15472F' : '#E4EEE6', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light },
   recentPillText: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   cuotasPill: {
     paddingHorizontal: 14,
@@ -1297,7 +1297,7 @@ const styles = (dark) => StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#0F172A' : '#F8FAFC',
+    backgroundColor: dark ? '#0F3B27' : '#F7F9F7',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1376,7 +1376,7 @@ const styles = (dark) => StyleSheet.create({
   bulkItem: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
   bulkFooter: { flexDirection: 'row', gap: 10, marginTop: spacing.md, paddingBottom: 20 },
   bulkCommonSection: {
-    backgroundColor: dark ? '#1e293b' : '#f8fafc',
+    backgroundColor: dark ? '#15472F' : '#F7F9F7',
     padding: spacing.sm,
     borderRadius: radius.md,
     marginBottom: spacing.md,
@@ -1391,7 +1391,7 @@ const styles = (dark) => StyleSheet.create({
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
     alignItems: 'center',
-    backgroundColor: dark ? '#0f172a' : '#fff',
+    backgroundColor: dark ? '#0F3B27' : '#fff',
   },
   miniTabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   miniTabText: { fontSize: 11, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
@@ -1405,13 +1405,13 @@ const styles = (dark) => StyleSheet.create({
   viajeBannerSub: { ...typography.caption, marginTop: 2 },
   toggle: {
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.full,
-    borderWidth: 1, borderColor: '#CBD5E1',
+    borderWidth: 1, borderColor: '#B7D3C2',
   },
   toggleOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   radioRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 8, width: '100%' },
   radio: {
     width: 18, height: 18, borderRadius: 9, borderWidth: 2,
-    borderColor: '#CBD5E1', alignItems: 'center', justifyContent: 'center',
+    borderColor: '#B7D3C2', alignItems: 'center', justifyContent: 'center',
   },
   radioActive: { borderColor: colors.primary },
   radioDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },

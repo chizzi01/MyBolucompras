@@ -515,7 +515,7 @@ const styles = (dark) => StyleSheet.create({
     borderColor: dark ? colors.background.dark : colors.background.light,
   },
   badgeText: {
-    color: '#fff',
+    color: colors.onPrimary,
     fontSize: 9,
     fontWeight: '800',
   },
@@ -552,7 +552,7 @@ const styles = (dark) => StyleSheet.create({
   totalHeroEmpty: {
     fontSize: 36,
     fontFamily: fonts.display,
-    color: dark ? '#332F47' : '#DCD3BF',
+    color: dark ? '#2B6148' : '#DCD3BF',
   },
   circleBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   hintRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
@@ -634,7 +634,7 @@ const styles = (dark) => StyleSheet.create({
   barTrack: {
     flex: 1,
     height: 8,
-    backgroundColor: dark ? '#334155' : '#E2E8F0',
+    backgroundColor: dark ? '#2B6148' : '#DCE8DF',
     borderRadius: 4,
     overflow: 'hidden',
   },

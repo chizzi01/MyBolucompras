@@ -64,7 +64,7 @@ export default function EditarViajeModal({ visible, onClose, viaje, dark: darkPr
 
   const bg = dark ? colors.background.dark : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
-  const inputBg = dark ? '#0F172A' : '#F8FAFC';
+  const inputBg = dark ? '#0F3B27' : '#F7F9F7';
   const border = dark ? colors.border.dark : colors.border.light;
 
   return (
@@ -90,7 +90,7 @@ export default function EditarViajeModal({ visible, onClose, viaje, dark: darkPr
             <TextInput
               style={[styles.input, { backgroundColor: inputBg, borderColor: border, color: textColor }]}
               placeholder="Nombre del viaje"
-              placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+              placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'}
               value={titulo}
               onChangeText={setTitulo}
             />
@@ -122,7 +122,7 @@ export default function EditarViajeModal({ visible, onClose, viaje, dark: darkPr
 const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.md },
-  handle: { width: 40, height: 4, backgroundColor: '#CBD5E1', borderRadius: 2, alignSelf: 'center', marginBottom: spacing.md },
+  handle: { width: 40, height: 4, backgroundColor: '#B7D3C2', borderRadius: 2, alignSelf: 'center', marginBottom: spacing.md },
   title: { ...typography.h2, marginBottom: spacing.md },
   emojiBtn: { padding: 8, marginRight: 6, borderRadius: radius.md, borderWidth: 2, borderColor: 'transparent' },
   emojiBtnActive: { borderColor: colors.primary, backgroundColor: colors.primary + '20' },

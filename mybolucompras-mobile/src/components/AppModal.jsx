@@ -8,7 +8,7 @@ const TYPE_CONFIG = {
   success: { icon: 'checkmark-circle', color: '#10B981', bg: 'rgba(16,185,129,0.13)', closeText: 'Entendido' },
   error:   { icon: 'close-circle',     color: '#EF4444', bg: 'rgba(239,68,68,0.13)',  closeText: 'Entendido' },
   warning: { icon: 'alert-circle',     color: '#F59E0B', bg: 'rgba(245,158,11,0.13)', closeText: 'Entendido' },
-  info:    { icon: 'information-circle', color: colors.primary, bg: 'rgba(99,102,241,0.12)', closeText: 'Entendido' },
+  info:    { icon: 'information-circle', color: colors.primary, bg: 'rgba(146,255,95,0.12)', closeText: 'Entendido' },
   danger:  { icon: 'trash-outline',    color: '#EF4444', bg: 'rgba(239,68,68,0.13)',  closeText: 'Eliminar' },
   confirm: { icon: 'log-out-outline',  color: '#F59E0B', bg: 'rgba(245,158,11,0.13)', closeText: 'Salir' },
   check:   { icon: 'checkmark-circle', color: '#10B981', bg: 'rgba(16,185,129,0.13)',  closeText: 'Confirmar' },
@@ -172,7 +172,7 @@ const styles = (dark) => StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    backgroundColor: dark ? '#1e293b' : '#F1F5F9',
+    backgroundColor: dark ? '#15472F' : '#E4EEE6',
   },
   cancelText: {
     ...typography.bodyMed,
@@ -257,7 +257,7 @@ const styles = (dark) => StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 14,
     borderRadius: radius.md,
-    backgroundColor: dark ? '#1e293b' : '#F1F5F9',
+    backgroundColor: dark ? '#15472F' : '#E4EEE6',
   },
   sheetCancelText: {
     ...typography.bodyMed,

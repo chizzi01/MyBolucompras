@@ -21,7 +21,7 @@ export default function SplitPanel({ participantes, currentUserId, value, onChan
   const border = dark ? colors.border.dark : colors.border.light;
   const textColor = dark ? colors.text.dark : colors.text.light;
   const subtextColor = dark ? colors.textSecondary.dark : colors.textSecondary.light;
-  const surfaceBg = dark ? '#0F172A' : '#F8FAFC';
+  const surfaceBg = dark ? '#0F3B27' : '#F7F9F7';
 
   const { modoSplit, participanteIds } = value;
 

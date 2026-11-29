@@ -11,11 +11,11 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
   const [pagoModal, setPagoModal] = useState(null);
 
   const bg = dark ? colors.background.dark : colors.background.light;
-  const surfaceBg = dark ? '#1E293B' : '#fff';
+  const surfaceBg = dark ? '#15472F' : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
   const subtextColor = dark ? colors.textSecondary.dark : colors.textSecondary.light;
   const borderColor = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
-  const barBgColor = dark ? '#263347' : '#E2E8F0';
+  const barBgColor = dark ? '#2B6148' : '#DCE8DF';
   const amountColor = dark ? colors.primaryLight : colors.text.light;
 
   const { porPersona, liquidacion } = useMemo(

@@ -20,7 +20,7 @@ function SkeletonBox({ style }) {
 
 export default function LoadingSkeleton() {
   const { dark } = useTheme();
-  const bg = dark ? '#334155' : '#E2E8F0';
+  const bg = dark ? '#2B6148' : '#DCE8DF';
 
   return (
     <View style={styles.container}>

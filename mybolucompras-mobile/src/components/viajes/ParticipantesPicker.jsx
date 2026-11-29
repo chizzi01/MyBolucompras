@@ -13,7 +13,7 @@ const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6
 // selected: uuid[], onChange: (uuid[]) => void
 export default function ParticipantesPicker({ visible, onClose, participantes, selected, onChange, currentUserId, dark }) {
   const insets = useSafeAreaInsets();
-  const bg = dark ? '#1E293B' : '#fff';
+  const bg = dark ? '#15472F' : '#fff';
   const textColor = dark ? colors.text.dark : colors.text.light;
 
   const toggle = (userId) => {
@@ -51,7 +51,7 @@ export default function ParticipantesPicker({ visible, onClose, participantes, s
                   <Ionicons
                     name={checked ? 'checkmark-circle' : 'ellipse-outline'}
                     size={22}
-                    color={checked ? colors.primary : '#CBD5E1'}
+                    color={checked ? colors.primary : '#B7D3C2'}
                   />
                 </TouchableOpacity>
               );
@@ -69,7 +69,7 @@ export default function ParticipantesPicker({ visible, onClose, participantes, s
 const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.md, maxHeight: '70%' },
-  handle: { width: 40, height: 4, backgroundColor: '#CBD5E1', borderRadius: 2, alignSelf: 'center', marginBottom: spacing.md },
+  handle: { width: 40, height: 4, backgroundColor: '#B7D3C2', borderRadius: 2, alignSelf: 'center', marginBottom: spacing.md },
   title: { ...typography.h3, marginBottom: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12 },
   avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
