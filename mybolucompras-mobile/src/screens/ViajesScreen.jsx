@@ -57,7 +57,7 @@ export default function ViajesScreen() {
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <Text style={[styles.title, { color: dark ? colors.text.dark : colors.text.light }]}>
-            Mis Viajes ✈️
+            Viajes
           </Text>
           <Text style={[styles.subtitle, { color: dark ? colors.textSecondary.dark : colors.textSecondary.light }]}>
             {activos.length} activo{activos.length !== 1 ? 's' : ''} · {archivados.length} archivado{archivados.length !== 1 ? 's' : ''}
@@ -83,8 +83,8 @@ export default function ViajesScreen() {
         renderItem={null}
         ListHeaderComponent={
           <View style={{ padding: spacing.md, paddingBottom: spacing.md + TAB_BAR_CLEARANCE }}>
-            {renderSection('ACTIVOS', activos)}
-            {renderSection('ARCHIVADOS', archivados, true)}
+            {renderSection('Activos', activos)}
+            {renderSection('Archivados', archivados, true)}
             {!viajes.length && !loading && (
               <View style={styles.empty}>
                 <Text style={styles.emptyEmoji}>✈️</Text>
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   subtitle: { ...typography.caption, marginTop: 2 },
   newBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.full },
   newBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  sectionTitle: { ...typography.captionMed, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm, marginTop: spacing.sm },
+  sectionTitle: { ...typography.captionMed, fontSize: 12, marginBottom: spacing.sm, marginTop: spacing.md },
   empty: { alignItems: 'center', paddingTop: 80, gap: spacing.md },
   emptyEmoji: { fontSize: 56 },
   emptyText: { ...typography.body, textAlign: 'center', lineHeight: 24 },

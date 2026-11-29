@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
@@ -70,6 +70,13 @@ export default function AppModal({
 
   const cfg = TYPE_CONFIG[type] || TYPE_CONFIG.info;
   const hasConfirm = !!onConfirm;
+  // Confirmación pura (success sin acción): se muestra 1s y se cierra sola.
+  const autoClose = type === 'success' && !hasConfirm;
+  useEffect(() => {
+    if (!visible || !autoClose) return;
+    const t = setTimeout(onClose, 1000);
+    return () => clearTimeout(t);
+  }, [visible, autoClose]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
@@ -79,10 +86,10 @@ export default function AppModal({
             <Ionicons name={cfg.icon} size={46} color={cfg.color} />
           </View>
 
-          <Text style={s.title}>{title}</Text>
-          {!!message && <Text style={s.message}>{message}</Text>}
+          <Text style={[s.title, autoClose && !message && { marginBottom: 0 }]}>{title}</Text>
+          {!!message && <Text style={[s.message, autoClose && { marginBottom: 0 }]}>{message}</Text>}
 
-          <View style={s.actions}>
+          {!autoClose && <View style={s.actions}>
             {hasConfirm ? (
               <>
                 <TouchableOpacity style={s.cancelBtn} onPress={onClose} activeOpacity={0.7}>
@@ -101,7 +108,7 @@ export default function AppModal({
                 <Text style={s.primaryBtnText}>{confirmText || cfg.closeText}</Text>
               </TouchableOpacity>
             )}
-          </View>
+          </View>}
         </View>
       </View>
     </Modal>

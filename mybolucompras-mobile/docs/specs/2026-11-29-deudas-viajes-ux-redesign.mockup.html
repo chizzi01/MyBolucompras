@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup Deudas + Viajes</title>
+<style>
+:root{--bg:#0B0A10;--sf:#18151F;--sf2:#1F1B2B;--tx:#F3F1FA;--sub:#9691B0;--bd:#2A2740;--pri:#6366F1;--pos:#10B981;--neg:#EF4444;--warn:#F59E0B}
+body.light{--bg:#FBF8F3;--sf:#fff;--sf2:#F3EEE4;--tx:#211D2E;--sub:#726C87;--bd:#E8E1D3}
+*{box-sizing:border-box;margin:0}
+body{font-family:Manrope,system-ui,sans-serif;background:#050409;color:var(--tx);padding:20px}
+body.light{background:#ddd}
+h1{font-size:18px;margin-bottom:6px}.top{display:flex;gap:12px;align-items:center;margin-bottom:16px;color:#aaa;font-size:13px}
+button.t{background:var(--pri);color:#fff;border:0;border-radius:99px;padding:6px 14px;cursor:pointer}
+.row{display:flex;gap:24px;flex-wrap:wrap}
+.col h2{font-size:13px;color:#aaa;margin:0 0 8px;font-weight:600}
+.ph{width:340px;height:700px;border-radius:34px;border:8px solid #222;background:var(--bg);overflow:hidden;position:relative;font-size:13px}
+.sc{height:100%;overflow:auto;padding:14px 14px 90px}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hd b{font-size:22px}.circ{width:34px;height:34px;border-radius:50%;background:var(--pri);display:grid;place-items:center;color:#fff}
+.ic{width:34px;height:34px;border-radius:50%;background:var(--sf2);display:grid;place-items:center}
+.hero{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:10px}
+.lbl{font-size:11px;letter-spacing:.8px;color:var(--sub);text-transform:uppercase;font-weight:700}
+.big{font-family:'Archivo Black',Impact,sans-serif;font-size:34px;margin:4px 0 8px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.warn{color:var(--warn)}.sub{color:var(--sub)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700}
+.cp{background:#10B98122;color:var(--pos)}.cn{background:#EF444422;color:var(--neg)}.cw{background:#F59E0B22;color:var(--warn)}.cg{background:var(--sf2);color:var(--sub)}
+.seg{display:flex;background:var(--sf2);border-radius:14px;padding:3px;margin-bottom:12px}
+.seg div{flex:1;text-align:center;padding:8px 0;border-radius:11px;font-weight:700;font-size:12px;color:var(--sub)}
+.seg .on{background:var(--pri);color:#fff}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:18px;margin-bottom:10px;overflow:hidden}
+.ph-row{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.grow{flex:1;min-width:0}.nm{font-weight:800;font-size:15px}
+.amt{font-weight:800;font-size:17px}
+.deu{padding:10px 14px;border-top:1px solid var(--bd)}
+.l1{display:flex;justify-content:space-between;font-weight:700}
+.l2{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:2px}
+.btns{display:flex;gap:8px;margin-top:8px}
+.bt{border:1px solid var(--pos);color:var(--pos);border-radius:10px;padding:7px 12px;font-weight:700;font-size:12px}
+.bt.f{background:var(--pos);color:#fff}
+.bt.n{border-color:var(--bd);color:var(--sub)}
+.trip{height:170px;border-radius:20px;padding:14px;color:#fff;background:linear-gradient(160deg,rgba(0,0,0,.25),rgba(0,0,0,.8)),linear-gradient(135deg,#6366F1,#1e3a8a);display:flex;flex-direction:column;justify-content:space-between;margin-bottom:10px}
+.tstat{display:flex;gap:24px;background:var(--sf);border:1px solid var(--bd);border-radius:0 0 20px 20px;padding:12px 16px;margin-top:-22px;padding-top:30px;margin-bottom:12px}
+.tstat b{font-size:18px;display:block}
+.dh{height:150px;padding:14px;color:#fff;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.75)),linear-gradient(135deg,#6366F1,#1e3a8a)}
+.tabs{display:flex;background:var(--sf);border-bottom:1px solid var(--bd)}
+.tabs div{flex:1;text-align:center;padding:9px 0 8px;font-size:12px;font-weight:700;color:var(--sub)}
+.tabs .on{color:var(--pri);border-bottom:2px solid var(--pri)}
+.bar{height:6px;border-radius:4px;background:var(--sf2);margin:8px 0 4px}.bar i{display:block;height:6px;border-radius:4px}
+.tab{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:var(--sf);border:1px solid var(--bd);border-radius:99px;padding:10px 22px;color:var(--sub);font-size:12px}
+</style></head><body>
+<div class="top"><div><h1>Propuesta de diseño: Deudas + Viajes</h1>Tokens Modo Previa. Verde = a favor, rojo = debo, ámbar = atención.</div><button class="t" onclick="document.body.classList.toggle('light')">Claro / Oscuro</button></div>
+<div class="row">
+
+<div class="col"><h2>1 · Deudas — lista</h2><div class="ph"><div class="sc">
+ <div class="hd"><b>Deudas</b><div style="display:flex;gap:8px"><div class="ic">🔍</div><div class="circ">＋</div></div></div>
+ <div class="hero"><div class="lbl">Neto del mes</div><div class="big pos">+ $ 184.500</div>
+  <div class="chips"><span class="chip cp">Te deben $ 242.000</span><span class="chip cn">Debés $ 57.500</span><span class="chip cg">USD 120 ▸</span></div></div>
+ <div class="seg"><div class="on">Me deben · 4</div><div>Debo · 2</div><div>Pagadas</div></div>
+ <div class="card"><div class="ph-row"><div class="av" style="background:#6366F1">M</div><div class="grow"><div class="nm">Marcos Ruiz</div><div class="sub" style="font-size:12px">Te debe · 3 deudas · próx. 12 dic</div></div><div style="text-align:right"><div class="amt pos">$ 90.000</div><div class="sub" style="font-size:11px">▾</div></div></div>
+  <div style="padding:0 14px 10px;display:flex;gap:8px;align-items:center"><span class="chip cg">⇄ Neto $ 32.500 a favor</span><span style="flex:1"></span><span class="bt f">Pagar todo</span></div>
+  <div class="deu"><div class="l1"><span>Cena viernes</span><span>$ 30.000</span></div><div class="l2"><span>Crédito · cuota 2/6 · de $ 180.000</span><span class="warn">Pendiente</span></div>
+   <div class="btns"><span class="bt">✓ Marcar pagada</span><span class="bt n">🔔</span><span class="bt n">⋯</span></div></div>
+  <div class="deu"><div class="l1"><span>Netflix <span class="sub" style="font-weight:500">(fija)</span></span><span>$ 4.500</span></div><div class="l2"><span>Transferencia · 👥 compartida</span><span class="warn">Pendiente</span></div>
+   <div class="btns"><span class="bt">✓ Marcar pagada</span><span class="bt n">⋯</span></div></div>
+  <div class="deu"><div class="l1 sub"><span>Notebook</span><span>$ 55.500</span></div><div class="l2"><span>Crédito · cuota 1/12</span><span>Empieza en enero</span></div></div>
+ </div>
+ <div class="card"><div class="ph-row"><div class="av" style="background:#10B981">L</div><div class="grow"><div class="nm">Lucía Paz</div><div class="sub" style="font-size:12px">Te debe · 1 deuda</div></div><div class="amt pos">$ 12.000</div></div></div>
+</div><div class="tab">Inicio · Gastos · Deudas · Viajes</div></div></div>
+
+<div class="col"><h2>2 · Viajes — lista</h2><div class="ph"><div class="sc">
+ <div class="hd"><b>Viajes</b><div style="display:flex;gap:8px;align-items:center"><span class="bt f" style="background:var(--pri);border-color:var(--pri)">＋ Nuevo</span><div class="ic">👤</div></div></div>
+ <div class="lbl" style="margin:8px 0">Activo</div>
+ <div class="trip"><div style="display:flex;justify-content:space-between"><span class="chip" style="background:#10B98155">● Activo</span></div>
+  <div><div style="font-size:22px;font-weight:800">Bariloche</div><div style="font-size:12px;opacity:.9">12–19 dic · 5 personas</div></div></div>
+ <div class="tstat"><div><span class="lbl">Gastado</span><b>$ 842.000</b></div><div><span class="lbl">Tu balance</span><b class="pos">+ $ 64.000</b><span class="sub" style="font-size:11px">te deben</span></div></div>
+ <div class="lbl" style="margin:14px 0 8px">Archivados</div>
+ <div class="card"><div class="ph-row"><div class="av" style="background:var(--sf2)">🏖️</div><div class="grow"><div class="nm">Mar del Plata</div><div class="sub" style="font-size:12px">feb 2026 · 4 personas</div></div><div style="text-align:right"><div class="amt">$ 310.000</div><div class="neg" style="font-size:11px;font-weight:700">debías $ 0</div></div></div></div>
+ <div class="card"><div class="ph-row"><div class="av" style="background:var(--sf2)">⛰️</div><div class="grow"><div class="nm">Mendoza</div><div class="sub" style="font-size:12px">oct 2025 · 3 personas</div></div><div class="amt">$ 198.400</div></div></div>
+</div><div class="tab">Inicio · Gastos · Deudas · Viajes</div></div></div>
+
+<div class="col"><h2>3 · Detalle viaje — Gastos (header colapsable)</h2><div class="ph"><div style="height:100%;overflow:auto">
+ <div class="dh"><div style="display:flex;justify-content:space-between"><span>‹ Viajes</span><span>⋯</span></div>
+  <div style="font-size:26px;font-weight:800;margin-top:22px">Bariloche</div><div style="font-size:12px;opacity:.9">12–19 dic · ● Activo</div>
+  <div style="display:flex;margin-top:8px"><span class="av" style="width:26px;height:26px;background:#6366F1;font-size:11px;border:2px solid #fff6">A</span><span class="av" style="width:26px;height:26px;background:#10B981;font-size:11px;margin-left:-7px;border:2px solid #fff6">L</span><span class="av" style="width:26px;height:26px;background:#F59E0B;font-size:11px;margin-left:-7px;border:2px solid #fff6">+3</span></div></div>
+ <div class="tabs"><div class="on">Gastos</div><div>Balance</div><div>Checklist</div><div>Calendario</div></div>
+ <div style="padding:14px">
+  <div class="hero"><div style="display:flex;gap:16px"><div><div class="lbl">Total</div><div class="big" style="font-size:26px">$ 842.000</div></div><div><div class="lbl">Por persona</div><div class="amt" style="margin-top:12px">$ 168.400</div></div></div><div class="sub" style="font-size:12px">Tu parte: $ 168.400 · pagaste $ 232.400</div></div>
+  <div class="chips" style="margin-bottom:10px"><span class="chip" style="background:var(--pri);color:#fff">Todos</span><span class="chip cg">Ana</span><span class="chip cg">Lucía</span></div>
+  <div class="lbl" style="display:flex;justify-content:space-between;margin-bottom:6px"><span>Sáb 14 dic</span><span>$ 85.000</span></div>
+  <div class="card"><div class="ph-row"><div class="av" style="background:#6366F1;width:32px;height:32px">A</div><div class="grow"><b>Cena en el centro</b><div class="sub" style="font-size:12px">Pagó Ana · 5 personas</div></div><b>$ 62.000</b></div></div>
+  <div class="card"><div class="ph-row"><div class="av" style="background:#10B981;width:32px;height:32px">L</div><div class="grow"><b>Nafta</b><div class="sub" style="font-size:12px">Pagó Lucía · 5 personas</div></div><b>$ 23.000</b></div></div>
+ </div></div></div></div>
+
+<div class="col"><h2>4 · Detalle viaje — Balance (accionable primero)</h2><div class="ph"><div style="height:100%;overflow:auto">
+ <div style="height:56px;padding:18px 14px;background:#4338CA;color:#fff;display:flex;justify-content:space-between;font-weight:700"><span>‹ Bariloche</span><span>⋯</span></div>
+ <div class="tabs"><div>Gastos</div><div class="on">Balance</div><div>Checklist</div><div>Calendario</div></div>
+ <div style="padding:14px">
+  <div class="hero" style="border-color:var(--pos)"><div class="lbl">Tu situación</div><div class="big pos">+ $ 64.000</div><div class="sub" style="font-size:12px;margin-bottom:10px">Te deben en total · 2 personas</div></div>
+  <div class="lbl" style="margin:12px 0 6px">Para saldar</div>
+  <div class="card"><div class="ph-row"><div class="av" style="background:#F59E0B;width:30px;height:30px">M</div><span class="sub">→</span><div class="av" style="background:#10B981;width:30px;height:30px">L</div><div class="grow"><b>Marcos → Lucía</b></div><b>$ 24.000</b></div><div style="padding:0 14px 12px"><span class="bt f" style="display:block;text-align:center">Registrar pago</span></div></div>
+  <div class="lbl" style="margin:12px 0 6px">Quién puso cuánto</div>
+  <div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between"><b>Ana</b><span class="pos" style="font-weight:700">le deben $ 42.000</span></div><div class="bar"><i style="width:100%;background:#6366F1"></i></div><div class="sub" style="font-size:12px">Pagó $ 210.000</div></div>
+  <div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between"><b>Marcos</b><span class="neg" style="font-weight:700">debe $ 24.000</span></div><div class="bar"><i style="width:55%;background:#F59E0B"></i></div><div class="sub" style="font-size:12px">Pagó $ 115.000</div></div>
+  <div class="sub" style="text-align:center;margin-top:10px">Ver 3 pagos registrados ▾</div>
+ </div></div></div></div>
+
+</div></body></html>

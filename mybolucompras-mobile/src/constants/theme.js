@@ -5,6 +5,8 @@ export const colors = {
   primary: '#6366F1',
   primaryLight: '#818CF8',
   accent: '#10B981',
+  positive: '#10B981', // a mi favor, cobrado (alias de accent)
+  negative: '#EF4444', // debo (alias de error)
   accentGlow: '#34D399',
   error: '#EF4444',
   warning: '#F59E0B',

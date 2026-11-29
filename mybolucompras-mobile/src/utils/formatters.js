@@ -220,3 +220,14 @@ export function formatMontoEuropeo(amount) {
   }
   return enteroDot;
 }
+
+const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+// '12/12/2026' o ISO '2026-12-12' -> '12 dic' (con año si no es el actual).
+export function formatFechaCorta(valor) {
+  if (!valor) return '';
+  const date = String(valor).includes('/') ? parseFecha(valor) : parseISODate(valor);
+  if (!date || isNaN(date)) return String(valor);
+  const base = `${date.getDate()} ${MESES_CORTOS[date.getMonth()]}`;
+  return date.getFullYear() === new Date().getFullYear() ? base : `${base} ${date.getFullYear()}`;
+}

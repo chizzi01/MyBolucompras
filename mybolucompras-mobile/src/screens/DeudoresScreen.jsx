@@ -1,7 +1,7 @@
-import React, { useState, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   View, Text, FlatList, StyleSheet, RefreshControl,
-  TouchableOpacity, TextInput, Animated, PanResponder,
+  TouchableOpacity, TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,13 +23,9 @@ const deudaEntraEsteMes = (deuda, mydata) =>
 const fmtMonto = (n) =>
   new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 
-const GROUP_SWIPE_W = 90;
-
-function PersonaGroupCard({ grupo, compensacion, mydata, onMarkPaid, onMarkAllPaid, onDelete, onRecordar, onPress }) {
+function PersonaGroupCard({ grupo, compensacion, mydata, onMarkPaid, onMarkAllPaid, onDelete, onRecordar, onPress, onCompensacion }) {
   const [expanded, setExpanded] = useState(true);
   const { dark } = useTheme();
-  const translateX = useRef(new Animated.Value(0)).current;
-  const openRef = useRef(false);
 
   const deuda0 = grupo.deudas[0];
   if (!deuda0) return null;
@@ -39,34 +35,10 @@ function PersonaGroupCard({ grupo, compensacion, mydata, onMarkPaid, onMarkAllPa
   const isAcreedor = deuda0.esAcreedor;
   const isPagadas = deuda0.pagado;
   const pendientes = grupo.deudas.filter(d => !d.pagado && deudaEntraEsteMes(d, mydata));
-  const accentColor = isPagadas ? colors.accent : isAcreedor ? colors.warning : colors.error;
+  // Una sola semántica: verde a mi favor / cobrado, rojo debo.
+  const accentColor = isPagadas || isAcreedor ? colors.positive : colors.negative;
   const textColor = dark ? colors.text.dark : colors.text.light;
   const subColor = dark ? colors.textSecondary.dark : colors.textSecondary.light;
-
-  const closeSwipe = () => {
-    Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start();
-    openRef.current = false;
-  };
-
-  const panResponder = useRef(PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) =>
-      Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy),
-    onPanResponderMove: (_, g) => {
-      const base = openRef.current ? -GROUP_SWIPE_W : 0;
-      translateX.setValue(Math.min(0, Math.max(base + g.dx, -GROUP_SWIPE_W)));
-    },
-    onPanResponderRelease: (_, g) => {
-      if (!openRef.current && g.dx < -GROUP_SWIPE_W / 2) {
-        Animated.spring(translateX, { toValue: -GROUP_SWIPE_W, useNativeDriver: true, bounciness: 4 }).start();
-        openRef.current = true;
-      } else if (openRef.current && g.dx > GROUP_SWIPE_W / 2) {
-        Animated.spring(translateX, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
-        openRef.current = false;
-      } else {
-        Animated.spring(translateX, { toValue: openRef.current ? -GROUP_SWIPE_W : 0, useNativeDriver: true, bounciness: 4 }).start();
-      }
-    },
-  })).current;
 
   const totalGrupo = grupo.deudas.reduce(
     (sum, d) => sum + (isPagadas
@@ -82,78 +54,57 @@ function PersonaGroupCard({ grupo, compensacion, mydata, onMarkPaid, onMarkAllPa
       : Math.max(0, -compensacion.montoNeto);
   }
 
-  let bannerText = null;
-  let bannerIcon = 'swap-horizontal-outline';
-  let bannerColor = '#6366F1';
+  const etiqueta = isPagadas ? (isAcreedor ? 'Te pagó' : 'Le pagaste') : (isAcreedor ? 'Te debe' : 'Le debés');
+  const n = grupo.deudas.length;
+  const sub = `${etiqueta} · ${n} ${n === 1 ? 'deuda' : 'deudas'}`;
+
+  let chip = null;
   if (compensacion && !isPagadas) {
     const netoAbs = fmtMonto(Math.abs(compensacion.montoNeto));
-    const aCobrar = fmtMonto(compensacion.esAcreedor ? compensacion.totalACobrar : compensacion.totalCompensado);
-    const aDeberles = fmtMonto(compensacion.esAcreedor ? compensacion.totalCompensado : compensacion.totalADeberles);
-    if (compensacion.montoNeto > 0) {
-      bannerText = `Neto a cobrar: ${sim} ${netoAbs}  (te deben ${sim} ${aCobrar} − debés ${sim} ${aDeberles})`;
-      bannerIcon = 'trending-up-outline';
-      bannerColor = '#10B981';
-    } else if (compensacion.montoNeto < 0) {
-      bannerText = `Neto a pagar: ${sim} ${netoAbs}  (te deben ${sim} ${aCobrar} − debés ${sim} ${aDeberles})`;
-      bannerIcon = 'trending-down-outline';
-      bannerColor = colors.error;
-    } else {
-      bannerText = 'Las deudas con esta persona se compensan exactamente';
-      bannerIcon = 'checkmark-circle-outline';
-      bannerColor = colors.accent;
-    }
+    chip = compensacion.montoNeto > 0
+      ? `Neto ${sim} ${netoAbs} a favor`
+      : compensacion.montoNeto < 0 ? `Neto ${sim} ${netoAbs} en contra` : 'Se compensan exacto';
   }
 
   const gs = groupStyles(dark);
 
   return (
     <View style={gs.wrapper}>
-      {/* Swipe wrapper: action button fixed to the right, header slides */}
-      <View style={gs.swipeRow}>
-        {pendientes.length > 0 && (
-          <TouchableOpacity
-            style={[gs.swipeAction, { width: GROUP_SWIPE_W }]}
-            onPress={() => { closeSwipe(); onMarkAllPaid(grupo); }}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="checkmark-circle" size={22} color="#fff" />
-            <Text style={gs.swipeActionText}>Pagar{'\n'}todo</Text>
-          </TouchableOpacity>
-        )}
-
-        <Animated.View
-          style={[gs.headerAnimated, { transform: [{ translateX }] }]}
-          {...(pendientes.length > 0 ? panResponder.panHandlers : {})}
-        >
-          <TouchableOpacity
-            style={gs.header}
-            onPress={() => { if (openRef.current) closeSwipe(); else setExpanded(e => !e); }}
-            activeOpacity={0.75}
-          >
-            <View style={gs.headerRow}>
-              <View style={[gs.avatar, { backgroundColor: accentColor + '25' }]}>
-                <Text style={[gs.avatarLetter, { color: accentColor }]}>
-                  {deuda0.nombre[0]?.toUpperCase() || '?'}
-                </Text>
-              </View>
-              <View style={gs.headerMid}>
-                <Text style={[gs.nombre, { color: textColor }]} numberOfLines={1}>{deuda0.nombre}</Text>
-                {grupo.deudas.length > 1 && (
-                  <Text style={[gs.cant, { color: subColor }]}>{grupo.deudas.length} deudas</Text>
-                )}
-              </View>
-              <Text style={[gs.monto, { color: accentColor }]}>{sim} {fmtMonto(montoDisplay)}</Text>
-              <Ionicons name={expanded ? 'chevron-up-outline' : 'chevron-down-outline'} size={16} color={subColor} />
-            </View>
-            {bannerText && (
-              <View style={gs.banner}>
-                <Ionicons name={bannerIcon} size={12} color={bannerColor} />
-                <Text style={[gs.bannerText, { color: subColor }]}>{bannerText}</Text>
-              </View>
+      <TouchableOpacity
+        style={gs.header}
+        onPress={() => setExpanded(e => !e)}
+        activeOpacity={0.75}
+        accessibilityLabel={`${deuda0.nombre}. ${etiqueta} ${sim} ${fmtMonto(montoDisplay)}`}
+      >
+        <View style={gs.headerRow}>
+          <View style={[gs.avatar, { backgroundColor: accentColor + '25' }]}>
+            <Text style={[gs.avatarLetter, { color: accentColor }]}>
+              {deuda0.nombre[0]?.toUpperCase() || '?'}
+            </Text>
+          </View>
+          <View style={gs.headerMid}>
+            <Text style={[gs.nombre, { color: textColor }]} numberOfLines={1}>{deuda0.nombre}</Text>
+            <Text style={[gs.cant, { color: subColor }]} numberOfLines={1}>{sub}</Text>
+          </View>
+          <Text style={[gs.monto, { color: accentColor }]}>{sim} {fmtMonto(montoDisplay)}</Text>
+          <Ionicons name={expanded ? 'chevron-up-outline' : 'chevron-down-outline'} size={16} color={subColor} />
+        </View>
+        {(chip || pendientes.length > 1) && (
+          <View style={gs.footerRow}>
+            {chip ? (
+              <TouchableOpacity style={gs.chip} onPress={() => onCompensacion(grupo, compensacion)} activeOpacity={0.7}>
+                <Ionicons name="swap-horizontal-outline" size={13} color={colors.primary} />
+                <Text style={gs.chipText}>{chip}</Text>
+              </TouchableOpacity>
+            ) : <View />}
+            {pendientes.length > 1 && (
+              <TouchableOpacity style={gs.pagarTodo} onPress={() => onMarkAllPaid(grupo)} activeOpacity={0.8}>
+                <Text style={gs.pagarTodoText}>Pagar todo</Text>
+              </TouchableOpacity>
             )}
-          </TouchableOpacity>
-        </Animated.View>
-      </View>
+          </View>
+        )}
+      </TouchableOpacity>
 
       {expanded && grupo.deudas.map(deuda => (
         <DeudaCard
@@ -171,49 +122,40 @@ function PersonaGroupCard({ grupo, compensacion, mydata, onMarkPaid, onMarkAllPa
 }
 
 const groupStyles = (dark) => ({
-  wrapper: { marginVertical: spacing.xs / 2 },
-  swipeRow: {
-    marginHorizontal: spacing.md,
-    marginBottom: 2,
-    borderRadius: radius.md,
-    overflow: 'hidden',
-    flexDirection: 'row',
-    position: 'relative',
-  },
-  swipeAction: {
-    position: 'absolute', right: 0, top: 0, bottom: 0,
-    backgroundColor: colors.accent,
-    alignItems: 'center', justifyContent: 'center', gap: 3,
-    borderRadius: radius.md,
-  },
-  swipeActionText: { color: '#fff', fontSize: 11, fontWeight: '700', textAlign: 'center' },
-  headerAnimated: { flex: 1 },
+  wrapper: { marginBottom: spacing.md },
   header: {
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.xs,
     backgroundColor: dark ? colors.surface.dark : colors.surface.light,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: dark ? 0.3 : 0.08,
-    shadowRadius: 3,
-    elevation: 3,
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  avatar: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  avatarLetter: { fontSize: 15, fontWeight: '700' },
+  avatar: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  avatarLetter: { fontSize: 16, fontFamily: fonts.bold },
   headerMid: { flex: 1 },
   nombre: { ...typography.bodyBold },
-  cant: { fontSize: 11, marginTop: 1 },
-  monto: { fontSize: 17, fontWeight: '800', letterSpacing: -0.5, marginRight: 4 },
-  banner: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
+  cant: { fontSize: 12, marginTop: 1 },
+  monto: { fontSize: 18, fontFamily: fonts.extrabold, marginRight: 4 },
+  footerRow: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm,
     marginTop: 8, paddingTop: 8,
-    borderTopWidth: 1, borderTopColor: dark ? '#1e293b' : '#E2E8F0',
+    borderTopWidth: 1, borderTopColor: dark ? colors.border.dark : colors.border.light,
   },
-  bannerText: { flex: 1, fontSize: 11, lineHeight: 16 },
+  chip: {
+    flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1,
+    paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.full,
+    backgroundColor: colors.primary + '1A',
+  },
+  chipText: { fontSize: 12, fontFamily: fonts.semibold, color: colors.primary, flexShrink: 1 },
+  pagarTodo: {
+    paddingHorizontal: 12, height: 32, borderRadius: radius.md, justifyContent: 'center',
+    backgroundColor: colors.positive,
+  },
+  pagarTodoText: { fontSize: 12, fontFamily: fonts.bold, color: '#fff' },
 });
 
 export default function DeudoresScreen({ navigation }) {
@@ -232,6 +174,7 @@ export default function DeudoresScreen({ navigation }) {
 
   const [tabActivo, setTabActivo] = useState('deudores');
   const [search, setSearch] = useState('');
+  const [buscando, setBuscando] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(async () => {
@@ -316,6 +259,12 @@ export default function DeudoresScreen({ navigation }) {
     return result;
   }, [deudas, mydata]);
 
+  const secundario = dark ? colors.textSecondary.dark : colors.textSecondary.light;
+  const monedasHero = useMemo(
+    () => [...new Set([...Object.keys(totalDeudores), ...Object.keys(totalMisDeudas)])],
+    [totalDeudores, totalMisDeudas],
+  );
+
   const formatTotal = (total) =>
     new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(total);
 
@@ -337,6 +286,19 @@ export default function DeudoresScreen({ navigation }) {
         nombre: user?.user_metadata?.nombre || user?.email || 'Alguien',
         mydata,
       }, { onError: mostrarError }),
+    });
+  };
+
+  const handleCompensacion = (grupo, comp) => {
+    const sim = getCurrencySymbol(comp.moneda);
+    const aCobrar = comp.esAcreedor ? comp.totalACobrar : comp.totalCompensado;
+    const aDeberles = comp.esAcreedor ? comp.totalCompensado : comp.totalADeberles;
+    const neto = comp.esAcreedor ? comp.montoNeto : comp.montoNeto;
+    showModal({
+      type: 'info',
+      title: `Neto con ${grupo.nombre}`,
+      message: `Te debe: ${sim} ${formatTotal(aCobrar)}\nLe debés: ${sim} ${formatTotal(aDeberles)}\n\n${neto > 0 ? 'Neto a tu favor' : neto < 0 ? 'Neto en tu contra' : 'Se compensan exacto'}: ${sim} ${formatTotal(Math.abs(neto))}`,
+      confirmText: 'Entendido',
     });
   };
 
@@ -400,6 +362,7 @@ export default function DeudoresScreen({ navigation }) {
       onMarkAllPaid={handleMarkAllPaid}
       onDelete={handleDelete}
       onRecordar={handleRecordar}
+      onCompensacion={handleCompensacion}
       onPress={(deuda) => navigation.navigate('EditarDeuda', { deuda })}
     />
   );
@@ -411,7 +374,7 @@ export default function DeudoresScreen({ navigation }) {
       ? 'No hay deudas pagadas aún'
       : tabActivo === 'misdeudas'
         ? 'No tenés deudas pendientes'
-        : 'No hay deudores pendientes';
+        : 'Nadie te debe nada por ahora';
 
   return (
     <SafeAreaView style={s.root} edges={['top']}>
@@ -426,6 +389,13 @@ export default function DeudoresScreen({ navigation }) {
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <TouchableOpacity
+            onPress={() => { if (buscando) setSearch(''); setBuscando(b => !b); }}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityLabel="Buscar"
+          >
+            <Ionicons name="search-outline" size={22} color={buscando ? colors.primary : secundario} />
+          </TouchableOpacity>
+          <TouchableOpacity
             style={s.addBtn}
             onPress={() => navigation.navigate('AgregarDeuda', {})}
             activeOpacity={0.8}
@@ -436,82 +406,72 @@ export default function DeudoresScreen({ navigation }) {
         </View>
       </View>
 
-      {tabActivo === 'deudores' && Object.keys(totalDeudores).length > 0 && (
-        <View style={s.totalCard}>
-          <Text style={s.totalLabel}>Total a cobrar</Text>
-          {Object.entries(totalDeudores).map(([moneda, total]) => (
-            <Text key={moneda} style={s.totalAmount}>
-              {getCurrencySymbol(moneda)} {formatTotal(total)}
-            </Text>
-          ))}
-        </View>
-      )}
-
-      {tabActivo === 'misdeudas' && Object.keys(totalMisDeudas).length > 0 && (
-        <View style={[s.totalCard, s.totalCardDeudor]}>
-          <Text style={[s.totalLabel, { color: colors.error }]}>Total que debo</Text>
-          {Object.entries(totalMisDeudas).map(([moneda, total]) => (
-            <Text key={moneda} style={[s.totalAmount, { color: colors.error }]}>
-              {getCurrencySymbol(moneda)} {formatTotal(total)}
-            </Text>
-          ))}
-        </View>
-      )}
+      <View style={s.hero}>
+        <Text style={s.heroLabel}>Neto del mes</Text>
+        {monedasHero.length === 0 && <Text style={[s.heroAmount, { color: secundario }]}>$ 0,00</Text>}
+        {monedasHero.map((moneda, i) => {
+          const deben = totalDeudores[moneda] || 0;
+          const debo = totalMisDeudas[moneda] || 0;
+          const neto = deben - debo;
+          const sim = getCurrencySymbol(moneda);
+          const color = neto > 0 ? colors.positive : neto < 0 ? colors.negative : secundario;
+          return (
+            <View key={moneda} style={i > 0 && { marginTop: spacing.xs }}>
+              <Text
+                style={[i === 0 ? s.heroAmount : s.heroAmountSm, { color }]}
+                accessibilityLabel={`Neto del mes ${neto >= 0 ? 'a favor' : 'en contra'} ${formatTotal(Math.abs(neto))} ${moneda}`}
+              >
+                {neto > 0 ? '+ ' : neto < 0 ? '− ' : ''}{sim} {formatTotal(Math.abs(neto))}
+              </Text>
+              <View style={s.heroChips}>
+                <View style={[s.heroChip, { backgroundColor: colors.positive + '1F' }]}>
+                  <Text style={[s.heroChipText, { color: colors.positive }]}>Te deben {sim} {formatTotal(deben)}</Text>
+                </View>
+                <View style={[s.heroChip, { backgroundColor: colors.negative + '1F' }]}>
+                  <Text style={[s.heroChipText, { color: colors.negative }]}>Debés {sim} {formatTotal(debo)}</Text>
+                </View>
+              </View>
+            </View>
+          );
+        })}
+      </View>
 
       <View style={s.tabsRow}>
-        <TouchableOpacity
-          style={[s.tabBtn, tabActivo === 'deudores' && s.tabBtnActiveDeudores]}
-          onPress={() => { setTabActivo('deudores'); setSearch(''); }}
-          activeOpacity={0.7}
-        >
-          <Ionicons
-            name="arrow-down-circle-outline"
-            size={14}
-            color={tabActivo === 'deudores' ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
-            style={s.tabBtnIcon}
-          />
-          <Text style={[s.tabBtnText, tabActivo === 'deudores' && s.tabBtnTextActive]}>Deudores</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[s.tabBtn, tabActivo === 'misdeudas' && s.tabBtnActiveMisDeudas]}
-          onPress={() => { setTabActivo('misdeudas'); setSearch(''); }}
-          activeOpacity={0.7}
-        >
-          <Ionicons
-            name="arrow-up-circle-outline"
-            size={14}
-            color={tabActivo === 'misdeudas' ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
-            style={s.tabBtnIcon}
-          />
-          <Text style={[s.tabBtnText, tabActivo === 'misdeudas' && s.tabBtnTextActive]}>Mis deudas</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[s.tabBtn, tabActivo === 'pagadas' && s.tabBtnActivePagadas]}
-          onPress={() => { setTabActivo('pagadas'); setSearch(''); }}
-          activeOpacity={0.7}
-        >
-          <Ionicons
-            name="checkmark-circle-outline"
-            size={14}
-            color={tabActivo === 'pagadas' ? '#fff' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
-            style={s.tabBtnIcon}
-          />
-          <Text style={[s.tabBtnText, tabActivo === 'pagadas' && s.tabBtnTextActive]}>Pagadas</Text>
-        </TouchableOpacity>
+        {[
+          { key: 'deudores', label: 'Me deben', count: deudoresPendientes.length },
+          { key: 'misdeudas', label: 'Debo', count: misDeudas.length },
+          { key: 'pagadas', label: 'Pagadas', count: deudas.filter(d => d.pagado).length },
+        ].map(t => (
+          <TouchableOpacity
+            key={t.key}
+            style={[s.tabBtn, tabActivo === t.key && s.tabBtnActive]}
+            onPress={() => { setTabActivo(t.key); setSearch(''); }}
+            activeOpacity={0.7}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: tabActivo === t.key }}
+          >
+            <Text style={[s.tabBtnText, tabActivo === t.key && s.tabBtnTextActive]} numberOfLines={1}>
+              {t.label}{t.count > 0 ? `  ${t.count}` : ''}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
-      <View style={s.searchRow}>
-        <Ionicons name="search-outline" size={16} color={dark ? colors.textSecondary.dark : colors.textSecondary.light} style={{ marginLeft: spacing.sm }} />
-        <TextInput
-          style={s.searchInput}
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Buscar por nombre..."
-          placeholderTextColor={dark ? '#475569' : '#94A3B8'}
-          returnKeyType="search"
-          clearButtonMode="while-editing"
-        />
-      </View>
+      {(buscando || search.length > 0) && (
+        <View style={s.searchRow}>
+          <Ionicons name="search-outline" size={16} color={secundario} style={{ marginLeft: spacing.sm }} />
+          <TextInput
+            style={s.searchInput}
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Buscar por nombre..."
+            placeholderTextColor={dark ? '#475569' : '#94A3B8'}
+            returnKeyType="search"
+            clearButtonMode="while-editing"
+            autoFocus
+          />
+        </View>
+      )}
 
       <FlatList
         data={gruposPorPersona}
@@ -559,54 +519,39 @@ const styles = (dark) => StyleSheet.create({
   titleLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   title: { ...typography.h2, color: dark ? colors.text.dark : colors.text.light },
   pendienteBadge: {
-    backgroundColor: dark ? '#2d1a0e' : '#FEF3C7',
+    backgroundColor: colors.positive + '22',
     borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3,
   },
-  pendienteBadgeText: { ...typography.captionMed, color: colors.warning },
+  pendienteBadgeText: { ...typography.captionMed, color: colors.positive },
   addBtn: {
     backgroundColor: colors.primary, borderRadius: radius.full,
     width: 36, height: 36, alignItems: 'center', justifyContent: 'center',
   },
-  totalCard: {
-    marginHorizontal: spacing.md, marginBottom: spacing.xs,
-    backgroundColor: dark ? '#1c1408' : '#FFFBEB',
-    borderRadius: radius.md, borderWidth: 1,
-    borderColor: colors.warning + '50',
-    paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
+  hero: {
+    marginHorizontal: spacing.md, marginBottom: spacing.md,
+    backgroundColor: dark ? colors.surface.dark : colors.surface.light,
+    borderRadius: radius.lg, borderWidth: 1,
+    borderColor: dark ? colors.border.dark : colors.border.light,
+    paddingHorizontal: spacing.md, paddingVertical: spacing.md,
   },
-  totalCardDeudor: {
-    backgroundColor: dark ? '#1c0a0a' : '#FEF2F2',
-    borderColor: colors.error + '50',
-  },
-  totalLabel: { ...typography.caption, color: colors.warning, textTransform: 'uppercase', fontSize: 10, marginBottom: 2 },
-  totalAmount: { fontSize: 20, fontFamily: fonts.display, color: colors.warning },
+  heroLabel: { fontSize: 12, fontFamily: fonts.bold, letterSpacing: 0.6, textTransform: 'uppercase', color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
+  heroAmount: { fontSize: 34, fontFamily: fonts.display, marginTop: 2 },
+  heroAmountSm: { fontSize: 22, fontFamily: fonts.display },
+  heroChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.xs },
+  heroChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full },
+  heroChipText: { fontSize: 13, fontFamily: fonts.semibold },
   tabsRow: {
-    flexDirection: 'row', marginHorizontal: spacing.md, marginBottom: spacing.xs,
+    flexDirection: 'row', marginHorizontal: spacing.md, marginBottom: spacing.md,
     backgroundColor: dark ? '#1e293b' : '#F1F5F9',
     borderRadius: radius.md, padding: 3,
   },
-  tabBtn: { flex: 1, flexDirection: 'row', paddingVertical: 8, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 1 },
-  tabBtnIcon: { marginRight: 5 },
-  tabBtnActiveDeudores: {
-    backgroundColor: colors.warning,
-    shadowColor: colors.warning, shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3, shadowRadius: 4, elevation: 3,
-  },
-  tabBtnActiveMisDeudas: {
-    backgroundColor: colors.error,
-    shadowColor: colors.error, shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3, shadowRadius: 4, elevation: 3,
-  },
-  tabBtnActivePagadas: {
-    backgroundColor: colors.accent,
-    shadowColor: colors.accent, shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3, shadowRadius: 4, elevation: 3,
-  },
-  tabBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  tabBtnTextActive: { color: '#fff', fontWeight: '600' },
+  tabBtn: { flex: 1, paddingVertical: 9, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 1 },
+  tabBtnActive: { backgroundColor: colors.primary },
+  tabBtnText: { fontSize: 13, fontFamily: fonts.semibold, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
+  tabBtnTextActive: { color: '#fff' },
   searchRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-    marginHorizontal: spacing.md, marginBottom: spacing.xs,
+    marginHorizontal: spacing.md, marginBottom: spacing.sm,
     backgroundColor: dark ? '#0F172A' : '#F8FAFC',
     borderRadius: radius.md, borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,

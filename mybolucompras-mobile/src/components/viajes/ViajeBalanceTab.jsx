@@ -38,42 +38,10 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
       contentContainerStyle={{ padding: spacing.md, paddingBottom: 40 }}
       refreshControl={<RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
     >
-      {/* ── CUÁNTO PUSO CADA UNO ── */}
-      {sectionLabel('CUÁNTO PUSO CADA UNO')}
-      {porPersona.map(p => {
-        const color = participantColor(p.userId);
-        const netoPositive = p.neto > 0;
-        return (
-          <View key={p.userId} style={[styles.card, { backgroundColor: surfaceBg, borderColor }]}>
-            <View style={styles.cardRow}>
-              <View style={[styles.avatar, { backgroundColor: color }]}>
-                <Text style={styles.avatarText}>{p.nombre?.[0]?.toUpperCase()}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.nombre, { color: textColor }]}>{p.nombre}</Text>
-                <Text style={[styles.sub, { color: subtextColor }]}>Pagó ${formatMontoEuropeo(p.total)} total</Text>
-              </View>
-              <Text style={[styles.neto, {
-                color: netoPositive ? '#10B981' : p.neto < 0 ? colors.error : subtextColor,
-              }]}>
-                {netoPositive ? '+$' : p.neto < 0 ? '-$' : '$'}{formatMontoEuropeo(Math.abs(p.neto))}
-              </Text>
-            </View>
-            <View style={[styles.barBg, { backgroundColor: barBgColor }]}>
-              <View style={[styles.bar, { width: `${(p.total / maxTotal) * 100}%`, backgroundColor: color }]} />
-            </View>
-            <View style={styles.barLegend}>
-              <Text style={[styles.barLeg, { color: subtextColor }]}>$0</Text>
-              <Text style={[styles.barLeg, { color: subtextColor }]}>${formatMontoEuropeo(maxTotal)}</Text>
-            </View>
-          </View>
-        );
-      })}
-
       {/* ── TRANSFERENCIAS PENDIENTES ── */}
       {liquidacion.length > 0 && (
         <>
-          {sectionLabel('TRANSFERENCIAS PENDIENTES')}
+          {sectionLabel('Quién le paga a quién')}
           {liquidacion.map((t) => (
             <View key={`${t.de}-${t.hacia}`} style={[styles.transCard, { backgroundColor: surfaceBg, borderColor }]}>
               {/* Personas */}
@@ -126,10 +94,42 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
         </View>
       )}
 
+      {/* ── CUÁNTO PUSO CADA UNO ── */}
+      {sectionLabel('Cuánto puso cada uno')}
+      {porPersona.map(p => {
+        const color = participantColor(p.userId);
+        const netoPositive = p.neto > 0;
+        return (
+          <View key={p.userId} style={[styles.card, { backgroundColor: surfaceBg, borderColor }]}>
+            <View style={styles.cardRow}>
+              <View style={[styles.avatar, { backgroundColor: color }]}>
+                <Text style={styles.avatarText}>{p.nombre?.[0]?.toUpperCase()}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.nombre, { color: textColor }]}>{p.nombre}</Text>
+                <Text style={[styles.sub, { color: subtextColor }]}>Pagó ${formatMontoEuropeo(p.total)} total</Text>
+              </View>
+              <Text style={[styles.neto, {
+                color: netoPositive ? colors.positive : p.neto < 0 ? colors.negative : subtextColor,
+              }]}>
+                {netoPositive ? '+$' : p.neto < 0 ? '-$' : '$'}{formatMontoEuropeo(Math.abs(p.neto))}
+              </Text>
+            </View>
+            <View style={[styles.barBg, { backgroundColor: barBgColor }]}>
+              <View style={[styles.bar, { width: `${(p.total / maxTotal) * 100}%`, backgroundColor: color }]} />
+            </View>
+            <View style={styles.barLegend}>
+              <Text style={[styles.barLeg, { color: subtextColor }]}>$0</Text>
+              <Text style={[styles.barLeg, { color: subtextColor }]}>${formatMontoEuropeo(maxTotal)}</Text>
+            </View>
+          </View>
+        );
+      })}
+
       {/* ── PAGOS REGISTRADOS ── */}
       {pagos.length > 0 && (
         <>
-          {sectionLabel('PAGOS REGISTRADOS')}
+          {sectionLabel('Pagos registrados')}
           {pagos.map(p => (
             <View key={p.id} style={[styles.pagoRow, { backgroundColor: surfaceBg, borderColor }]}>
               <View style={[styles.avatar, { backgroundColor: participantColor(p.pagadorId), width: 28, height: 28, borderRadius: 14 }]}>
@@ -160,8 +160,8 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
 
 const styles = StyleSheet.create({
   sectionLabel: {
-    ...typography.captionMed, textTransform: 'uppercase',
-    letterSpacing: 0.8, marginBottom: spacing.sm, marginTop: spacing.md,
+    ...typography.captionMed, fontSize: 13,
+    marginBottom: spacing.sm, marginTop: spacing.md,
   },
   // ── Resumen por persona ──
   card: { borderRadius: 12, padding: spacing.md, marginBottom: spacing.sm, borderWidth: 1 },

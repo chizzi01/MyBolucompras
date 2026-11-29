@@ -20,7 +20,34 @@ export const viajesService = {
       `)
       .order('created_at', { ascending: false });
     if (error) throw error;
-    return data.map(mapViaje);
+    const viajes = data.map(mapViaje);
+
+    // Totales para la lista (2 queries en total, no N). Si fallan, la lista
+    // sigue andando sin plata. Filas legacy (precio 0 + join a gastos) no suman.
+    const [{ data: gs, error: gErr }, { data: ps, error: pErr }] = await Promise.all([
+      supabase.from('viaje_gastos').select('viaje_id, precio, pagado_por, participantes, modo_split, moneda'),
+      supabase.from('viaje_pagos').select('viaje_id, pagador_id, receptor_id, monto'),
+    ]);
+    if (!gErr && !pErr) {
+      for (const v of viajes) {
+        const gastos = (gs ?? []).filter(g => g.viaje_id === v.id).map(g => ({
+          precio: Number(g.precio) || 0,
+          pagadoPor: g.pagado_por,
+          modoSplit: g.modo_split,
+          participantes: g.participantes || [],
+          moneda: g.moneda || 'ARS',
+        }));
+        const pagos = (ps ?? []).filter(p => p.viaje_id === v.id)
+          .map(p => ({ pagadorId: p.pagador_id, receptorId: p.receptor_id, monto: Number(p.monto) }));
+        v._gastoCount = gastos.length;
+        v._total = gastos.reduce((sum, g) => sum + g.precio, 0);
+        v._moneda = gastos[0]?.moneda || 'ARS';
+        v._multiMoneda = gastos.some(g => g.moneda !== v._moneda);
+        const { porPersona } = viajeGastosService.calcularBalance(gastos, v.participantes, pagos);
+        v._miNeto = porPersona.find(x => x.userId === user.id)?.neto ?? 0;
+      }
+    }
+    return viajes;
   },
 
   async getById(id) {
