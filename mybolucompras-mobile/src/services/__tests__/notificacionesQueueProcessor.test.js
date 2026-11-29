@@ -154,4 +154,24 @@ describe('procesarColaDeNotificaciones', () => {
     liberar([]);
     await p1;
   });
+
+  test('una pasada colgada no bloquea para siempre las siguientes', async () => {
+    jest.useFakeTimers({ now: 0 });
+    try {
+      notificationListenerBridge.leerCola.mockReturnValueOnce(new Promise(() => {})); // nunca resuelve
+      procesarColaDeNotificaciones({ apiKey: 'fake' });
+      await Promise.resolve();
+
+      notificationListenerBridge.leerCola.mockResolvedValue([]);
+      // Recién empezada: la segunda se saltea (mutex).
+      await procesarColaDeNotificaciones({ apiKey: 'fake' });
+      expect(notificationListenerBridge.leerCola).toHaveBeenCalledTimes(1);
+
+      jest.setSystemTime(3 * 60 * 1000);
+      await procesarColaDeNotificaciones({ apiKey: 'fake' });
+      expect(notificationListenerBridge.leerCola).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });

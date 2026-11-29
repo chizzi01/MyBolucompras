@@ -21,6 +21,7 @@ import {
 import SpInAppUpdates, { IAUUpdateKind } from 'sp-react-native-in-app-updates';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './src/lib/queryClient';
+import { notificationListenerBridge } from './src/services/notificationListenerBridge';
 import { procesarColaDeNotificaciones } from './src/services/notificacionesQueueProcessor';
 import { OPENROUTER_API_KEY } from './src/config/keys';
 import { useRealtimeInvalidation } from './src/hooks/useRealtimeInvalidation';
@@ -47,6 +48,7 @@ import EditarGastoScreen from './src/screens/EditarGastoModal';
 import { ViajesProvider } from './src/context/ViajesContext';
 import ViajesScreen from './src/screens/ViajesScreen';
 import ViajeDetailScreen from './src/screens/ViajeDetailScreen';
+import ReporteScreen from './src/screens/ReporteScreen';
 import DeudoresScreen from './src/screens/DeudoresScreen';
 import AgregarDeudaModal from './src/screens/AgregarDeudaModal';
 import PendientesComprasScreen from './src/screens/PendientesComprasScreen';
@@ -209,6 +211,11 @@ function RootNavigator() {
                       }}
                     />
                     <AuthStack.Screen
+                      name="Reporte"
+                      component={ReporteScreen}
+                      options={{ animation: 'slide_from_right' }}
+                    />
+                    <AuthStack.Screen
                       name="PendientesCompras"
                       component={PendientesComprasScreen}
                       options={{ animation: 'slide_from_right' }}
@@ -332,9 +339,16 @@ function AppWithTheme() {
         });
     };
 
-    procesar(); // por si hay pendientes de cuando la app estaba cerrada
+    const arrancar = async () => {
+      // Si hay permiso, reconectar el listener por si el sistema lo soltó.
+      if (await notificationListenerBridge.tienePermiso().catch(() => false)) {
+        notificationListenerBridge.pedirRebind();
+      }
+      procesar();
+    };
+    arrancar(); // por si hay pendientes de cuando la app estaba cerrada
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') procesar();
+      if (state === 'active') arrancar();
     });
     return () => subscription.remove();
   }, [user?.id]);

@@ -46,17 +46,63 @@ const ON_CREATE_INJECTION = `
     }
 `;
 
-function patchFile(filePath) {
-  let contents = fs.readFileSync(filePath, 'utf8');
-  if (contents.includes(MARKER)) return;
+// Samsung/One UI mata el proceso y el listener queda desconectado (no figura
+// en "Live notification listeners") sin que la app lo sepa. Se pide rebind
+// cuando el sistema lo desconecta y desde JS al abrir la app, y se expone el
+// pedido de exclusión de optimización de batería.
+const REBIND_MARKER = '// mybolucompras: rebind-fix';
 
-  const classAnchor = 'public class RNAndroidNotificationListener extends NotificationListenerService {';
-  const idx = contents.indexOf(classAnchor);
+const ON_DISCONNECTED_INJECTION = `
+    ${REBIND_MARKER}
+    @Override
+    public void onListenerDisconnected() {
+        super.onListenerDisconnected();
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+            NotificationListenerService.requestRebind(
+                new android.content.ComponentName(this, RNAndroidNotificationListener.class));
+        }
+    }
+`;
+
+const MODULE_INJECTION = `
+    ${REBIND_MARKER}
+    @ReactMethod
+    public void requestRebind() {
+        if (this.reactContext != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+            android.service.notification.NotificationListenerService.requestRebind(
+                new android.content.ComponentName(this.reactContext, RNAndroidNotificationListener.class));
+        }
+    }
+
+    @ReactMethod
+    public void isIgnoringBatteryOptimizations(Promise promise) {
+        if (this.reactContext == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) {
+            promise.resolve(true);
+            return;
+        }
+        android.os.PowerManager pm = (android.os.PowerManager) this.reactContext.getSystemService(android.content.Context.POWER_SERVICE);
+        promise.resolve(pm.isIgnoringBatteryOptimizations(this.reactContext.getPackageName()));
+    }
+
+    @ReactMethod
+    public void requestIgnoreBatteryOptimizations() {
+        if (this.reactContext == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) return;
+        final Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+        i.setData(android.net.Uri.parse("package:" + this.reactContext.getPackageName()));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        this.reactContext.startActivity(i);
+    }
+`;
+
+function inject(filePath, marker, anchor, injection) {
+  let contents = fs.readFileSync(filePath, 'utf8');
+  if (contents.includes(marker)) return;
+  const idx = contents.indexOf(anchor);
   if (idx === -1) {
-    throw new Error('withNotificationListenerForegroundFix: no se encontró la declaración de la clase a parchear');
+    throw new Error('withNotificationListenerForegroundFix: no se encontró ' + anchor);
   }
-  const insertAt = idx + classAnchor.length;
-  contents = contents.slice(0, insertAt) + ON_CREATE_INJECTION + contents.slice(insertAt);
+  const insertAt = idx + anchor.length;
+  contents = contents.slice(0, insertAt) + injection + contents.slice(insertAt);
   fs.writeFileSync(filePath, contents, 'utf8');
 }
 
@@ -64,11 +110,20 @@ function withNotificationListenerForegroundFix(config) {
   return withDangerousMod(config, [
     'android',
     async (config) => {
-      const filePath = path.join(
+      const dir = path.join(
         config.modRequest.projectRoot,
-        'node_modules/react-native-android-notification-listener/android/src/main/java/com/lesimoes/androidnotificationlistener/RNAndroidNotificationListener.java',
+        'node_modules/react-native-android-notification-listener/android/src/main/java/com/lesimoes/androidnotificationlistener',
       );
-      patchFile(filePath);
+      const serviceFile = path.join(dir, 'RNAndroidNotificationListener.java');
+      const serviceAnchor = 'public class RNAndroidNotificationListener extends NotificationListenerService {';
+      inject(serviceFile, MARKER, serviceAnchor, ON_CREATE_INJECTION);
+      inject(serviceFile, REBIND_MARKER, serviceAnchor, ON_DISCONNECTED_INJECTION);
+      inject(
+        path.join(dir, 'RNAndroidNotificationListenerModule.java'),
+        REBIND_MARKER,
+        'public class RNAndroidNotificationListenerModule extends ReactContextBaseJavaModule {',
+        MODULE_INJECTION,
+      );
       return config;
     },
   ]);

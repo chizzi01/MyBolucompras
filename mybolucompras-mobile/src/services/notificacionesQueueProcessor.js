@@ -12,16 +12,21 @@ const MAX_EDAD_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Mutex de módulo: la pasada se dispara al montar y en cada AppState 'active';
 // dos corridas solapadas leerían el mismo snapshot de `recientes` y crearían
-// filas duplicadas.
-let procesando = false;
+// filas duplicadas. Guarda la hora de inicio: si una pasada se cuelga (refresh
+// de sesión o lectura de body sin red), sin vencimiento el mutex quedaba
+// tomado y la cola no se volvía a procesar hasta matar la app.
+const MUTEX_VENCE_MS = 2 * 60 * 1000;
+let procesandoDesde = 0;
 
 export async function procesarColaDeNotificaciones({ apiKey }) {
-  if (procesando) return 0;
-  procesando = true;
+  if (procesandoDesde && Date.now() - procesandoDesde < MUTEX_VENCE_MS) return 0;
+  const inicio = Date.now() || 1;
+  procesandoDesde = inicio;
   try {
     return await procesar({ apiKey });
   } finally {
-    procesando = false;
+    // Una pasada vencida no libera el mutex de la que la reemplazó.
+    if (procesandoDesde === inicio) procesandoDesde = 0;
   }
 }
 

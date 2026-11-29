@@ -102,12 +102,14 @@ export default function ConfiguracionScreen({ navigation }) {
   const nombre = user?.user_metadata?.nombre || user?.email?.split('@')[0] || 'Usuario';
 
   const [deteccionAutomaticaActiva, setDeteccionAutomaticaActiva] = useState(false);
+  const [bateriaOk, setBateriaOk] = useState(true);
 
   const revisarPermisoNotificaciones = useCallback(async () => {
     if (Platform.OS !== 'android') return;
     try {
       const tiene = await notificationListenerBridge.tienePermiso();
       setDeteccionAutomaticaActiva(tiene);
+      setBateriaOk(await notificationListenerBridge.ignoraOptimizacionBateria());
     } catch {
       setDeteccionAutomaticaActiva(false);
     }
@@ -611,6 +613,13 @@ export default function ConfiguracionScreen({ navigation }) {
                   thumbColor="#fff"
                 />
               </View>
+              {deteccionAutomaticaActiva && !bateriaOk && (
+                <TouchableOpacity onPress={() => notificationListenerBridge.pedirIgnorarOptimizacionBateria()}>
+                  <Text style={[s.bioSub, { color: colors.primary, marginTop: 8 }]}>
+                    El sistema puede frenar la detección con la app cerrada. Tocá para excluirla del ahorro de batería.
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
           </AccordionSection>
         )}

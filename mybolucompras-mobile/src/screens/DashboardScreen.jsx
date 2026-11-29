@@ -8,13 +8,14 @@ import { useDeudas } from '../hooks/queries/useDeudas';
 import { useNotificacionesPendientes } from '../hooks/queries/useNotificacionesPendientes';
 import { useCotizacionDolar } from '../hooks/queries/useCotizacionDolar';
 import { useTheme } from '../context/ThemeContext';
-import { getCuotasRestantes, totalesDeudas } from '../utils/cuotas';
+import { getCuotasRestantes, montoMensualDeuda, round2 } from '../utils/cuotas';
 import { getGastosMes, getCostoMes, calcularTotalesPorMoneda, formatAmountShort, getRangoMeses } from '../utils/proyeccion';
-import { parsePrecio, getCurrencySymbol, formatARS, formatPrecioEuropeo } from '../utils/formatters';
+import { getCurrencySymbol } from '../utils/formatters';
 import { colors, spacing, radius, typography, fonts, TAB_BAR_CLEARANCE } from '../constants/theme';
 import ProfileAvatarButton from '../components/nav/ProfileAvatarButton';
 import GastoCreditCard from '../components/GastoCreditCard';
 import GastoProyectadoCard from '../components/GastoProyectadoCard';
+import EtiquetaRanking, { rankEtiquetas, fmt0 } from '../components/EtiquetaRanking';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -78,28 +79,20 @@ export default function DashboardScreen({ navigation }) {
       return r === 'N/A' || r > 0;
     }).length;
 
-    // T-01: sólo se comparan gastos de una misma moneda (ARS si hay, sino la primera).
-    const monedaMasCaro = totalesPorMoneda.ARS != null ? 'ARS' : Object.keys(totalesPorMoneda)[0];
-    const masCaro = gastosMes.reduce((max, g) => {
-      if ((g.moneda || 'ARS') !== monedaMasCaro) return max;
-      const p = getCostoMes(g, mydata, mesSel);
-      return p > (max?.precio || 0) ? { ...g, precio: p } : max;
-    }, null);
-
-    const porEtiqueta = {};
+    const porEtiquetaMon = { ARS: {}, USD: {} };
     gastosMes.forEach(g => {
-      if (g.moneda !== 'ARS') return;
+      const m = g.moneda || 'ARS';
+      if (!porEtiquetaMon[m]) return;
       const etiq = g.etiqueta || 'Sin etiqueta';
-      porEtiqueta[etiq] = (porEtiqueta[etiq] || 0) + getCostoMes(g, mydata, mesSel);
+      porEtiquetaMon[m][etiq] = (porEtiquetaMon[m][etiq] || 0) + getCostoMes(g, mydata, mesSel);
     });
-    const maxEtiqueta = Math.max(...Object.values(porEtiqueta), 1);
 
     const cuotasPendientes = gastosMes.filter(
       g => !g.isFijo && g.tipo === 'credito' && Number(g.cuotas) > 1
     ).length;
     const fijosMes = gastosMes.filter(g => g.isFijo).length;
 
-    return { totalesPorMoneda, cuotasActivas, masCaro, porEtiqueta, maxEtiqueta, gastosMes, cuotasPendientes, fijosMes };
+    return { totalesPorMoneda, cuotasActivas, porEtiquetaMon, gastosMes, cuotasPendientes, fijosMes };
   }, [gastos, mydata, mesSel]);
 
   // Datos de la tarjeta de crédito del hero: total del mes, comparación contra
@@ -209,15 +202,38 @@ export default function DashboardScreen({ navigation }) {
     };
   }, [gastos, mydata, mesSel]);
 
-  // Balance neto por moneda: lo que me deben menos lo que debo, en vez de mostrar
-  // ambos totales por separado (misma simplificación que la pantalla de Deudores).
-  const deudaNeta = useMemo(() => totalesDeudas(deudas, mydata), [deudas, mydata]);
+  const [monedaEtiq, setMonedaEtiq] = useState('ARS');
+  const etiqMap = stats.porEtiquetaMon[monedaEtiq] || {};
+  const etiqTotal = Object.values(etiqMap).reduce((a, v) => a + v, 0);
+  const etiqRows = rankEtiquetas(etiqMap, n => (mydata.etiquetas || []).find(e => e.nombre === n)?.color);
 
-  // [key, { moneda, neto (+ te deben / − debés), count }]
-  const deudaNetaEntries = deudaNeta.map(t => [t.moneda + t.lado, {
-    moneda: t.moneda, neto: t.lado === 'deben' ? t.total : -t.total, count: t.count,
-  }]);
-  const hayDeudaNeta = deudaNetaEntries.length > 0;
+  // Mes siguiente: sólo cuotas y fijos (lo "ya comprometido").
+  const comprometidoProx = useMemo(() => {
+    const proxMesSel = mesSel.mes === 11 ? { mes: 0, anio: mesSel.anio + 1 } : { mes: mesSel.mes + 1, anio: mesSel.anio };
+    return getGastosMes(gastos, proxMesSel, mydata)
+      .filter(g => (g.moneda || 'ARS') === 'ARS' && (g.isFijo || Number(g.cuotas) > 1))
+      .reduce((a, g) => a + getCostoMes(g, mydata, proxMesSel), 0);
+  }, [gastos, mydata, mesSel]);
+
+  // Deudas con amigos: una fila por persona y moneda, neto (+ te debe / − le debés).
+  const deudasPersona = useMemo(() => {
+    const grupos = {};
+    deudas.filter(d => !d.pagado).forEach(d => {
+      const moneda = d.moneda || 'ARS';
+      const key = (d.compartidoConUserId || String(d.nombre ?? '').toLowerCase().trim()) + '_' + moneda;
+      const g = grupos[key] || (grupos[key] = { key, nombre: d.nombre || '—', moneda, neto: 0, count: 0 });
+      g.neto = round2(g.neto + (d.esAcreedor ? 1 : -1) * montoMensualDeuda(d, mydata));
+      g.count += 1;
+    });
+    return Object.values(grupos).filter(g => g.neto !== 0).sort((a, b) => Math.abs(b.neto) - Math.abs(a.neto));
+  }, [deudas, mydata]);
+
+  const text = dark ? colors.text.dark : colors.text.light;
+  const text2 = dark ? colors.textSecondary.dark : colors.textSecondary.light;
+  const border = dark ? colors.border.dark : colors.border.light;
+  const surf = dark ? colors.surface.dark : colors.surface.light;
+  const card = { backgroundColor: surf, borderWidth: 1, borderColor: border, borderRadius: radius.lg };
+  const prox = statsProxMes.mesNombre;
 
   return (
     <SafeAreaView style={s.root} edges={['top']}>
@@ -226,16 +242,18 @@ export default function DashboardScreen({ navigation }) {
         {/* Header */}
         <View style={s.headerRow}>
           <Text style={s.pageTitle}>Dashboard</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <TouchableOpacity
-              style={s.notifBtn}
+              style={[s.circleBtn, { borderColor: border, backgroundColor: surf }]}
               onPress={() => setShowNotifications(true)}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`Notificaciones${notifBadgeCount > 0 ? `, ${notifBadgeCount} sin leer` : ''}`}
             >
               <Ionicons
-                name={notifBadgeCount > 0 ? "notifications" : "notifications-outline"}
+                name={notifBadgeCount > 0 ? 'notifications' : 'notifications-outline'}
                 size={20}
-                color={notifBadgeCount > 0 ? colors.primary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
+                color={notifBadgeCount > 0 ? '#A5B4FC' : text2}
               />
               {notifBadgeCount > 0 && (
                 <View style={s.badge}>
@@ -243,200 +261,158 @@ export default function DashboardScreen({ navigation }) {
                 </View>
               )}
             </TouchableOpacity>
-            <ProfileAvatarButton size={30} />
+            <ProfileAvatarButton size={44} />
           </View>
         </View>
 
-        {/* Navegación de mes — línea propia, sin competir con el título */}
+        {/* Navegación de mes */}
         <View style={s.monthNav}>
-          <TouchableOpacity
-            onPress={prevMes}
-            style={s.monthNavBtn}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Ionicons
-              name="chevron-back"
-              size={18}
-              color={dark ? colors.textSecondary.dark : colors.textSecondary.light}
-            />
+          <TouchableOpacity onPress={prevMes} style={s.monthNavBtn} accessibilityLabel="Mes anterior">
+            <Ionicons name="chevron-back" size={20} color={text2} />
           </TouchableOpacity>
           <Text style={[s.monthLabel, esMesFuturo && { color: '#F97316' }]}>
             {MESES[mesSel.mes]} {mesSel.anio}
           </Text>
-          <TouchableOpacity
-            onPress={nextMes}
-            style={s.monthNavBtn}
-            disabled={esMesLimite}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Ionicons
-              name="chevron-forward"
-              size={18}
-              color={esMesLimite ? 'transparent' : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
-            />
+          <TouchableOpacity onPress={nextMes} style={s.monthNavBtn} disabled={esMesLimite} accessibilityLabel="Mes siguiente">
+            <Ionicons name="chevron-forward" size={20} color={esMesLimite ? 'transparent' : text2} />
           </TouchableOpacity>
         </View>
 
-        {/* Total del mes — H1 hero */}
+        {/* Tarjeta del mes */}
         {esMesFuturo ? (
           <GastoProyectadoCard
             dark={dark}
             totales={stats.totalesPorMoneda}
             onPress={() => setShowProyeccionModal(true)}
           />
+        ) : cardData ? (
+          <View>
+            <GastoCreditCard
+              dark={dark}
+              moneda={cardData.moneda}
+              mesAnteriorLabel={cardData.mesAnteriorLabel}
+              totalActual={cardData.totalActual}
+              totalComparable={cardData.totalComparable}
+              deltaPct={cardData.deltaPct}
+              isHoy={isHoy}
+              dia={cardData.dia}
+              diasEnMes={cardData.diasEnMes}
+              historial={cardData.historial}
+              promedio={cardData.promedio}
+              proyeccion={cardData.proyeccion}
+              otrasMonedas={cardData.otrasMonedas}
+              disponible={cardData.disponible}
+            />
+          </View>
         ) : (
-          <>
-            {cardData ? (
-              <GastoCreditCard
-                dark={dark}
-                moneda={cardData.moneda}
-                mesAnteriorLabel={cardData.mesAnteriorLabel}
-                totalActual={cardData.totalActual}
-                totalComparable={cardData.totalComparable}
-                deltaPct={cardData.deltaPct}
-                isHoy={isHoy}
-                dia={cardData.dia}
-                diasEnMes={cardData.diasEnMes}
-                historial={cardData.historial}
-                promedio={cardData.promedio}
-                proyeccion={cardData.proyeccion}
-                otrasMonedas={cardData.otrasMonedas}
-                disponible={cardData.disponible}
-              />
-            ) : (
-              <View style={s.totalHero}>
-                <Text style={s.totalHeroEmpty}>$ 0,00</Text>
-                <Text style={s.totalHeroLabel}>sin gastos este mes</Text>
-              </View>
-            )}
-
-            {hayDeudaNeta && (
-              <View style={s.deudaNetaStrip}>
-                {deudaNetaEntries.map(([key, { moneda, neto, count }]) => {
-                  const color = neto > 0 ? colors.warning : neto < 0 ? colors.error : colors.accent;
-                  const label = neto > 0 ? 'te deben' : neto < 0 ? 'debés' : 'saldado';
-                  return (
-                    <View key={key}>
-                      <Text style={[s.totalHeroMiDeuda, { color }]}>
-                        {formatPrecioEuropeo(Math.abs(neto), moneda)}
-                      </Text>
-                      <Text style={[s.totalHeroMiDeudaLabel, { color }]}>
-                        {label} · {count} deuda{count !== 1 ? 's' : ''}
-                      </Text>
-                    </View>
-                  );
-                })}
-              </View>
-            )}
-          </>
+          <View style={s.totalHero}>
+            <Text style={s.totalHeroEmpty}>$ 0,00</Text>
+            <Text style={s.totalHeroLabel}>sin gastos este mes</Text>
+          </View>
         )}
 
-        {/* KPI cards */}
-        <View style={s.kpiRow}>
-          {esMesFuturo ? (
-            <>
-              <KPICard
-                label="Cuotas pendientes"
-                value={stats.cuotasPendientes}
-                dark={dark}
-                accent="#F97316"
-              />
-              <KPICard
-                label="Fijos activos"
-                value={stats.fijosMes}
-                dark={dark}
-                accent="#F97316"
-              />
-            </>
-          ) : (
-            <KPICard
-              label="Gastos del mes"
-              value={stats.gastosMes.length}
-              dark={dark}
-              accent={colors.primary}
-            />
-          )}
+        <TouchableOpacity
+          style={[s.reporteBtn, { borderColor: border, backgroundColor: surf }]}
+          onPress={() => navigation.navigate('Reporte')}
+          accessibilityRole="button"
+          accessibilityLabel="Ver reporte completo"
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Ionicons name="stats-chart-outline" size={18} color="#A5B4FC" />
+            <Text style={[s.reporteTxt, { color: text }]}>Ver reporte completo</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={text2} />
+        </TouchableOpacity>
+
+        {/* Compras detectadas */}
+        {pendientes.length > 0 && (
+          <View style={[card, s.detectadas]}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[s.detTitulo, { color: text }]}>
+                {pendientes.length} compra{pendientes.length !== 1 ? 's' : ''} detectada{pendientes.length !== 1 ? 's' : ''}
+              </Text>
+              <Text style={s.hintTxt}>Confirmalas para sumarlas a tus gastos</Text>
+            </View>
+            <TouchableOpacity
+              style={s.revisarBtn}
+              onPress={() => navigation.navigate('PendientesCompras')}
+              accessibilityRole="button"
+            >
+              <Text style={s.revisarTxt}>Revisar</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Tiles */}
+        <View style={s.tiles}>
+          <View style={[card, s.tile]}>
+            <Text style={s.hintTxt}>Gastos del mes</Text>
+            <Text style={[s.tileNum, { color: text }]}>{stats.gastosMes.length}</Text>
+            <Text style={s.hintTxt}>{stats.cuotasPendientes} en cuotas · {stats.fijosMes} fijos</Text>
+          </View>
           {!esMesLimite && (
-            <ProxMesKPI
-              totales={statsProxMes.totalesPorMoneda}
-              mesNombre={statsProxMes.mesNombre}
-              onPress={nextMes}
-              dark={dark}
-            />
+            <TouchableOpacity style={[card, s.tile]} onPress={nextMes} activeOpacity={0.7} accessibilityRole="button">
+              <Text style={s.hintTxt}>{prox}, ya comprometido</Text>
+              <Text style={[s.tileNum, { color: '#FBBF24' }]} numberOfLines={1} adjustsFontSizeToFit>{fmt0(comprometidoProx, 'ARS')}</Text>
+              <Text style={s.hintTxt}>Cuotas y fijos</Text>
+            </TouchableOpacity>
           )}
         </View>
 
-        {/* Gasto más caro */}
-        {stats.masCaro && (
-          <>
-            <Text style={s.section}>Gasto más caro</Text>
-            <View style={s.destacado}>
-              <View style={s.destacadoLeft}>
-                <View style={s.destacadoBadge}>
-                  <Ionicons name="trophy" size={16} color="#fff" />
-                </View>
-                <Text style={s.destacadoObj} numberOfLines={1}>{stats.masCaro.objeto}</Text>
-              </View>
-              <Text style={s.destacadoVal}>
-                {formatPrecioEuropeo(stats.masCaro.precio, stats.masCaro.moneda)}
-              </Text>
-            </View>
-          </>
-        )}
-
-        {/* Distribución por etiqueta */}
-        {Object.keys(stats.porEtiqueta).length > 0 && (
-          <>
-            <Text style={s.section}>Por etiqueta — ARS</Text>
-            {Object.entries(stats.porEtiqueta)
-              .sort((a, b) => b[1] - a[1])
-              .map(([etiq, total]) => (
-                <View key={etiq} style={s.barRow}>
-                  <Text style={s.barLabel} numberOfLines={1}>{etiq}</Text>
-                  <View style={s.barTrack}>
-                    <View style={[s.barFill, { width: `${Math.round((total / stats.maxEtiqueta) * 100)}%` }]} />
-                  </View>
-                  <Text style={s.barVal}>{formatPrecioEuropeo(total, 'ARS')}</Text>
-                </View>
+        {/* Por etiqueta */}
+        <View style={{ gap: 12 }}>
+          <View style={s.sectionHead}>
+            <Text style={[s.h2, { color: text }]}>Por etiqueta</Text>
+            <View style={[s.seg, { backgroundColor: surf, borderColor: border }]}>
+              {['ARS', 'USD'].map(m => (
+                <TouchableOpacity
+                  key={m}
+                  style={[s.segBtn, monedaEtiq === m && { backgroundColor: '#4F46E5' }]}
+                  onPress={() => setMonedaEtiq(m)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: monedaEtiq === m }}
+                >
+                  <Text style={[s.segTxt, { color: monedaEtiq === m ? '#fff' : text2 }]}>{m}</Text>
+                </TouchableOpacity>
               ))}
-          </>
-        )}
+            </View>
+          </View>
+          <View style={[card, { paddingHorizontal: spacing.md, paddingVertical: 4 }]}>
+            {etiqRows.length > 0
+              ? <EtiquetaRanking rows={etiqRows} total={etiqTotal} moneda={monedaEtiq} dark={dark} />
+              : <Text style={[s.hintTxt, { paddingVertical: 16, textAlign: 'center' }]}>Sin gastos en {monedaEtiq} este mes.</Text>}
+          </View>
+        </View>
 
-        {/* Balance neto con deudas: un solo total simplificado por moneda en vez de
-            mostrar "por cobrar" y "que debo" como dos cifras separadas. */}
-        {!esMesFuturo && hayDeudaNeta && (
-          <>
-            <Text style={s.section}>Deudas con amigos</Text>
-            {deudaNetaEntries.map(([key, { moneda, neto, count }]) => {
-              const positivo = neto > 0;
-              const saldado = neto === 0;
-              const accent = saldado ? colors.accent : positivo ? colors.warning : colors.error;
-              const cardStyle = saldado ? s.deudaCardSaldada : positivo ? s.deudaCard : s.miDeudaCard;
-              return (
-                <View key={key} style={cardStyle}>
-                  <View style={s.deudaLeft}>
-                    <View style={[s.deudaBadge, { backgroundColor: accent }]}>
-                      <Ionicons
-                        name={saldado ? 'checkmark-circle' : positivo ? 'people' : 'wallet'}
-                        size={16}
-                        color="#fff"
-                      />
+        {/* Deudas con amigos */}
+        {!esMesFuturo && deudasPersona.length > 0 && (
+          <View style={{ gap: 12 }}>
+            <View style={s.sectionHead}>
+              <Text style={[s.h2, { color: text }]}>Deudas con amigos</Text>
+              <TouchableOpacity style={s.verTodas} onPress={() => navigation.navigate('Deudores')} accessibilityRole="button">
+                <Text style={s.verTodasTxt}>Ver todas</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={[card, { paddingHorizontal: spacing.md, paddingVertical: 4 }]}>
+              {deudasPersona.map((d, i) => {
+                const teDebe = d.neto > 0;
+                return (
+                  <View key={d.key} style={[s.deudaRow, i < deudasPersona.length - 1 && { borderBottomWidth: 1, borderBottomColor: border }]}>
+                    <View style={[s.avatar, { backgroundColor: dark ? colors.surfaceSecondary.dark : colors.surfaceSecondary.light }]}>
+                      <Text style={s.avatarTxt}>{String(d.nombre).slice(0, 2).toUpperCase()}</Text>
                     </View>
-                    <Text style={[s.deudaCount, { color: accent }]}>
-                      {count} deuda{count !== 1 ? 's' : ''} · {saldado ? 'saldadas' : positivo ? 'te deben' : 'debés'}
+                    <View style={{ flex: 1 }}>
+                      <Text style={[s.deudaNombre, { color: text }]} numberOfLines={1}>{d.nombre}</Text>
+                      <Text style={s.hintTxt}>{teDebe ? 'Te debe' : 'Le debés'} · {d.count} deuda{d.count !== 1 ? 's' : ''}</Text>
+                    </View>
+                    <Text style={[s.deudaMonto, { color: teDebe ? '#34D399' : '#FB923C' }]}>
+                      {teDebe ? '+' : '−'} {fmt0(Math.abs(d.neto), d.moneda)}
                     </Text>
                   </View>
-                  {!saldado && (
-                    <View style={s.deudaAmounts}>
-                      <Text style={[s.deudaAmount, { color: accent }]}>
-                        {getCurrencySymbol(moneda)} {new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(neto))}
-                      </Text>
-                    </View>
-                  )}
-                </View>
-              );
-            })}
-          </>
+                );
+              })}
+            </View>
+          </View>
         )}
 
         <View style={{ height: spacing.xl }} />
@@ -577,6 +553,34 @@ const styles = (dark) => StyleSheet.create({
     fontFamily: fonts.display,
     color: dark ? '#332F47' : '#DCD3BF',
   },
+  circleBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  hintRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  hintTxt: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
+  reporteBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    minHeight: 48, paddingHorizontal: spacing.md, borderWidth: 1, borderRadius: radius.lg,
+    marginTop: spacing.sm, marginBottom: spacing.md,
+  },
+  reporteTxt: { fontSize: 15, fontFamily: fonts.semibold },
+  detectadas: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.md },
+  detTitulo: { fontSize: 15, fontFamily: fonts.semibold },
+  revisarBtn: { minHeight: 44, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: '#4F46E5', alignItems: 'center', justifyContent: 'center' },
+  revisarTxt: { color: '#fff', fontSize: 14, fontFamily: fonts.semibold },
+  tiles: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
+  tile: { flex: 1, padding: spacing.md, gap: 4 },
+  tileNum: { fontSize: 24, fontFamily: fonts.display },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  h2: { fontSize: 18, fontFamily: fonts.bold },
+  seg: { flexDirection: 'row', borderWidth: 1, borderRadius: 9999, padding: 2 },
+  segBtn: { minHeight: 32, minWidth: 48, paddingHorizontal: 12, borderRadius: 9999, alignItems: 'center', justifyContent: 'center' },
+  segTxt: { fontSize: 13, fontFamily: fonts.semibold },
+  verTodas: { minHeight: 44, justifyContent: 'center' },
+  verTodasTxt: { ...typography.captionMed, color: '#A5B4FC' },
+  deudaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 8 },
+  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  avatarTxt: { fontSize: 13, fontFamily: fonts.bold, color: dark ? colors.text.dark : colors.text.light },
+  deudaNombre: { fontSize: 15, fontFamily: fonts.semibold },
+  deudaMonto: { fontSize: 15, fontFamily: fonts.bold },
   deudaNetaStrip: {
     flexDirection: 'row',
     gap: spacing.lg,

@@ -14,7 +14,7 @@ import { useTheme } from '../context/ThemeContext';
 import DeudaCard from '../components/DeudaCard';
 import { colors, spacing, radius, typography, fonts, TAB_BAR_CLEARANCE } from '../constants/theme';
 import ProfileAvatarButton from '../components/nav/ProfileAvatarButton';
-import { montoMensualDeuda, gastoEntraEsteMes, costoMensual } from '../utils/cuotas';
+import { montoMensualDeuda, gastoEntraEsteMes, costoMensual, totalesDeudas } from '../utils/cuotas';
 import { getCurrencySymbol } from '../utils/formatters';
 
 const deudaEntraEsteMes = (deuda, mydata) =>

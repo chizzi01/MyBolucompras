@@ -12,6 +12,21 @@ async function tienePermiso() {
   return status === 'authorized';
 }
 
+// Pide a Android reconectar el listener (Samsung mata el proceso y no lo
+// reconecta solo). No-op si el build nativo no tiene el método.
+function pedirRebind() {
+  try { RNAndroidNotificationListener.requestRebind?.(); } catch { /* sin efecto */ }
+}
+
+async function ignoraOptimizacionBateria() {
+  try { return (await RNAndroidNotificationListener.isIgnoringBatteryOptimizations?.()) ?? true; }
+  catch { return true; }
+}
+
+function pedirIgnorarOptimizacionBateria() {
+  RNAndroidNotificationListener.requestIgnoreBatteryOptimizations?.();
+}
+
 function abrirAjustesDePermiso() {
   RNAndroidNotificationListener.requestPermission();
 }
@@ -141,6 +156,9 @@ async function encolarDesdeHeadless(notificacion) {
 export const notificationListenerBridge = {
   tienePermiso,
   abrirAjustesDePermiso,
+  pedirRebind,
+  ignoraOptimizacionBateria,
+  pedirIgnorarOptimizacionBateria,
   leerYVaciarCola,
   leerCola,
   resolverCola,
