@@ -42,9 +42,10 @@ export default function ViajeCard({ viaje, onPress, dark }) {
         <Text style={{ fontSize: 24 }}>{viaje.emoji}</Text>
         <View style={{ flex: 1 }}>
           <Text style={{ ...typography.bodyBold, color: texto }} numberOfLines={1}>{viaje.titulo}</Text>
-          <Text style={{ fontSize: 12, color: secundario, marginTop: 1 }} numberOfLines={1}>
-            {meta} · Archivado
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 }}>
+            <Ionicons name="archive-outline" size={13} color={secundario} />
+            <Text style={{ fontSize: 12, color: secundario, flexShrink: 1 }} numberOfLines={1}>{meta}</Text>
+          </View>
         </View>
         {tieneMonto && (
           <Text style={{ fontSize: 14, fontFamily: fonts.bold, color: texto }}>{gastadoTxt}</Text>
@@ -82,9 +83,13 @@ export default function ViajeCard({ viaje, onPress, dark }) {
         <Text style={{ fontSize: 32 }}>{viaje.emoji}</Text>
         <View style={{ flex: 1 }}>
           <Text style={{ ...typography.h3, color: texto }} numberOfLines={1}>{viaje.titulo}</Text>
-          <Text style={{ fontSize: 12, color: secundario, marginTop: 2 }} numberOfLines={1}>{meta}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
+            <Ionicons name="calendar-outline" size={13} color={secundario} />
+            <Text style={{ fontSize: 12, color: secundario, flexShrink: 1 }} numberOfLines={1}>{meta}</Text>
+          </View>
         </View>
-        <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full, backgroundColor: colors.positive + '22' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full, backgroundColor: colors.positive + '22' }}>
+          <Ionicons name="radio-button-on" size={12} color={colors.positive} />
           <Text style={{ fontSize: 12, fontFamily: fonts.semibold, color: colors.positive }}>Activo</Text>
         </View>
       </View>
@@ -95,19 +100,31 @@ export default function ViajeCard({ viaje, onPress, dark }) {
           borderTopWidth: 1, borderTopColor: borde,
         }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 12, color: secundario }}>Gastado</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Ionicons name="wallet-outline" size={14} color={secundario} />
+              <Text style={{ fontSize: 12, color: secundario }}>Gastado</Text>
+            </View>
             <Text style={{ fontSize: 20, fontFamily: fonts.display, color: texto, marginTop: 2 }} numberOfLines={1}>{gastadoTxt}</Text>
           </View>
           <View style={{ flex: 1, alignItems: 'flex-end' }}>
-            <Text style={{ fontSize: 12, color: secundario }}>Tu balance</Text>
-            <Text style={{ fontSize: 15, fontFamily: fonts.extrabold, color: netoColor, marginTop: 5 }} numberOfLines={1}>{netoTxt}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Ionicons name="swap-vertical-outline" size={14} color={secundario} />
+              <Text style={{ fontSize: 12, color: secundario }}>Tu balance</Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 5 }}>
+              <Ionicons name={neto > 0.5 ? 'arrow-down-circle-outline' : neto < -0.5 ? 'arrow-up-circle-outline' : 'checkmark-circle-outline'} size={16} color={netoColor} />
+              <Text style={{ fontSize: 15, fontFamily: fonts.extrabold, color: netoColor }} numberOfLines={1}>{netoTxt}</Text>
+            </View>
           </View>
         </View>
       )}
 
-      <Text style={{ fontSize: 12, color: secundario, marginTop: spacing.sm }} numberOfLines={1}>
-        {nombres.join(', ')}{extra ? ` · ${extra}` : ''}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: spacing.sm }}>
+        <Ionicons name="people-outline" size={14} color={secundario} />
+        <Text style={{ fontSize: 12, color: secundario, flexShrink: 1 }} numberOfLines={1}>
+          {nombres.join(', ')}{extra ? ` · ${extra}` : ''}
+        </Text>
+      </View>
     </TouchableOpacity>
   );
 }

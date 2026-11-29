@@ -28,8 +28,11 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
   const getNombre = (userId) =>
     viaje.participantes.find(p => p.userId === userId)?.nombre || userId.slice(0, 8);
 
-  const sectionLabel = (title) => (
-    <Text style={[styles.sectionLabel, { color: subtextColor }]}>{title}</Text>
+  const sectionLabel = (title, icon) => (
+    <View style={styles.sectionRow}>
+      {!!icon && <Ionicons name={icon} size={15} color={subtextColor} />}
+      <Text style={[styles.sectionLabel, { color: subtextColor }]}>{title}</Text>
+    </View>
   );
 
   return (
@@ -41,7 +44,7 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
       {/* ── TRANSFERENCIAS PENDIENTES ── */}
       {liquidacion.length > 0 && (
         <>
-          {sectionLabel('Quién le paga a quién')}
+          {sectionLabel('Quién le paga a quién', 'swap-horizontal-outline')}
           {liquidacion.map((t) => (
             <View key={`${t.de}-${t.hacia}`} style={[styles.transCard, { backgroundColor: surfaceBg, borderColor }]}>
               {/* Personas */}
@@ -95,7 +98,7 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
       )}
 
       {/* ── CUÁNTO PUSO CADA UNO ── */}
-      {sectionLabel('Cuánto puso cada uno')}
+      {sectionLabel('Cuánto puso cada uno', 'people-outline')}
       {porPersona.map(p => {
         const color = participantColor(p.userId);
         const netoPositive = p.neto > 0;
@@ -129,7 +132,7 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
       {/* ── PAGOS REGISTRADOS ── */}
       {pagos.length > 0 && (
         <>
-          {sectionLabel('Pagos registrados')}
+          {sectionLabel('Pagos registrados', 'receipt-outline')}
           {pagos.map(p => (
             <View key={p.id} style={[styles.pagoRow, { backgroundColor: surfaceBg, borderColor }]}>
               <View style={[styles.avatar, { backgroundColor: participantColor(p.pagadorId), width: 28, height: 28, borderRadius: 14 }]}>
@@ -161,8 +164,9 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
 const styles = StyleSheet.create({
   sectionLabel: {
     ...typography.captionMed, fontSize: 13,
-    marginBottom: spacing.sm, marginTop: spacing.md,
+    marginBottom: 0, marginTop: 0,
   },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.sm, marginTop: spacing.md },
   // ── Resumen por persona ──
   card: { borderRadius: 12, padding: spacing.md, marginBottom: spacing.sm, borderWidth: 1 },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },

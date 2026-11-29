@@ -31,13 +31,16 @@ export default function ViajesScreen() {
     setRefreshing(false);
   };
 
-  const renderSection = (title, data, cerrado = false) => {
+  const renderSection = (title, data, cerrado = false, icon) => {
     if (!data.length) return null;
     return (
       <>
-        <Text style={[styles.sectionTitle, { color: dark ? colors.textSecondary.dark : colors.textSecondary.light }]}>
-          {title}
-        </Text>
+        <View style={styles.sectionRow}>
+          <Ionicons name={icon} size={15} color={dark ? colors.textSecondary.dark : colors.textSecondary.light} />
+          <Text style={[styles.sectionTitle, { color: dark ? colors.textSecondary.dark : colors.textSecondary.light }]}>
+            {title}
+          </Text>
+        </View>
         {data.map(v => (
           <ViajeCard
             key={v.id}
@@ -83,8 +86,8 @@ export default function ViajesScreen() {
         renderItem={null}
         ListHeaderComponent={
           <View style={{ padding: spacing.md, paddingBottom: spacing.md + TAB_BAR_CLEARANCE }}>
-            {renderSection('Activos', activos)}
-            {renderSection('Archivados', archivados, true)}
+            {renderSection('Activos', activos, false, 'radio-button-on')}
+            {renderSection('Archivados', archivados, true, 'archive-outline')}
             {!viajes.length && !loading && (
               <View style={styles.empty}>
                 <Text style={styles.emptyEmoji}>✈️</Text>
@@ -124,7 +127,8 @@ const styles = StyleSheet.create({
   subtitle: { ...typography.caption, marginTop: 2 },
   newBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.full },
   newBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  sectionTitle: { ...typography.captionMed, fontSize: 12, marginBottom: spacing.sm, marginTop: spacing.md },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.sm, marginTop: spacing.md },
+  sectionTitle: { ...typography.captionMed, fontSize: 12 },
   empty: { alignItems: 'center', paddingTop: 80, gap: spacing.md },
   emptyEmoji: { fontSize: 56 },
   emptyText: { ...typography.body, textAlign: 'center', lineHeight: 24 },

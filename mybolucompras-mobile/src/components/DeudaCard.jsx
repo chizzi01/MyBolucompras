@@ -92,12 +92,12 @@ const DeudaCard = memo(function DeudaCard({ deuda, mydata, onMarkPaid, onDelete,
   if (deuda.pagado) {
     estado = {
       txt: deuda.fechaPago ? `${deuda.esAcreedor ? 'Cobrado' : 'Pagado'} el ${formatFechaCorta(deuda.fechaPago)}` : 'Pagada',
-      color: colors.positive,
+      color: colors.positive, icon: 'checkmark-circle-outline',
     };
   } else if (!entraEsteMes) {
-    estado = { txt: 'Empieza el mes próximo', color: colors.warning };
+    estado = { txt: 'Empieza el mes próximo', color: colors.warning, icon: 'time-outline' };
   } else if (deuda.fechaDeuda) {
-    estado = { txt: `Desde ${formatFechaCorta(deuda.fechaDeuda)}`, color: secundario };
+    estado = { txt: `Desde ${formatFechaCorta(deuda.fechaDeuda)}`, color: secundario, icon: 'calendar-outline' };
   }
 
   const ultimoRecordatorio = useMemo(() => {
@@ -143,10 +143,18 @@ const DeudaCard = memo(function DeudaCard({ deuda, mydata, onMarkPaid, onDelete,
           </View>
           <View style={s.line}>
             <Text style={s.sub} numberOfLines={1}>{sub}</Text>
-            {estado && <Text style={[s.estado, { color: estado.color }]} numberOfLines={1}>{estado.txt}</Text>}
+            {estado && (
+              <View style={s.estadoWrap}>
+                <Ionicons name={estado.icon} size={13} color={estado.color} />
+                <Text style={[s.estado, { color: estado.color }]} numberOfLines={1}>{estado.txt}</Text>
+              </View>
+            )}
           </View>
           {ultimoRecordatorio && !deuda.pagado && (
-            <Text style={s.recordatorioText}>{ultimoRecordatorio}</Text>
+            <View style={s.recWrap}>
+              <Ionicons name="notifications-outline" size={13} color={colors.warning} />
+              <Text style={s.recordatorioText}>{ultimoRecordatorio}</Text>
+            </View>
           )}
           {!!onMarkPaid && (
             <TouchableOpacity
@@ -185,8 +193,10 @@ const styles = (dark, isPaid) => {
     titulo: { ...typography.bodyBold, flexShrink: 1, color: dark ? colors.text.dark : colors.text.light },
     monto: { fontSize: 16, fontFamily: fonts.extrabold },
     sub: { flex: 1, fontSize: 12, color: sec, marginTop: 2 },
-    estado: { fontSize: 12, fontFamily: fonts.semibold, marginTop: 2, maxWidth: '45%', textAlign: 'right' },
-    recordatorioText: { fontSize: 12, color: colors.warning, marginTop: 3 },
+    estadoWrap: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2, maxWidth: '50%' },
+    estado: { fontSize: 12, fontFamily: fonts.semibold, flexShrink: 1, textAlign: 'right' },
+    recWrap: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
+    recordatorioText: { fontSize: 12, color: colors.warning },
     pagarBtn: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
       marginTop: spacing.sm, height: 36, borderRadius: radius.md,

@@ -84,7 +84,10 @@ function PersonaGroupCard({ grupo, compensacion, mydata, onMarkPaid, onMarkAllPa
           </View>
           <View style={gs.headerMid}>
             <Text style={[gs.nombre, { color: textColor }]} numberOfLines={1}>{deuda0.nombre}</Text>
-            <Text style={[gs.cant, { color: subColor }]} numberOfLines={1}>{sub}</Text>
+            <View style={gs.subRow}>
+              <Ionicons name={isPagadas ? 'checkmark-done-outline' : isAcreedor ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} size={13} color={accentColor} />
+              <Text style={[gs.cant, { color: subColor, marginTop: 0, flexShrink: 1 }]} numberOfLines={1}>{sub}</Text>
+            </View>
           </View>
           <Text style={[gs.monto, { color: accentColor }]}>{sim} {fmtMonto(montoDisplay)}</Text>
           <Ionicons name={expanded ? 'chevron-up-outline' : 'chevron-down-outline'} size={16} color={subColor} />
@@ -99,6 +102,7 @@ function PersonaGroupCard({ grupo, compensacion, mydata, onMarkPaid, onMarkAllPa
             ) : <View />}
             {pendientes.length > 1 && (
               <TouchableOpacity style={gs.pagarTodo} onPress={() => onMarkAllPaid(grupo)} activeOpacity={0.8}>
+                <Ionicons name="checkmark-done-outline" size={15} color="#fff" />
                 <Text style={gs.pagarTodoText}>Pagar todo</Text>
               </TouchableOpacity>
             )}
@@ -139,6 +143,7 @@ const groupStyles = (dark) => ({
   headerMid: { flex: 1 },
   nombre: { ...typography.bodyBold },
   cant: { fontSize: 12, marginTop: 1 },
+  subRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
   monto: { fontSize: 18, fontFamily: fonts.extrabold, marginRight: 4 },
   footerRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm,
@@ -152,7 +157,7 @@ const groupStyles = (dark) => ({
   },
   chipText: { fontSize: 12, fontFamily: fonts.semibold, color: colors.primary, flexShrink: 1 },
   pagarTodo: {
-    paddingHorizontal: 12, height: 32, borderRadius: radius.md, justifyContent: 'center',
+    flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, height: 32, borderRadius: radius.md, justifyContent: 'center',
     backgroundColor: colors.positive,
   },
   pagarTodoText: { fontSize: 12, fontFamily: fonts.bold, color: '#fff' },
@@ -407,7 +412,7 @@ export default function DeudoresScreen({ navigation }) {
       </View>
 
       <View style={s.hero}>
-        <Text style={s.heroLabel}>Neto del mes</Text>
+        <View style={s.heroLabelRow}><Ionicons name="swap-vertical-outline" size={14} color={secundario} /><Text style={s.heroLabel}>Neto del mes</Text></View>
         {monedasHero.length === 0 && <Text style={[s.heroAmount, { color: secundario }]}>$ 0,00</Text>}
         {monedasHero.map((moneda, i) => {
           const deben = totalDeudores[moneda] || 0;
@@ -425,9 +430,11 @@ export default function DeudoresScreen({ navigation }) {
               </Text>
               <View style={s.heroChips}>
                 <View style={[s.heroChip, { backgroundColor: colors.positive + '1F' }]}>
+                  <Ionicons name="arrow-down-circle-outline" size={15} color={colors.positive} />
                   <Text style={[s.heroChipText, { color: colors.positive }]}>Te deben {sim} {formatTotal(deben)}</Text>
                 </View>
                 <View style={[s.heroChip, { backgroundColor: colors.negative + '1F' }]}>
+                  <Ionicons name="arrow-up-circle-outline" size={15} color={colors.negative} />
                   <Text style={[s.heroChipText, { color: colors.negative }]}>Debés {sim} {formatTotal(debo)}</Text>
                 </View>
               </View>
@@ -438,9 +445,9 @@ export default function DeudoresScreen({ navigation }) {
 
       <View style={s.tabsRow}>
         {[
-          { key: 'deudores', label: 'Me deben', count: deudoresPendientes.length },
-          { key: 'misdeudas', label: 'Debo', count: misDeudas.length },
-          { key: 'pagadas', label: 'Pagadas', count: deudas.filter(d => d.pagado).length },
+          { key: 'deudores', icon: 'arrow-down-circle-outline', label: 'Me deben', count: deudoresPendientes.length },
+          { key: 'misdeudas', icon: 'arrow-up-circle-outline', label: 'Debo', count: misDeudas.length },
+          { key: 'pagadas', icon: 'checkmark-done-outline', label: 'Pagadas', count: deudas.filter(d => d.pagado).length },
         ].map(t => (
           <TouchableOpacity
             key={t.key}
@@ -450,8 +457,9 @@ export default function DeudoresScreen({ navigation }) {
             accessibilityRole="tab"
             accessibilityState={{ selected: tabActivo === t.key }}
           >
+            <Ionicons name={t.icon} size={15} color={tabActivo === t.key ? '#fff' : secundario} />
             <Text style={[s.tabBtnText, tabActivo === t.key && s.tabBtnTextActive]} numberOfLines={1}>
-              {t.label}{t.count > 0 ? `  ${t.count}` : ''}
+              {t.label}{t.count > 0 ? ` ${t.count}` : ''}
             </Text>
           </TouchableOpacity>
         ))}
@@ -538,14 +546,15 @@ const styles = (dark) => StyleSheet.create({
   heroAmount: { fontSize: 34, fontFamily: fonts.display, marginTop: 2 },
   heroAmountSm: { fontSize: 22, fontFamily: fonts.display },
   heroChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.xs },
-  heroChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full },
+  heroLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  heroChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full },
   heroChipText: { fontSize: 13, fontFamily: fonts.semibold },
   tabsRow: {
     flexDirection: 'row', marginHorizontal: spacing.md, marginBottom: spacing.md,
     backgroundColor: dark ? '#1e293b' : '#F1F5F9',
     borderRadius: radius.md, padding: 3,
   },
-  tabBtn: { flex: 1, paddingVertical: 9, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 1 },
+  tabBtn: { flex: 1, flexDirection: 'row', gap: 5, paddingVertical: 9, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 1 },
   tabBtnActive: { backgroundColor: colors.primary },
   tabBtnText: { fontSize: 13, fontFamily: fonts.semibold, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   tabBtnTextActive: { color: '#fff' },
