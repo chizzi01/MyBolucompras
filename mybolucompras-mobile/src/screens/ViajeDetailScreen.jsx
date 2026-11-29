@@ -157,7 +157,7 @@ export default function ViajeDetailScreen() {
             <Ionicons
               name={tab.icon}
               size={14}
-              color={tabIdx === i ? colors.primary : 'rgba(255,255,255,0.6)'}
+              color={tabIdx === i ? colors.onPrimary : 'rgba(255,255,255,0.6)'}
               style={styles.segTabIcon}
             />
             <Text
@@ -295,8 +295,8 @@ const styles = StyleSheet.create({
   statSub: { fontSize: 10, color: 'rgba(255,255,255,0.5)' },
   segmented: { flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 11, padding: 3, gap: 2 },
   segTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 9, paddingHorizontal: 2, borderRadius: 9 },
-  segTabActive: { backgroundColor: '#fff' },
+  segTabActive: { backgroundColor: colors.primary },
   segTabIcon: { marginTop: -1 },
   segTabText: { fontSize: 13, color: 'rgba(255,255,255,0.6)', fontWeight: '600' },
-  segTabTextActive: { color: colors.primary, fontWeight: '800' },
+  segTabTextActive: { color: colors.onPrimary, fontWeight: '800' },
 });

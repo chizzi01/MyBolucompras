@@ -67,7 +67,8 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
   const { width: windowWidth } = useWindowDimensions();
   const scrollRef = useRef(null);
   const scrollX = useRef(new Animated.Value(0)).current;
-  const selectedOtherBg = dark ? '#2B6148' : '#4F6F5E';
+  const selectedOtherBg = dark ? '#2B6148' : '#0F3B27';
+  const accentText = dark ? colors.positiveText.dark : colors.positiveText.light;
   const sidePadding = (windowWidth - ITEM_WIDTH) / 2;
 
   const initialIndex = useMemo(() => {
@@ -169,8 +170,8 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
           const isToday = dia.iso === todayIso;
           const isSelected = dia.iso === selectedIso;
           const chipBg = isSelected ? (isToday ? colors.primary : selectedOtherBg) : surfaceBg;
-          const chipTextColor = isSelected ? colors.onPrimary : textColor;
-          const chipSubTextColor = isSelected ? 'rgba(255,255,255,0.8)' : subtextColor;
+          const chipTextColor = isSelected ? (isToday ? colors.onPrimary : '#F7F9F7') : textColor;
+          const chipSubTextColor = isSelected ? (isToday ? 'rgba(15,59,39,0.75)' : 'rgba(247,249,247,0.8)') : subtextColor;
 
           const inputRange = [(index - 1) * ITEM_WIDTH, index * ITEM_WIDTH, (index + 1) * ITEM_WIDTH];
           const scale = scrollX.interpolate({ inputRange, outputRange: [0.82, 1, 0.82], extrapolate: 'clamp' });
@@ -207,7 +208,7 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
         <Text style={[styles.sectionLabel, { color: subtextColor }]}>ITINERARIO</Text>
         {activo && (
           <TouchableOpacity onPress={abrirNueva}>
-            <Ionicons name="add-circle-outline" size={22} color={colors.primary} />
+            <Ionicons name="add-circle-outline" size={22} color={accentText} />
           </TouchableOpacity>
         )}
       </View>
@@ -227,7 +228,7 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
               activeOpacity={activo ? 0.7 : 1}
             >
               <View style={styles.actHoraBox}>
-                <Text style={styles.actHoraText}>{act.hora || 'Todo el día'}</Text>
+                <Text style={[styles.actHoraText, { color: accentText }]}>{act.hora || 'Todo el día'}</Text>
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.actTitulo, { color: textColor }]}>{act.titulo}</Text>
