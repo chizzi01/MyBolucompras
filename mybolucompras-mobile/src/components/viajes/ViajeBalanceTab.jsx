@@ -49,11 +49,11 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
             <View key={`${t.de}-${t.hacia}`} style={[styles.transCard, { backgroundColor: surfaceBg, borderColor }]}>
               {/* Personas */}
               <View style={styles.transRow}>
-                <View style={styles.transPerson}>
+                <View style={[styles.transPerson, { alignItems: 'flex-start' }]}>
                   <View style={[styles.avatar, { backgroundColor: participantColor(t.de) }]}>
                     <Text style={styles.avatarText}>{t.deNombre?.[0]?.toUpperCase()}</Text>
                   </View>
-                  <Text style={[styles.transName, { color: textColor }]} numberOfLines={1}>{t.deNombre}</Text>
+                  <Text style={[styles.transName, { color: textColor, textAlign: 'left' }]} numberOfLines={1}>{t.deNombre}</Text>
                 </View>
 
                 <View style={styles.transArrowCol}>
@@ -65,7 +65,7 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
                   <View style={[styles.avatar, { backgroundColor: participantColor(t.hacia) }]}>
                     <Text style={styles.avatarText}>{t.haciaNombre?.[0]?.toUpperCase()}</Text>
                   </View>
-                  <Text style={[styles.transName, { color: textColor }]} numberOfLines={1}>{t.haciaNombre}</Text>
+                  <Text style={[styles.transName, { color: textColor, textAlign: 'right' }]} numberOfLines={1}>{t.haciaNombre}</Text>
                 </View>
               </View>
 
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   transPerson: { alignItems: 'center', gap: 4, flex: 1 },
   transArrowCol: { alignItems: 'center', gap: 2, paddingHorizontal: 4 },
   transDebeText: { fontSize: 9, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
-  transName: { fontSize: 12, fontWeight: '700', maxWidth: 80, textAlign: 'center' },
+  transName: { fontSize: 12, fontWeight: '700', maxWidth: 110 },
   transBottom: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: spacing.md, paddingVertical: 10,
