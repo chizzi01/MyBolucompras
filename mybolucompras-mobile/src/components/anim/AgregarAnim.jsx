@@ -7,66 +7,82 @@ import useReduceMotion from './useReduceMotion';
 
 const out = Easing.out(Easing.cubic);
 
-// Apertura motion-graphic (1.1s), nace del botón "+" (centro-abajo):
-// 3 ondas de choque (anillos) → disco lima que cubre la pantalla → "+" gigante que gira y se
-// agranda → todo se desvanece revelando el formulario. Se desmonta solo.
+const CREST = 64;
+
+// Una capa de líquido: cuerpo lima con cresta ondulada arriba y abajo (círculos que se
+// desplazan en loop). Sube de abajo hacia arriba y sale por el techo (1.3s).
+function LiquidLayer({ color, delay, width, height, onEnd }) {
+  const rise = useRef(new Animated.Value(0)).current;
+  const wave = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(rise, { toValue: 1, duration: 1300, delay, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(onEnd);
+    const l = Animated.loop(Animated.timing(wave, { toValue: 1, duration: 700, easing: Easing.linear, useNativeDriver: true }));
+    l.start();
+    return () => l.stop();
+  }, [rise, wave, delay, onEnd]);
+  const bodyH = height * 1.25;
+  const y0 = height + CREST;
+  const y1 = -(bodyH + CREST);
+  const sp = width / 4;       // separación de crestas
+  const n = Math.ceil(width / sp) + 4;
+  const circles = Array.from({ length: n }, (_, i) => {
+    const h = i % 2 ? CREST * 0.6 : CREST;   // altura de cada cresta
+    return { h, x: i * sp - sp };
+  });
+  const shift = wave.interpolate({ inputRange: [0, 1], outputRange: [0, -2 * sp] });
+  const shiftRev = wave.interpolate({ inputRange: [0, 1], outputRange: [-2 * sp, 0] });
+  const row = (isTop, tx) => (
+    <Animated.View style={{ position: 'absolute', left: 0, top: 0, width, height: CREST, transform: [{ translateX: tx }] }}>
+      {circles.map(({ h, x }, i) => {
+        const d = sp * 1.2;
+        return (
+          <View key={i} style={{ position: 'absolute', left: x, width: d, height: d, borderRadius: d, backgroundColor: color,
+            top: isTop ? CREST - h : h - d }} />
+        );
+      })}
+    </Animated.View>
+  );
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{ position: 'absolute', left: 0, top: 0, width, height: bodyH,
+        transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [y0, y1] }) }] }}
+    >
+      <View style={{ position: 'absolute', left: 0, top: 0, width, height: bodyH, backgroundColor: color }} />
+      <View style={{ position: 'absolute', left: 0, top: -CREST, width, height: CREST, overflow: 'hidden' }}>{row(true, shift)}</View>
+      <View style={{ position: 'absolute', left: 0, top: bodyH, width, height: CREST, overflow: 'hidden' }}>{row(false, shiftRev)}</View>
+    </Animated.View>
+  );
+}
+
+// Apertura "líquido": dos capas lima (oscura adelantada, clara detrás) suben de abajo hacia
+// arriba, cubren la pantalla y salen por arriba revelando el formulario.
 export function OpenReveal() {
   const reduce = useReduceMotion();
   const { width, height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const v = useRef(new Animated.Value(0)).current;
   const [done, setDone] = React.useState(false);
-  useEffect(() => {
-    Animated.timing(v, { toValue: 1, duration: 1100, easing: Easing.linear, useNativeDriver: true }).start(() => setDone(true));
-  }, [v]);
+  const end = React.useCallback(() => setDone(true), []);
   if (reduce || done) return null;
-  const D = 64;
-  const cx = width / 2;
-  const cy = height - Math.max(insets.bottom, 14) - 38;
-  const k = (Math.hypot(width, height) * 2) / D;
-  const at = (inR, outR, ease) => v.interpolate({ inputRange: inR, outputRange: outR, easing: ease, extrapolate: 'clamp' });
-  const base = { position: 'absolute', left: cx - D / 2, top: cy - D / 2, width: D, height: D, borderRadius: D / 2 };
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 50 }]}>
-      {[0, 0.1, 0.2].map((d, i) => (
-        <Animated.View
-          key={i}
-          style={[base, { borderWidth: 3, borderColor: i === 1 ? '#BFF2F0' : colors.primary,
-            opacity: at([d, d + 0.5], [0.9, 0], out),
-            transform: [{ scale: at([d, d + 0.5], [1, k * 0.55], out) }] }]}
-        />
-      ))}
-      <Animated.View
-        style={[base, { backgroundColor: colors.primary,
-          opacity: at([0.05, 0.4, 1], [1, 1, 0], Easing.in(Easing.quad)),
-          transform: [{ scale: at([0.05, 0.45], [1, k], Easing.inOut(Easing.cubic)) }] }]}
-      />
-      <Animated.View
-        style={{ position: 'absolute', left: cx - 70, top: height / 2 - 70, width: 140, height: 140, alignItems: 'center', justifyContent: 'center',
-          opacity: at([0.15, 0.3, 0.55, 0.75], [0, 1, 1, 0]),
-          transform: [
-            { scale: at([0.15, 0.75], [0.3, 1.6], out) },
-            { rotate: at([0.15, 0.75], ['-90deg', '90deg'], Easing.inOut(Easing.cubic)) },
-          ] }}
-      >
-        <Ionicons name="add" size={140} color="#0A2A1B" />
-      </Animated.View>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 50, overflow: 'hidden' }]}>
+      <LiquidLayer color="#6FE23F" delay={0} width={width} height={height} />
+      <LiquidLayer color="#92FF5F" delay={130} width={width} height={height} onEnd={end} />
     </View>
   );
 }
 
-// Contenido que entra con rebote: opacity 0→1, translateY 44→0, scale .94→1, 650ms.
-export function EnterIn({ delay = 420, children, style }) {
+// Contenido: aparece justo cuando el líquido cubre todo (~780ms) y el borde inferior lo revela.
+export function EnterIn({ delay = 780, children, style }) {
   const reduce = useReduceMotion();
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(v, { toValue: 1, duration: 650, delay, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }).start();
+    Animated.timing(v, { toValue: 1, duration: 500, delay, easing: out, useNativeDriver: true }).start();
   }, [v, delay]);
   if (reduce) return <View style={style}>{children}</View>;
   return (
     <Animated.View style={[style, {
-      opacity: v.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: 'clamp' }),
-      transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [44, 0] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }],
+      opacity: v.interpolate({ inputRange: [0, 0.2], outputRange: [0, 1], extrapolate: 'clamp' }),
+      transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }],
     }]}>
       {children}
     </Animated.View>

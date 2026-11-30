@@ -466,7 +466,7 @@ export default function AgregarScreen() {
           showsVerticalScrollIndicator={false}
           keyboardDismissMode="interactive"
         >
-        <EnterIn delay={420}>
+        <EnterIn delay={780}>
         <View style={s.titleRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <TouchableOpacity
@@ -485,7 +485,7 @@ export default function AgregarScreen() {
           </TouchableOpacity>
         </View>
         </EnterIn>
-        <EnterIn delay={560}>
+        <EnterIn delay={880}>
 
         {pendiente && (
           <TouchableOpacity style={s.eliminarPendienteBtn} onPress={handleEliminarRegistroDetectado} activeOpacity={0.7}>
