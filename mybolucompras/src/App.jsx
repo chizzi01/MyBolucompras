@@ -31,7 +31,7 @@ function AppFallback() {
       <div style={{ textAlign: 'center' }}>
         <div style={{
           width: 40, height: 40, borderRadius: '50%', margin: '0 auto 16px',
-          border: '3px solid #E2E8F0', borderTopColor: '#6366F1',
+          border: '3px solid #E2E8F0', borderTopColor: '#1E7A3C',
           animation: 'spin 0.7s linear infinite'
         }} />
         <p style={{ color: '#64748B', fontFamily: 'Inter, system-ui, sans-serif', fontSize: 14 }}>Cargando...</p>
@@ -47,7 +47,7 @@ function App() {
   const muiTheme = useMemo(() => createTheme({
     palette: {
       mode: theme,
-      primary: { main: theme === 'dark' ? '#818CF8' : '#6366F1' },
+      primary: { main: theme === 'dark' ? '#92FF5F' : '#1E7A3C' },
       background: {
         default: theme === 'dark' ? '#0F172A' : '#F1F5F9',
         paper:   theme === 'dark' ? '#1E293B' : '#FFFFFF',

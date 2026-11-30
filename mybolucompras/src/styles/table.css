@@ -40,7 +40,7 @@
 }
 .table-search-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent);
 }
 
 .table-search-wrapper {
@@ -185,7 +185,7 @@ table.modern-table {
 .medio-amex       { background: #ECFDF5; color: #065F46; }
 .medio-efectivo   { background: #F0FDF4; color: #15803D; }
 .medio-transfer   { background: #F0F9FF; color: #0369A1; }
-.medio-mp         { background: #EEF2FF; color: #4338CA; }
+.medio-mp         { background: var(--color-primary-light); color: var(--color-primary-dark); }
 .medio-debito     { background: #F5F3FF; color: #6D28D9; }
 .medio-otro       { background: #F8FAFC; color: #475569; }
 
@@ -236,7 +236,7 @@ table.modern-table {
   gap: var(--space-2);
   padding: 8px 16px;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
   border: none;
   border-radius: var(--radius-md);
   font-size: 14px;
@@ -445,7 +445,7 @@ table.modern-table {
   width: 18px;
   height: 18px;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
   border-radius: 50%;
   font-size: 10px;
   font-weight: 700;
@@ -548,7 +548,7 @@ table.modern-table {
 }
 .page-btn.active {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
   border-color: var(--color-primary);
 }
 .page-btn:disabled {

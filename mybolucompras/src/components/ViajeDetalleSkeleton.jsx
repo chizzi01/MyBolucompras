@@ -42,7 +42,7 @@ function ViajeDetalleSkeleton() {
         {/* Hero: misma estructura que .viaje-hero con gradiente púrpura real */}
         <div
           className="viaje-hero"
-          style={{ background: 'linear-gradient(180deg,rgba(99,102,241,0.55) 0%,rgba(99,102,241,0.88) 100%)' }}
+          style={{ background: 'linear-gradient(180deg,color-mix(in srgb, var(--color-primary) 55%, transparent) 0%,color-mix(in srgb, var(--color-primary) 88%, transparent) 100%)' }}
         >
           <div className="viaje-hero-content">
 

@@ -34,7 +34,7 @@
   gap: var(--space-2);
   padding: 9px 18px;
   background: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
   border: none;
   border-radius: var(--radius-md);
   font-size: 14px;
@@ -262,8 +262,8 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(99, 102, 241, 0.55) 0%,
-    rgba(99, 102, 241, 0.85) 100%
+    color-mix(in srgb, var(--color-primary) 55%, transparent) 0%,
+    color-mix(in srgb, var(--color-primary) 85%, transparent) 100%
   );
 }
 .viaje-hero-gradient.img {
@@ -446,8 +446,8 @@
 }
 .viaje-seg-btn.active {
   background: var(--color-primary);
-  color: white;
-  box-shadow: 0 2px 8px rgba(99,102,241,0.35);
+  color: var(--color-on-primary);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
 
 /* ── Options dropdown (still used) ── */
@@ -613,14 +613,14 @@
   bottom: 32px;
   right: 32px;
   background: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
   border: none;
   border-radius: var(--radius-full);
   padding: 14px 22px;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(99,102,241,0.45);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-primary) 45%, transparent);
   transition: background 0.15s, transform 0.1s;
   z-index: 50;
 }
@@ -855,7 +855,7 @@
 }
 .viaje-notas-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent);
 }
 
 .viaje-notas-input-submit {
@@ -864,7 +864,7 @@
   background: var(--color-primary);
   border: none;
   border-radius: var(--radius-md);
-  color: white;
+  color: var(--color-on-primary);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1076,7 +1076,7 @@
   width: 100%;
   height: 160px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, #8B5CF6 100%);
   background-size: cover;
   background-position: center;
   position: relative;
@@ -1176,7 +1176,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--color-on-primary);
 }
 
 .viaje-card-fechas {
@@ -1238,7 +1238,7 @@
 .viaje-calendario-chip.selected {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 .viaje-calendario-chip-dow {

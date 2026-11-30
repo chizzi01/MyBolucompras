@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #A78BFA 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, #8B5CF6 50%, #A78BFA 100%);
   padding: var(--space-6);
 }
 
@@ -121,7 +121,7 @@
 
 .auth-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 .auth-input::placeholder {
@@ -275,7 +275,7 @@
 
 .auth-btn:hover:not(:disabled) {
   background: var(--color-primary-dark);
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
 
 .auth-btn:active:not(:disabled) {

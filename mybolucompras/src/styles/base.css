@@ -3,44 +3,45 @@
 /* ==================== MODO CLARO (por defecto) ==================== */
 :root,
 [data-theme="light"] {
-  /* Brand */
-  --color-primary: #6366F1;
-  --color-primary-dark: #4338CA;
-  --color-primary-light: #EEF2FF;
-  --color-primary-hover: #5153d6;
-  --color-accent: #10B981;
-  --color-accent-light: #ECFDF5;
+  /* Brand — Signal Lime (igual que mobile) */
+  --color-primary: #1E7A3C;
+  --color-primary-dark: #0F5A2A;
+  --color-primary-light: #E4EEE6;
+  --color-primary-hover: #176330;
+  --color-on-primary: #FFFFFF;
+  --color-accent: #92FF5F;
+  --color-accent-light: #CFF1D2;
 
   /* Superficies */
-  --color-bg: #F1F5F9;
+  --color-bg: #EDF3EE;
   --color-bg-secondary: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface-hover: #F8FAFC;
-  --color-border: #E2E8F0;
-  --color-border-focus: #6366F1;
+  --color-surface-hover: #F4F8F5;
+  --color-border: #DCE8DF;
+  --color-border-focus: #1E7A3C;
 
-  /* Tipografía — ratio WCAG AA corregido */
-  --color-text-primary: #1E293B;
-  --color-text-secondary: #475569;   /* slate-600, ratio ≥4.7:1 sobre blanco */
-  --color-text-muted: #64748B;       /* slate-500 */
+  /* Tipografía */
+  --color-text-primary: #0F3B27;
+  --color-text-secondary: #4F6F5E;
+  --color-text-muted: #6F8F7E;
   --color-text-inverse: #FFFFFF;
 
   /* Status */
-  --color-error: #EF4444;
-  --color-error-light: #FEF2F2;
+  --color-error: #E5521B;
+  --color-error-light: #FFEDE5;
   --color-warning: #F59E0B;
   --color-warning-light: #FFFBEB;
-  --color-success: #10B981;
-  --color-success-light: #ECFDF5;
-  --color-info: #3B82F6;
-  --color-info-light: #EFF6FF;
+  --color-success: #1E7A3C;
+  --color-success-light: #E4F5E8;
+  --color-info: #0E7C86;
+  --color-info-light: #E3F6F5;
 
   /* Tema */
   --navbar-bg: rgba(255, 255, 255, 0.95);
-  --modal-backdrop: rgba(15, 23, 42, 0.45);
-  --body-bg: linear-gradient(160deg, #F8FAFC 0%, #EEF2FF 55%, #F1F5F9 100%);
-  --skeleton-from: #E2E8F0;
-  --skeleton-to: #CBD5E1;
+  --modal-backdrop: rgba(8, 38, 26, 0.45);
+  --body-bg: linear-gradient(160deg, #F4F8F5 0%, #E4EEE6 55%, #EDF3EE 100%);
+  --skeleton-from: #DCE8DF;
+  --skeleton-to: #C5D8CB;
 
   /* Sombras */
   --shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
@@ -74,43 +75,44 @@
 /* ==================== MODO OSCURO ==================== */
 [data-theme="dark"] {
   /* Brand */
-  --color-primary: #818CF8;           /* indigo-400: mayor contraste en fondo oscuro */
-  --color-primary-dark: #6366F1;
-  --color-primary-light: #1E1B4B;     /* indigo muy oscuro para chips */
-  --color-primary-hover: #6366F1;
-  --color-accent: #34D399;            /* emerald-400 */
-  --color-accent-light: #064E3B;
+  --color-primary: #92FF5F;
+  --color-primary-dark: #6FE23F;
+  --color-primary-light: #0F3826;
+  --color-primary-hover: #B8FF94;
+  --color-on-primary: #0F3B27;
+  --color-accent: #92FF5F;
+  --color-accent-light: #0F3826;
 
   /* Superficies */
-  --color-bg: #0F172A;                /* slate-900 */
-  --color-bg-secondary: #1E293B;      /* slate-800 */
-  --color-surface: #1E293B;
-  --color-surface-hover: #334155;     /* slate-700 */
-  --color-border: #334155;
-  --color-border-focus: #818CF8;
+  --color-bg: #08261A;
+  --color-bg-secondary: #0F3826;
+  --color-surface: #0F3826;
+  --color-surface-hover: #164A33;
+  --color-border: #245440;
+  --color-border-focus: #92FF5F;
 
-  /* Tipografía — WCAG AA sobre fondos oscuros */
-  --color-text-primary: #F1F5F9;      /* slate-100, ratio >15:1 */
-  --color-text-secondary: #CBD5E1;    /* slate-300, ratio >7:1 */
-  --color-text-muted: #64748B;        /* slate-500 */
-  --color-text-inverse: #0F172A;
+  /* Tipografía */
+  --color-text-primary: #F7F9F7;
+  --color-text-secondary: #A9C9B6;
+  --color-text-muted: #7FA896;
+  --color-text-inverse: #08261A;
 
-  /* Status — versiones oscuras */
-  --color-error: #F87171;
-  --color-error-light: #450A0A;
-  --color-warning: #FCD34D;
-  --color-warning-light: #451A03;
-  --color-success: #34D399;
-  --color-success-light: #064E3B;
-  --color-info: #60A5FA;
-  --color-info-light: #0C1A6E;
+  /* Status */
+  --color-error: #FF7036;
+  --color-error-light: #3A1A0E;
+  --color-warning: #FFB020;
+  --color-warning-light: #3A2A08;
+  --color-success: #92FF5F;
+  --color-success-light: #0F3826;
+  --color-info: #BFF2F0;
+  --color-info-light: #0F3A3A;
 
   /* Tema */
-  --navbar-bg: rgba(15, 23, 42, 0.95);
+  --navbar-bg: rgba(8, 38, 26, 0.95);
   --modal-backdrop: rgba(0, 0, 0, 0.72);
-  --body-bg: linear-gradient(160deg, #0F172A 0%, #1E1B4B 55%, #0F172A 100%);
-  --skeleton-from: #1E293B;
-  --skeleton-to: #334155;
+  --body-bg: linear-gradient(160deg, #08261A 0%, #0F3826 55%, #08261A 100%);
+  --skeleton-from: #0F3826;
+  --skeleton-to: #245440;
 }
 
 *, *::before, *::after {

@@ -8,7 +8,7 @@ import '../App.css';
 import Timeline from './Timeline';
 import { calcularCuotasRestantesCredito, calcularCuotasRestantes } from './Table';
 
-const PALETTE = ['#6366f1', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#ec4899', '#14b8a6', '#f97316', '#84cc16'];
+const PALETTE = ['#2E9B4F', '#3FB6B0', '#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#ec4899', '#14b8a6', '#f97316', '#84cc16'];
 
 const formatARS = (val) => {
     if (val === undefined || val === null || isNaN(val)) return '$0';
@@ -91,7 +91,7 @@ const Dashboard = ({ data, mydata }) => {
             else if (item.tipo === 'debito') tipos.debito += parsePrecio(item.precio);
         });
         return [
-            { name: 'Crédito', value: tipos.credito, fill: '#6366f1' },
+            { name: 'Crédito', value: tipos.credito, fill: '#2E9B4F' },
             { name: 'Débito', value: tipos.debito, fill: '#10b981' },
         ];
     }, [dataARS]);
@@ -236,7 +236,7 @@ const Dashboard = ({ data, mydata }) => {
                     title="Gastado este mes"
                     value={formatARS(kpis.totalMes)}
                     sub="solo ARS"
-                    color="#6366f1"
+                    color="#2E9B4F"
                 />
                 <KpiCard
                     title="Promedio mensual"
@@ -268,15 +268,15 @@ const Dashboard = ({ data, mydata }) => {
                         <AreaChart data={gastosMensuales} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
                             <defs>
                                 <linearGradient id="gradMes" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.35} />
-                                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                                    <stop offset="5%" stopColor="#2E9B4F" stopOpacity={0.35} />
+                                    <stop offset="95%" stopColor="#2E9B4F" stopOpacity={0} />
                                 </linearGradient>
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
                             <XAxis dataKey="mes" tick={{ fontSize: 11, fill: '#ffffff' }} />
                             <YAxis tickFormatter={formatARS} tick={{ fontSize: 11, fill: '#ffffff' }} width={60} />
                             <Tooltip content={<CustomTooltipARS />} />
-                            <Area type="monotone" dataKey="total" name="Total" stroke="#6366f1" strokeWidth={2} fill="url(#gradMes)" dot={{ r: 3, fill: '#6366f1' }} activeDot={{ r: 5 }} />
+                            <Area type="monotone" dataKey="total" name="Total" stroke="#2E9B4F" strokeWidth={2} fill="url(#gradMes)" dot={{ r: 3, fill: '#2E9B4F' }} activeDot={{ r: 5 }} />
                         </AreaChart>
                     </ResponsiveContainer>
                 </div>
