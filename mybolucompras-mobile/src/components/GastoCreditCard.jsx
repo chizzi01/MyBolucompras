@@ -35,27 +35,13 @@ function useDrift(duration, delay = 0, enabled = true) {
   }, [v, duration, delay, enabled]);
   return v;
 }
-function HeroBackdrop({ dark, still }) {
-  const c1 = dark ? 'rgba(255,255,255,0.35)' : 'rgba(146,255,95,0.18)';
-  const c2 = dark ? 'rgba(15,59,39,0.08)' : 'rgba(146,255,95,0.10)';
-  const a = useDrift(5200, 0, !still);
-  const b = useDrift(6800, 600, !still);
-  const mv = (v, x, y, sc) => ({
-    transform: [
-      { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, x] }) },
-      { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, y] }) },
-      { scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, sc] }) },
-    ],
-  });
+function HeroBackdrop({ dark }) {
   return (
-    <>
-      <LinearGradient
-        colors={dark ? ['#C4FFA0', '#92FF5F', '#6FE23F'] : ['#1F6A46', '#0F3B27', '#0A2A1B']}
-        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill}
-      />
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', right: -60, top: -70, width: 220, height: 220, borderRadius: 110, backgroundColor: c1 }, mv(a, -38, 30, 1.12)]} />
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', right: 30, bottom: -90, width: 190, height: 190, borderRadius: 95, backgroundColor: c2 }, mv(b, 46, -26, 1.18)]} />
-    </>
+    <LinearGradient
+      colors={dark ? ['#C4FFA0', '#92FF5F', '#6FE23F'] : ['#1F6A46', '#0F3B27', '#0A2A1B']}
+      locations={[0, dark ? 0.42 : 0.48, 1]}
+      start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill}
+    />
   );
 }
 
@@ -94,7 +80,7 @@ function CountUp({ value, moneda, style, enabled }) {
 }
 
 // Anillos concéntricos con filo + brillo superior + destello diagonal periódico.
-function Relieve({ dark, still }) {
+function Relieve({ dark, still, rings }) {
   const sweep = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (still) return undefined;
@@ -106,34 +92,35 @@ function Relieve({ dark, still }) {
     loop.start();
     return () => loop.stop();
   }, [still, sweep]);
-  const hi = dark ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.20)';
-  const lo = dark ? 'rgba(15,59,39,0.30)' : 'rgba(0,0,0,0.45)';
+  const ringHi = dark ? 'rgba(255,255,255,0.45)' : 'rgba(146,255,95,0.28)';
+  const hi = dark ? 'rgba(255,255,255,0.75)' : 'rgba(146,255,95,0.45)';
+  const lo = dark ? 'rgba(15,59,39,0.28)' : 'rgba(0,0,0,0.45)';
   return (
     <>
       <LinearGradient
-        colors={dark ? ['rgba(255,255,255,0.40)', 'rgba(255,255,255,0)'] : ['rgba(255,255,255,0.14)', 'rgba(255,255,255,0)']}
+        colors={[dark ? 'rgba(255,255,255,0.38)' : 'rgba(146,255,95,0.16)', 'rgba(255,255,255,0)']}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '55%' }}
         pointerEvents="none"
       />
-      {[210, 150].map((d) => (
+      {rings && [250, 190, 130].map((d) => (
         <View
           key={d}
           pointerEvents="none"
           style={{
-            position: 'absolute', right: -d / 2, bottom: -d / 2, width: d, height: d, borderRadius: d / 2,
-            borderWidth: 1, borderColor: fgOf(dark, 0.08), borderTopColor: hi, borderLeftColor: hi, borderBottomColor: lo,
+            position: 'absolute', right: 55 - d / 2, top: 45 - d / 2, width: d, height: d, borderRadius: d / 2,
+            borderWidth: 1, borderColor: ringHi,
           }}
         />
       ))}
       <Animated.View
         pointerEvents="none"
         style={{
-          position: 'absolute', top: '-30%', width: 56, height: '160%',
-          transform: [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [-100, 460] }) }, { rotate: '20deg' }],
+          position: 'absolute', top: '-20%', bottom: '-20%', left: '30%', width: 60,
+          transform: [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [-160, 330] }) }, { skewX: '-18deg' }],
         }}
       >
         <LinearGradient
-          colors={['rgba(255,255,255,0)', dark ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.22)', 'rgba(255,255,255,0)']}
+          colors={['rgba(255,255,255,0)', dark ? 'rgba(255,255,255,0.55)' : 'rgba(146,255,95,0.32)', 'rgba(255,255,255,0)']}
           start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }}
         />
       </Animated.View>
@@ -141,7 +128,7 @@ function Relieve({ dark, still }) {
         pointerEvents="none"
         style={{
           ...StyleSheet.absoluteFillObject, borderRadius: radius.xl, borderWidth: 1.5,
-          borderTopColor: hi, borderLeftColor: hi, borderBottomColor: lo, borderRightColor: lo,
+          borderTopColor: hi, borderLeftColor: hi, borderBottomColor: lo, borderRightColor: 'transparent',
         }}
       />
     </>
@@ -149,19 +136,18 @@ function Relieve({ dark, still }) {
 }
 
 function EqBars({ dark, still }) {
-  const a = useDrift(1600, 0, !still);
-  const b = useDrift(1600, 400, !still);
-  const c = useDrift(1600, 800, !still);
+  const v = useDrift(1600, 0, !still); // ida y vuelta = ciclo de 3.2s
+  const cfg = [[8, 0.55, 1], [12, 0.8, 0.45], [16, 1, 0.6]];
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 14, marginLeft: 8 }}>
-      {[a, b, c].map((v, i) => (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 16 }}>
+      {cfg.map(([h, a, b], i) => (
         <Animated.View
           key={i}
           style={{
-            width: 4, height: 14, borderRadius: 2, backgroundColor: fgOf(dark, 0.55),
+            width: 4, height: h, borderRadius: 2, backgroundColor: dark ? '#0F3B27' : '#F7F9F7', opacity: 0.85,
             transform: [
-              { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [4.5, 0] }) },
-              { scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) },
+              { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [((1 - a) * h) / 2, ((1 - b) * h) / 2] }) },
+              { scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [a, b] }) },
             ],
           }}
         />
@@ -170,13 +156,15 @@ function EqBars({ dark, still }) {
   );
 }
 
-function EmvChip({ dark }) {
-  const line = fgOf(dark, 0.4);
+function EmvChip() {
+  const line = { height: 1, backgroundColor: 'rgba(15,59,39,0.35)' };
   return (
-    <View style={{ width: 34, height: 26, borderRadius: 5, borderWidth: 1, borderColor: line, backgroundColor: fgOf(dark, 0.16), justifyContent: 'space-evenly', paddingHorizontal: 4 }}>
-      <View style={{ height: 1, backgroundColor: line }} />
-      <View style={{ height: 1, backgroundColor: line }} />
-    </View>
+    <LinearGradient
+      colors={['#F7F9F7', '#CFF1D2', '#BFF2F0']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      style={{ width: 38, height: 28, borderRadius: 7, marginBottom: 8, justifyContent: 'space-evenly', paddingHorizontal: 6, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.7)' }}
+    >
+      <View style={line} /><View style={line} /><View style={line} />
+    </LinearGradient>
   );
 }
 
@@ -330,6 +318,12 @@ export default function GastoCreditCard({
 
   const bajo = deltaPct != null && deltaPct <= 0;
   const fgColor = dark ? '#0F3B27' : '#F7F9F7';
+  const fgColor2 = dark ? '#0F3B27' : '#92FF5F';
+  const subLine = otrasMonedas && otrasMonedas.length > 0
+    ? otrasMonedas.map(([m, total]) => `+ ${formatPrecioEuropeo(total, m)}`).join('   ')
+    : disponible != null
+      ? `Disponible ${formatAmountShort(disponible, moneda)}`
+      : `${isHoy ? `Mismo día, ${mesAnteriorLabel}` : `Total ${mesAnteriorLabel}`} ${formatAmountShort(totalComparable, moneda)}`;
 
   const maxValue = Math.max(1, ...(historial || []).map(h => h.total), proyeccion || 0);
   const barWidth = historial && historial.length ? `${100 / historial.length}%` : '16%';
@@ -368,61 +362,45 @@ export default function GastoCreditCard({
           <Animated.View
             style={[s.face, { transform: [{ perspective: 1000 }, { rotateY: frontRotate }] }]}
           >
-            <HeroBackdrop dark={dark} still={reduce} />
-            <Relieve dark={dark} still={reduce} />
+            <HeroBackdrop dark={dark} />
+            <Relieve dark={dark} still={reduce} rings />
             {glowEl}
-            <View style={s.flipTag}>
-              <Ionicons name="sync-outline" size={11} color={heroSec(dark)} />
-              <Text style={s.flipTagText}>Tendencia</Text>
-            </View>
 
-            <View style={s.topRow}>
+            <View style={s.row1}>
               <Text style={s.brand}>GASTO DEL MES</Text>
               <EqBars dark={dark} still={reduce} />
             </View>
 
-            <View>
-              <Text style={s.lbl}>
-                Total gastado{isHoy ? ` · día ${dia} de ${diasEnMes}` : ''}
-              </Text>
-              <View style={s.amountRow}>
-                <CountUp value={totalActual} moneda={moneda} enabled={!reduce} style={[s.amount, { flexShrink: 1 }]} />
-                {deltaPct != null && (
-                  <View style={s.chip}>
-                    <Animated.View style={{ transform: [{ translateY: arrowBob.interpolate({ inputRange: [0, 1], outputRange: [-1, 1] }) }] }}>
-                      <Ionicons name={bajo ? 'arrow-down' : 'arrow-up'} size={11} color={bajo ? (dark ? '#92FF5F' : '#1E7A3C') : '#FF7036'} />
-                    </Animated.View>
-                    <Text style={s.chipText}>{Math.abs(Math.round(deltaPct))}% vs. {mesAnteriorLabel}</Text>
-                  </View>
-                )}
-              </View>
-              {otrasMonedas && otrasMonedas.length > 0 && (
-                <Text style={s.otrasMonedas}>
-                  {otrasMonedas.map(([m, total]) => `+ ${formatPrecioEuropeo(total, m)}`).join('   ')}
+            <View style={s.row2}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={s.lbl}>
+                  Total gastado{isHoy ? ` · día ${dia} de ${diasEnMes}` : ''}
                 </Text>
-              )}
+                <CountUp value={totalActual} moneda={moneda} enabled={!reduce} style={s.amount} />
+                {subLine ? <Text style={s.sub} numberOfLines={1}>{subLine}</Text> : null}
+              </View>
+              <EmvChip />
             </View>
 
-            <View style={s.bottomRow}>
-              <EmvChip dark={dark} />
-              {disponible != null ? (
-                <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={s.metricLbl}>Dinero disponible</Text>
-                  <Text style={[s.metricVal, { fontSize: 16, color: disponible < 0 ? (dark ? '#B83F14' : '#FF7036') : fgColor }]}>
-                    {formatAmountShort(disponible, moneda)}
-                  </Text>
+            <View style={s.row3}>
+              {deltaPct != null ? (
+                <View style={s.chip}>
+                  <Animated.View style={{ transform: [{ translateY: arrowBob.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }) }] }}>
+                    <Ionicons name={bajo ? 'arrow-down' : 'arrow-up'} size={11} color={bajo && !dark ? '#92FF5F' : '#FF7036'} />
+                  </Animated.View>
+                  <Text style={s.chipText}>{Math.abs(Math.round(deltaPct))}% vs. {mesAnteriorLabel}</Text>
                 </View>
-              ) : (
-                <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={s.metricLbl}>{isHoy ? `Mismo día, ${mesAnteriorLabel}` : `Total ${mesAnteriorLabel}`}</Text>
-                  <Text style={s.metricVal}>{formatAmountShort(totalComparable, moneda)}</Text>
-                </View>
-              )}
+              ) : <View />}
+              <View style={s.hint2}>
+                <Ionicons name="sync-outline" size={12} color={heroSec(dark)} />
+                <Text style={s.hint2Text}>Tendencia</Text>
+              </View>
             </View>
-            <View pointerEvents="none" style={[s.progTrack, { backgroundColor: fgOf(dark, 0.15) }]}>
+
+            <View pointerEvents="none" style={[s.progTrack, { backgroundColor: dark ? 'rgba(15,59,39,0.18)' : 'rgba(0,0,0,0.35)' }]}>
               <Animated.View
                 style={{
-                  height: 3, backgroundColor: fgOf(dark, 0.7),
+                  height: 5, borderTopRightRadius: 3, borderBottomRightRadius: 3, backgroundColor: fgColor2,
                   transform: [
                     { translateX: prog.interpolate({ inputRange: [0, 1], outputRange: [-cw / 2, (-cw * (1 - ratio)) / 2] }) },
                     { scaleX: prog.interpolate({ inputRange: [0, 1], outputRange: [0, ratio] }) },
@@ -435,7 +413,7 @@ export default function GastoCreditCard({
           <Animated.View
             style={[s.face, { transform: [{ perspective: 1000 }, { rotateY: backRotate }] }]}
           >
-            <HeroBackdrop dark={dark} still={reduce} />
+            <HeroBackdrop dark={dark} />
             <Relieve dark={dark} still={reduce} />
             <View style={s.flipTag}>
               <Ionicons name="sync-outline" size={11} color={heroSec(dark)} />
@@ -531,7 +509,7 @@ const styles = (dark) => {
   face: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: radius.xl,
-    padding: spacing.md,
+    paddingTop: 18, paddingHorizontal: 20, paddingBottom: 20,
     justifyContent: 'space-between',
     overflow: 'hidden',
     backgroundColor: heroBg(dark),
@@ -548,12 +526,18 @@ const styles = (dark) => {
   },
   flipTagText: { fontSize: 10, fontWeight: '800', color: sec, textTransform: 'uppercase', letterSpacing: 0.4 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', paddingRight: 74 },
-  brand: { fontFamily: fonts.display, fontSize: 15, letterSpacing: 0.5, color: fg, ...engrave },
+  row1: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  row2: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 },
+  row3: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  sub: { fontFamily: fonts.display, fontSize: 16, color: sec },
+  hint2: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  hint2Text: { fontSize: 12, fontWeight: '700', color: sec },
+  brand: { fontFamily: fonts.display, fontSize: 14, letterSpacing: 0.5, color: fg, ...engrave },
   avgRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 },
-  lbl: { fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.8, color: sec, fontWeight: '800', marginBottom: 4 },
+  lbl: { fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.8, color: sec, fontWeight: '800' },
   amount: { fontFamily: fonts.display, fontSize: 36, lineHeight: 40, color: fg, letterSpacing: -0.5, ...engrave },
   amountRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 },
-  progTrack: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, overflow: 'hidden' },
+  progTrack: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 5, overflow: 'hidden' },
   otrasMonedas: { fontFamily: fonts.display, fontSize: 18, color: sec, marginTop: 4 },
   bottomRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   metricLbl: { fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.5, color: sec, fontWeight: '800', marginBottom: 2 },
