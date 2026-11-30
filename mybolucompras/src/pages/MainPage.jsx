@@ -11,6 +11,7 @@ import { useToast } from '../components/Toast';
 import { FaCalculator } from "react-icons/fa6";
 import PageSkeleton from '../components/PageSkeleton';
 import PageHeader from '../components/PageHeader';
+import KpiRow from '../components/KpiRow';
 import CierreChecker from '../components/CierreChecker';
 
 function MainPage() {
@@ -210,6 +211,7 @@ function MainPage() {
           setFilterObject={filters.setFilterObject}
           onAgregar={() => openModal('nuevo')}
         />
+        <KpiRow mydata={mydata} totalGastado={totalGastado} onFondosClick={() => openModal('fondos')} />
         <Table
           data={filteredData}
           mydata={mydata}
