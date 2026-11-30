@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { LuPlane } from 'react-icons/lu';
 import Header from '../components/Navbar';
 import { useData } from '../context/DataContext';
 import { useToast } from '../components/Toast';
@@ -138,7 +139,7 @@ export default function ConfiguracionPage() {
           </div>
 
           <div className="config-card">
-            <div className="config-card-title">✈️ Modo Viaje</div>
+            <div className="config-card-title"><LuPlane className="ui-ic" size="1.1em" /> Modo Viaje</div>
             <p className="config-card-desc">
               Cuando está activo, la app te lleva directo al viaje seleccionado al abrirla. Solo puede activarse desde el aviso automático al detectar un viaje en curso; acá podés desactivarlo.
             </p>

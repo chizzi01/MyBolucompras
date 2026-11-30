@@ -1,4 +1,5 @@
 // src/components/viajes/AgregarActividadModal.jsx
+import { LuCalendar } from 'react-icons/lu';
 import React, { useState } from 'react';
 import { FiX } from 'react-icons/fi';
 
@@ -34,7 +35,7 @@ export default function AgregarActividadModal({ fecha, actividad = null, onClose
       <div className="modal-card" style={{ maxWidth: 420 }} onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <div className="modal-header-left">
-            <div className="modal-icon modal-icon-primary">📅</div>
+            <div className="modal-icon modal-icon-primary"><LuCalendar size={22} /></div>
             <div className="modal-title">{isEdit ? 'Editar actividad' : 'Agregar actividad'}</div>
           </div>
           <button className="modal-close-btn" onClick={onClose}><FiX size={18} /></button>

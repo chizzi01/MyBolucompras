@@ -1,4 +1,5 @@
 // src/pages/DeudoresPage.jsx
+import { LuCheck, LuCircle, LuHandshake } from 'react-icons/lu';
 import React, { useState, useMemo } from 'react';
 import Header from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -160,12 +161,12 @@ export default function DeudoresPage() {
             <div className="deudores-resumen">
               {totalCobrar > 0 && (
                 <div className="deudores-resumen-chip cobrar">
-                  💚 A cobrar: {sym} {totalCobrar.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
+                  <LuCircle className="ui-ic" size="1.1em" fill="currentColor" style={{ color: 'var(--color-success)' }} /> A cobrar: {sym} {totalCobrar.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                 </div>
               )}
               {totalPagar > 0 && (
                 <div className="deudores-resumen-chip pagar">
-                  🔴 A pagar: {sym} {totalPagar.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
+                  <LuCircle className="ui-ic" size="1.1em" fill="currentColor" style={{ color: 'var(--color-error)' }} /> A pagar: {sym} {totalPagar.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                 </div>
               )}
             </div>
@@ -174,7 +175,7 @@ export default function DeudoresPage() {
           {/* ── Grupos ── */}
           {grupos.length === 0 ? (
             <div className="deudores-empty">
-              <div className="deudores-empty-icon">🤝</div>
+              <div className="deudores-empty-icon"><LuHandshake size={40} /></div>
               <div className="deudores-empty-title">
                 {mostrarPagadas ? 'No hay deudas pagadas' : 'No hay deudas activas'}
               </div>
@@ -228,7 +229,7 @@ export default function DeudoresPage() {
                           <span className="deuda-fila-meta">
                             {deuda.fechaDeuda}{cuotasInfo}
                             {deuda.medio && ` · ${deuda.medio}`}
-                            {deuda.compartidoConNombre && ` · 🔗 ${deuda.compartidoConNombre}`}
+                            {deuda.compartidoConNombre && ` · ${deuda.compartidoConNombre}`}
                           </span>
                         </div>
                         <div className="deuda-fila-right">
@@ -236,7 +237,7 @@ export default function DeudoresPage() {
                             {symD} {Number(deuda.monto).toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                           </span>
                           {deuda.pagado ? (
-                            <span className="deuda-badge-pagado">✓ Pagado</span>
+                            <span className="deuda-badge-pagado"><LuCheck className="ui-ic" size="1.1em" /> Pagado</span>
                           ) : deudaEntraEsteMes(deuda, mydata) ? (
                             <div className="deuda-fila-acciones">
                               <button className="deuda-btn-icon success" title="Marcar como pagada" onClick={() => handleMarcarPagada(deuda)}>

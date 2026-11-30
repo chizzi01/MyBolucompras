@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LuFlaskConical, LuMail, LuTriangleAlert } from 'react-icons/lu';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -111,7 +112,7 @@ export default function LoginPage() {
             <h1 className="auth-logo-title">Budget Buddy</h1>
           </div>
 
-          <div className="auth-success-icon" style={{ background: 'var(--color-primary-light, rgba(99,102,241,0.1))', color: 'var(--color-primary)' }}>✉</div>
+          <div className="auth-success-icon" style={{ background: 'var(--color-primary-light, rgba(99,102,241,0.1))', color: 'var(--color-primary)' }}><LuMail size={28} /></div>
           <h2 className="auth-title">Verificá tu cuenta</h2>
           <p className="auth-subtitle">
             Ingresá el código de 8 dígitos que enviamos a <strong>{pendingEmail}</strong>
@@ -136,7 +137,7 @@ export default function LoginPage() {
                   style={{ textAlign: 'center', letterSpacing: '6px', fontSize: '20px', fontWeight: '700', paddingRight: '14px' }}
                 />
               </div>
-              {otpError && <span className="auth-field-error">⚠ {otpError}</span>}
+              {otpError && <span className="auth-field-error"><LuTriangleAlert className="ui-ic" size="1em" /> {otpError}</span>}
             </div>
 
             <button type="submit" className="auth-btn" disabled={loading || otp.length < 8}>
@@ -168,7 +169,7 @@ export default function LoginPage() {
 
         {demo && (
           <div className="demo-banner">
-            <span className="demo-banner-icon">🧪</span>
+            <span className="demo-banner-icon"><LuFlaskConical size={18} /></span>
             <div>
               <strong>Modo Demo</strong>
               <p>Supabase no está configurado. Podés explorar la app con datos de muestra.</p>
@@ -232,7 +233,7 @@ export default function LoginPage() {
 
           {error && (
             <p className="auth-error" role="alert">
-              <span className="auth-error-icon">⚠</span>
+              <span className="auth-error-icon"><LuTriangleAlert size={16} /></span>
               {error}
             </p>
           )}

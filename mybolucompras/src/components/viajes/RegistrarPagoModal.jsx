@@ -1,4 +1,5 @@
 // src/components/viajes/RegistrarPagoModal.jsx
+import { LuCheck } from 'react-icons/lu';
 import React, { useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { viajePagosService } from '../../services/viajePagosService';
@@ -31,7 +32,7 @@ export default function RegistrarPagoModal({ visible, onClose, onSuccess, viaje,
       <div className="modal-card" style={{ maxWidth: 400 }} onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <div className="modal-header-left">
-            <div className="modal-icon modal-icon-success">✓</div>
+            <div className="modal-icon modal-icon-success"><LuCheck size={22} /></div>
             <div className="modal-title">Registrar pago</div>
           </div>
           <button className="modal-close-btn" onClick={onClose}><FiX size={18} /></button>

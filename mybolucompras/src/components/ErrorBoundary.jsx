@@ -1,4 +1,5 @@
 import React from 'react';
+import { LuTriangleAlert } from 'react-icons/lu';
 
 export class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -26,7 +27,7 @@ export class ErrorBoundary extends React.Component {
           color: 'var(--color-error)',
           border: '1px solid var(--color-error)',
         }}>
-          <div style={{ fontSize: 32, marginBottom: 12 }}>⚠️</div>
+          <div style={{ fontSize: 32, marginBottom: 12 }}><LuTriangleAlert size={32} /></div>
           <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>Algo salió mal</h2>
           <p style={{ fontSize: 14, color: 'var(--color-text-secondary)', marginBottom: 16 }}>
             {this.state.error?.message || 'Error desconocido'}

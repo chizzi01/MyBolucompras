@@ -1,4 +1,5 @@
 // src/components/viajes/ViajeGastoModal.jsx
+import { LuWallet } from 'react-icons/lu';
 import React, { useState } from 'react';
 import { FiX } from 'react-icons/fi';
 
@@ -40,7 +41,7 @@ export default function ViajeGastoModal({ viaje, currentUserId, onClose, onSave 
       <div className="modal-card" style={{ maxWidth: 460 }} onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <div className="modal-header-left">
-            <div className="modal-icon modal-icon-primary">💸</div>
+            <div className="modal-icon modal-icon-primary"><LuWallet size={22} /></div>
             <div className="modal-title">Agregar gasto</div>
           </div>
           <button className="modal-close-btn" onClick={onClose}><FiX size={18} /></button>

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { LuCheck, LuMail, LuTriangleAlert, LuX } from 'react-icons/lu';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -173,7 +174,7 @@ export default function RegisterPage() {
             <h1 className="auth-logo-title">Budget Buddy</h1>
           </div>
 
-          <div className="auth-success-icon" style={{ background: 'var(--color-primary-light, rgba(99,102,241,0.1))', color: 'var(--color-primary)' }}>✉</div>
+          <div className="auth-success-icon" style={{ background: 'var(--color-primary-light, rgba(99,102,241,0.1))', color: 'var(--color-primary)' }}><LuMail size={28} /></div>
           <h2 className="auth-title">Verificá tu cuenta</h2>
           <p className="auth-subtitle">
             Ingresá el código de 8 dígitos que enviamos a <strong>{form.email}</strong>
@@ -198,7 +199,7 @@ export default function RegisterPage() {
                   style={{ textAlign: 'center', letterSpacing: '6px', fontSize: '20px', fontWeight: '700', paddingRight: '14px' }}
                 />
               </div>
-              {otpError && <span className="auth-field-error">⚠ {otpError}</span>}
+              {otpError && <span className="auth-field-error"><LuTriangleAlert className="ui-ic" size="1em" /> {otpError}</span>}
             </div>
 
             <button type="submit" className="auth-btn" disabled={loading || otp.length < 8}>
@@ -229,7 +230,7 @@ export default function RegisterPage() {
             <h1 className="auth-logo-title">Budget Buddy</h1>
           </div>
 
-          <div className="auth-success-icon">✓</div>
+          <div className="auth-success-icon"><LuCheck size={28} /></div>
           <h2 className="auth-title">¡Email verificado!</h2>
           <p className="auth-subtitle" style={{ marginBottom: 24 }}>
             Tu cuenta está activa. Configurá tus preferencias para personalizar la app.
@@ -329,7 +330,7 @@ export default function RegisterPage() {
               />
             </div>
             {fieldErrors.nombre && (
-              <span className="auth-field-error">⚠ {fieldErrors.nombre}</span>
+              <span className="auth-field-error"><LuTriangleAlert className="ui-ic" size="1em" /> {fieldErrors.nombre}</span>
             )}
           </div>
 
@@ -350,7 +351,7 @@ export default function RegisterPage() {
               />
             </div>
             {fieldErrors.email && (
-              <span className="auth-field-error">⚠ {fieldErrors.email}</span>
+              <span className="auth-field-error"><LuTriangleAlert className="ui-ic" size="1em" /> {fieldErrors.email}</span>
             )}
           </div>
 
@@ -380,7 +381,7 @@ export default function RegisterPage() {
               </button>
             </div>
             {fieldErrors.password && (
-              <span className="auth-field-error">⚠ {fieldErrors.password}</span>
+              <span className="auth-field-error"><LuTriangleAlert className="ui-ic" size="1em" /> {fieldErrors.password}</span>
             )}
             {strength && !fieldErrors.password && (
               <div className="auth-strength">
@@ -422,16 +423,16 @@ export default function RegisterPage() {
               </button>
             </div>
             {passwordsMatch && (
-              <span className="auth-password-match match">✓ Las contraseñas coinciden</span>
+              <span className="auth-password-match match"><LuCheck className="ui-ic" size="1.1em" /> Las contraseñas coinciden</span>
             )}
             {passwordsMismatch && (
-              <span className="auth-password-match no-match">✗ Las contraseñas no coinciden</span>
+              <span className="auth-password-match no-match"><LuX className="ui-ic" size="1.1em" /> Las contraseñas no coinciden</span>
             )}
           </div>
 
           {error && (
             <p className="auth-error" role="alert">
-              <span className="auth-error-icon">⚠</span>
+              <span className="auth-error-icon"><LuTriangleAlert size={16} /></span>
               {error}
               {error.includes('¿Querés iniciar sesión?') && (
                 <> <Link to="/login" className="auth-link" style={{ display: 'inline', fontSize: 'inherit' }}>Iniciá sesión</Link></>
