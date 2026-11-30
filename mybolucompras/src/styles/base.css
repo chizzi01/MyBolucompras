@@ -199,3 +199,5 @@ a:hover {
 .chip-error   { background: var(--color-error-light);   color: #991B1B; }
 .chip-info    { background: var(--color-info-light);     color: var(--color-info); }
 .chip-neutral { background: #F1F5F9; color: var(--color-text-secondary); }
+
+.ui-ic { vertical-align: -0.18em; margin-right: 6px; flex: none; }

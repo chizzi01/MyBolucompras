@@ -1,4 +1,5 @@
 // src/pages/ViajesPage.jsx
+import { LuCalendar, LuLock, LuPlane, LuSquareCheck, LuWallet } from 'react-icons/lu';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Navbar';
@@ -41,23 +42,23 @@ function ViajeCard({ v, onClick }) {
           <div className="viaje-card-titulo-block">
             <div className="viaje-card-titulo-mobile">{v.titulo}</div>
             <div className={`viaje-card-badge${activo ? ' activo' : ' cerrado'}`}>
-              {activo ? '● Activo' : '🔒 Cerrado'}
+              {activo ? '● Activo' : <><LuLock className="ui-ic" size="1em" />Cerrado</>}
             </div>
           </div>
         </div>
 
         {/* Participants */}
         <div className="viaje-card-participantes">{nombres}</div>
-        {rango && <div className="viaje-card-fechas">📅 {rango}</div>}
+        {rango && <div className="viaje-card-fechas"><LuCalendar className="ui-ic" size="1.1em" /> {rango}</div>}
 
         {/* Chips */}
         {(v._gastoCount > 0 || v._checklistTotal > 0) && (
           <div className="viaje-card-chips">
             {v._gastoCount > 0 && (
-              <span className="viaje-chip">💸 {v._gastoCount} gasto{v._gastoCount !== 1 ? 's' : ''}</span>
+              <span className="viaje-chip"><LuWallet className="ui-ic" size="1.1em" /> {v._gastoCount} gasto{v._gastoCount !== 1 ? 's' : ''}</span>
             )}
             {v._checklistTotal > 0 && (
-              <span className="viaje-chip">✅ {v._checklistDone}/{v._checklistTotal}</span>
+              <span className="viaje-chip"><LuSquareCheck className="ui-ic" size="1.1em" /> {v._checklistDone}/{v._checklistTotal}</span>
             )}
           </div>
         )}
@@ -97,7 +98,7 @@ export default function ViajesPage() {
         <div className="viajes-container">
           <div className="viajes-toolbar">
             <div>
-              <div className="viajes-toolbar-title">Mis Viajes ✈️</div>
+              <div className="viajes-toolbar-title">Mis Viajes <LuPlane className="ui-ic" size="1.1em" /></div>
               <div className="viajes-toolbar-sub">
                 {activos.length} activo{activos.length !== 1 ? 's' : ''} · {archivados.length} archivado{archivados.length !== 1 ? 's' : ''}
               </div>
@@ -109,7 +110,7 @@ export default function ViajesPage() {
 
           {viajes.length === 0 ? (
             <div className="viajes-empty">
-              <div className="viajes-empty-icon">✈️</div>
+              <div className="viajes-empty-icon"><LuPlane size={40} /></div>
               <div className="viajes-empty-title">No hay viajes todavía</div>
               <p className="viajes-empty-sub">Creá tu primer viaje y empezá a dividir los gastos</p>
               <button className="viajes-btn-primary" style={{ margin: '0 auto' }} onClick={() => setModalOpen(true)}>

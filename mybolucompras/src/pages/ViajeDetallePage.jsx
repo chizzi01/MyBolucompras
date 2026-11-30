@@ -1,4 +1,5 @@
 // src/pages/ViajeDetallePage.jsx
+import { LuArrowRight, LuCalendar, LuCircleCheck, LuLock, LuLockOpen, LuMapPin, LuPencil, LuScale, LuSquareCheck, LuWallet } from 'react-icons/lu';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Header from '../components/Navbar';
@@ -24,7 +25,7 @@ import '../styles/viajes.css';
 
 const PARTICIPANT_COLORS = ['#6366F1', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
 const MAX_AVATARS = 4;
-const TABS = ['💸 Gastos', '⚖️ Balance', '📅 Calendario', '✅ Notas'];
+const TABS = [[LuWallet, 'Gastos'], [LuScale, 'Balance'], [LuCalendar, 'Calendario'], [LuSquareCheck, 'Notas']];
 
 function getColor(participantes, userId) {
   const idx = participantes.findIndex(p => p.userId === userId);
@@ -102,7 +103,7 @@ function TabGastos({ viaje, gastos, onGastoAdded, onGastoDeleted, currentUserId 
     <div>
       {items.length === 0 ? (
         <div className="viajes-empty" style={{ paddingTop: 'var(--space-8)' }}>
-          <div className="viajes-empty-icon">💸</div>
+          <div className="viajes-empty-icon"><LuWallet size={40} /></div>
           <div className="viajes-empty-title">Sin gastos todavía</div>
         </div>
       ) : (
@@ -229,7 +230,7 @@ function TabBalance({ viaje, gastos, pagos, onRefresh }) {
         </>
       ) : porPersona.length > 0 ? (
         <div className="viaje-saldado">
-          <div className="viaje-saldado-icon">✅</div>
+          <div className="viaje-saldado-icon"><LuCircleCheck size={40} /></div>
           <div className="viaje-saldado-text">Todo está saldado</div>
         </div>
       ) : null}
@@ -245,7 +246,7 @@ function TabBalance({ viaje, gastos, pagos, onRefresh }) {
                 <div className="viaje-balance-avatar" style={{ width: 28, height: 28, fontSize: 11, background: getColor(viaje.participantes, p.pagadorId) }}>
                   {pagadorNombre[0]?.toUpperCase()}
                 </div>
-                <div className="viaje-pago-names">{pagadorNombre} → {receptorNombre}</div>
+                <div className="viaje-pago-names">{pagadorNombre} <LuArrowRight className="ui-ic" size="1em" /> {receptorNombre}</div>
                 <div className="viaje-pago-badge">${p.monto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}</div>
               </div>
             );
@@ -347,7 +348,7 @@ function TabCalendario({ viaje, currentUserId, activo }) {
   if (dias.length === 0) {
     return (
       <div className="viajes-empty" style={{ paddingTop: 'var(--space-8)' }}>
-        <div className="viajes-empty-icon">📅</div>
+        <div className="viajes-empty-icon"><LuCalendar size={40} /></div>
         <div className="viajes-empty-title">Sin fechas configuradas</div>
         <p className="viajes-empty-sub">Editá el viaje y agregá fecha de inicio y fin para armar el itinerario</p>
       </div>
@@ -400,7 +401,7 @@ function TabCalendario({ viaje, currentUserId, activo }) {
             {act.hora && <div className="viaje-actividad-hora">{act.hora.slice(0, 5)}</div>}
             <div className="viaje-actividad-body">
               <div className="viaje-actividad-titulo">{act.titulo}</div>
-              {act.ubicacion && <div className="viaje-actividad-meta">📍 {act.ubicacion}</div>}
+              {act.ubicacion && <div className="viaje-actividad-meta"><LuMapPin className="ui-ic" size="1.1em" /> {act.ubicacion}</div>}
               {act.nota && <div className="viaje-actividad-meta">{act.nota}</div>}
             </div>
             {activo && (
@@ -771,15 +772,15 @@ export default function ViajeDetallePage() {
                 {menuOpen && (
                   <div className="viaje-options-menu">
                     <button className="viaje-options-item" onClick={() => { setMenuOpen(false); setEditModal(true); }}>
-                      ✏️ Editar
+                      <LuPencil className="ui-ic" size="1.1em" /> Editar
                     </button>
                     <button className="viaje-options-item" onClick={() => { setMenuOpen(false); setGaleriaModal(true); }}>
                       <IoImageOutline size={14} /> Cambiar imagen de portada
                     </button>
                     {activo ? (
-                      <button className="viaje-options-item" onClick={handleCerrar}>🔒 Cerrar viaje</button>
+                      <button className="viaje-options-item" onClick={handleCerrar}><LuLock className="ui-ic" size="1.1em" /> Cerrar viaje</button>
                     ) : (
-                      <button className="viaje-options-item" onClick={handleReabrir}>🔓 Reabrir viaje</button>
+                      <button className="viaje-options-item" onClick={handleReabrir}><LuLockOpen className="ui-ic" size="1.1em" /> Reabrir viaje</button>
                     )}
                     <button className="viaje-options-item danger" onClick={handleEliminar}>
                       <IoTrashOutline size={14} /> Eliminar
@@ -797,10 +798,10 @@ export default function ViajeDetallePage() {
 
             {/* status badge */}
             <div className={`viaje-hero-badge${activo ? ' activo' : ' cerrado'}`}>
-              {activo ? '● Activo' : '🔒 Archivado'}
+              {activo ? '● Activo' : <><LuLock className="ui-ic" size="1em" />Archivado</>}
             </div>
 
-            {rango && <div className="viaje-hero-fechas">📅 {rango}</div>}
+            {rango && <div className="viaje-hero-fechas"><LuCalendar className="ui-ic" size="1.1em" /> {rango}</div>}
 
             {/* avatars */}
             <div className="viaje-hero-avatars">
@@ -847,13 +848,13 @@ export default function ViajeDetallePage() {
 
           {/* Segmented tabs */}
           <div className="viaje-seg-tabs">
-            {TABS.map((tab, i) => (
+            {TABS.map(([TabIcon, tab], i) => (
               <button
                 key={tab}
                 className={`viaje-seg-btn${tabIdx === i ? ' active' : ''}`}
                 onClick={() => setTabIdx(i)}
               >
-                {tab}
+                <TabIcon className="ui-ic" size="1.1em" />{tab}
               </button>
             ))}
           </div>

@@ -1,4 +1,5 @@
 // src/components/DeudaModal.jsx
+import { LuCircle } from 'react-icons/lu';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   TextField, Select, MenuItem, InputLabel, FormControl,
@@ -183,7 +184,7 @@ export default function DeudaModal({ deuda, onClose, onSave }) {
                 transition: 'background 0.15s',
               }}
             >
-              {val ? '💚 Me deben' : '🔴 Le debo a'}
+              {val ? <><LuCircle className="ui-ic" size="1.1em" fill="currentColor" style={{ color: 'var(--color-success)' }} /> Me deben</> : <><LuCircle className="ui-ic" size="1.1em" fill="currentColor" style={{ color: 'var(--color-error)' }} /> Le debo a</>}
             </button>
           ))}
         </div>

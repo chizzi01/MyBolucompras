@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LuArrowLeft, LuMail, LuTriangleAlert } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../context/ThemeContext';
@@ -54,7 +55,7 @@ export default function ForgotPasswordPage() {
 
         {sent ? (
           <>
-            <div className="auth-success-icon">✉</div>
+            <div className="auth-success-icon"><LuMail size={28} /></div>
             <h2 className="auth-title">Revisá tu email</h2>
             <p className="auth-subtitle" style={{ marginBottom: 24 }}>
               Te enviamos un enlace para restablecer tu contraseña a <strong>{email}</strong>. Revisá también la carpeta de spam.
@@ -89,7 +90,7 @@ export default function ForgotPasswordPage() {
 
               {error && (
                 <p className="auth-error" role="alert">
-                  <span className="auth-error-icon">⚠</span>
+                  <span className="auth-error-icon"><LuTriangleAlert size={16} /></span>
                   {error}
                 </p>
               )}
@@ -100,7 +101,7 @@ export default function ForgotPasswordPage() {
             </form>
 
             <p className="auth-footer-text">
-              <Link to="/login" className="auth-link">← Volver al inicio de sesión</Link>
+              <Link to="/login" className="auth-link"><LuArrowLeft className="ui-ic" size="1.1em" /> Volver al inicio de sesión</Link>
             </p>
           </>
         )}

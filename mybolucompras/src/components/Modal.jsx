@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { LuChartColumn, LuCircleCheck, LuLandmark, LuRefreshCw, LuTarget, LuTriangleAlert, LuWallet, LuZap } from 'react-icons/lu';
 import { IoArrowBackCircle, IoSaveOutline, IoAddCircleOutline, IoEyeOffOutline, IoPeopleOutline, IoCloseCircle, IoSearchOutline } from "react-icons/io5";
 import { userService } from '../services/userService';
 import { contactService } from '../services/contactService';
@@ -136,7 +137,8 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
       return {
         porcentaje,
         color: '#ef4444', // rojo
-        mensaje: '⚠️ Presupuesto excedido'
+        mensaje: 'Presupuesto excedido',
+        warn: true
       };
     }
 
@@ -145,7 +147,8 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
       return {
         porcentaje,
         color: '#f59e0b', // amarillo
-        mensaje: '⚠️ Cerca del límite'
+        mensaje: 'Cerca del límite',
+        warn: true
       };
     }
 
@@ -488,8 +491,8 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                     <div className="mf-label">Tipo de gasto</div>
                     <div className="mf-tipo-row">
                       {[
-                        { key: false, icon: '⚡', label: 'Variable', desc: 'Un gasto puntual' },
-                        { key: true,  icon: '🔄', label: 'Fijo',     desc: 'Recurrente / suscripción' },
+                        { key: false, icon: <LuZap size={20} />, label: 'Variable', desc: 'Un gasto puntual' },
+                        { key: true,  icon: <LuRefreshCw size={20} />, label: 'Fijo',     desc: 'Recurrente / suscripción' },
                       ].map(op => {
                         const active = !!formData.isFijo === op.key;
                         return (
@@ -876,7 +879,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                   const totalGastadoConvertido = parseFloat(totalGastado?.ARS || 0) +
                     (usdToArs && totalGastadoUSD ? totalGastadoUSD * usdToArs : 0);
 
-                  const { porcentaje, color, mensaje } =
+                  const { porcentaje, color, mensaje, warn } =
                     getEstadoPresupuesto(totalGastadoConvertido, presupuestoMax);
 
                   const excedido =
@@ -903,7 +906,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                         }}
                       >
                         <h1 style={{ fontSize: '1.5rem', margin: 0 }}>
-                          📊 Presupuesto mensual
+                          <LuChartColumn className="ui-ic" size="1.1em" /> Presupuesto mensual
                         </h1>
 
                         <TextField
@@ -927,7 +930,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                         className="text-sm font-medium"
                         style={{ color, marginTop: 6 }}
                       >
-                        {mensaje}
+                        {warn && <LuTriangleAlert className="ui-ic" size="1em" />}{mensaje}
                       </p>
 
                       {/* 💸 RESUMEN */}
@@ -941,7 +944,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                         }}
                       >
                         <p style={{ margin: 0 }}>
-                          💸 Gastado: <strong>$ {formatARS(totalGastadoConvertido.toFixed(2))}</strong>
+                          <LuWallet className="ui-ic" size="1.1em" /> Gastado: <strong>$ {formatARS(totalGastadoConvertido.toFixed(2))}</strong>
                           {totalGastadoUSD > 0 && usdToArs && (
                             <small style={{ color: 'var(--color-text-muted)', marginLeft: 6 }}>
                               (incl. US${formatARS(totalGastadoUSD.toFixed(2))} × ${formatARS(usdToArs)})
@@ -950,18 +953,18 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                         </p>
 
                         <p style={{ margin: 0 }}>
-                          🏦 Presupuesto Máximo:{' '}
+                          <LuLandmark className="ui-ic" size="1.1em" /> Presupuesto Máximo:{' '}
                           <strong>
                             $ {formatARS(presupuestoMax > 0 ? presupuestoMax : totalPresupuestado)}
                           </strong>
                         </p>
 
                         <p style={{ margin: 0 }}>
-                          🎯 Presupuestado: <strong>$ {formatARS(totalPresupuestado)}</strong>
+                          <LuTarget className="ui-ic" size="1.1em" /> Presupuestado: <strong>$ {formatARS(totalPresupuestado)}</strong>
                         </p>
 
                         <p style={{ margin: 0 }}>
-                          ✅ Disponible:{' '}
+                          <LuCircleCheck className="ui-ic" size="1.1em" /> Disponible:{' '}
                           <strong>
                             $ {formatARS(
                               presupuestoMax > 0
@@ -1042,7 +1045,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
 
                   const excedido = presupuesto > 0 && gastado > presupuesto;
 
-                  const { porcentaje, color, mensaje } =
+                  const { porcentaje, color, mensaje, warn } =
                     getEstadoPresupuesto(gastado, presupuesto);
 
                   return (
@@ -1071,7 +1074,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                           fontWeight: 600
                         }}
                       >
-                        {mensaje}
+                        {warn && <LuTriangleAlert className="ui-ic" size="1em" />}{mensaje}
                       </p>
 
                       {/* 💸 DATOS */}
@@ -1087,7 +1090,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                         }}
                       >
                         <p style={{ margin: 0, fontSize: '1rem' }}>
-                          💸 Gastado: <strong>$ {formatARS(gastado.toFixed(2))}</strong>
+                          <LuWallet className="ui-ic" size="1.1em" /> Gastado: <strong>$ {formatARS(gastado.toFixed(2))}</strong>
                           {gastadoUSD > 0 && usdToArs && (
                             <small style={{ color: 'var(--color-text-muted)', marginLeft: 6 }}>
                               (incl. US${formatARS(gastadoUSD.toFixed(2))} × ${formatARS(usdToArs)})
@@ -1096,7 +1099,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                         </p>
 
                         <p style={{ margin: 0, fontSize: '1rem' }}>
-                          🎯 Presupuestado: <strong>$ {formatARS(presupuesto || 0)}</strong>
+                          <LuTarget className="ui-ic" size="1.1em" /> Presupuestado: <strong>$ {formatARS(presupuesto || 0)}</strong>
                         </p>
                       </div>
                       {/* 📊 BARRA */}
