@@ -460,13 +460,13 @@ export default function AgregarScreen() {
       style={{ flex: 1, backgroundColor: dark ? colors.background.dark : colors.background.light }}
     >
       <SafeAreaView style={s.root} edges={['top']}>
-        <EnterIn style={{ flex: 1 }}>
         <ScrollView
           contentContainerStyle={[s.scroll, { paddingBottom: spacing.xl + insets.bottom }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           keyboardDismissMode="interactive"
         >
+        <EnterIn delay={420}>
         <View style={s.titleRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <TouchableOpacity
@@ -484,6 +484,8 @@ export default function AgregarScreen() {
             <Text style={s.scanBtnText}>Escanear</Text>
           </TouchableOpacity>
         </View>
+        </EnterIn>
+        <EnterIn delay={560}>
 
         {pendiente && (
           <TouchableOpacity style={s.eliminarPendienteBtn} onPress={handleEliminarRegistroDetectado} activeOpacity={0.7}>
@@ -757,8 +759,8 @@ export default function AgregarScreen() {
             </>
           )}
         </TouchableOpacity>
-      </ScrollView>
         </EnterIn>
+      </ScrollView>
 
       {isScanning && (
         <View style={s.scanOverlay}>
@@ -1145,7 +1147,7 @@ function SelectRow({ options, value, onChange, dark, style, placeholder }) {
               <Text style={[s.optTxt, opt === value && s.selTxt]}>{opt || placeholder || '—'}</Text>
             </TouchableOpacity>
           ))}
-        </ScrollView>
+      </ScrollView>
       )}
     </View>
   );
