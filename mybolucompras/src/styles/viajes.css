@@ -32,13 +32,14 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: 44px;
   padding: 9px 18px;
   background: var(--color-primary);
   color: var(--color-on-primary);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s;
   white-space: nowrap;
@@ -134,7 +135,7 @@
   flex-shrink: 0;
 }
 .viaje-card-badge.activo {
-  background: rgba(16, 185, 129, 0.12);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
   color: var(--color-primary-dark);
 }
 .viaje-card-badge.cerrado {
@@ -344,9 +345,9 @@
   border-radius: var(--radius-full);
 }
 .viaje-hero-badge.activo {
-  background: rgba(16, 185, 129, 0.25);
-  color: #6EE7B7;
-  border: 1px solid rgba(110, 231, 183, 0.4);
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  color: var(--color-accent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
 }
 .viaje-hero-badge.cerrado {
   background: rgba(255,255,255,0.15);
@@ -407,7 +408,8 @@
 
 .viaje-stat-value {
   font-size: 20px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-weight: 400;
   color: white;
   line-height: 1.1;
 }
@@ -487,7 +489,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  background: rgba(245, 158, 11, 0.1);
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
   color: var(--color-warning-text);
   border-radius: var(--radius-md);
   padding: 8px 14px;
@@ -667,7 +669,8 @@
 }
 .viaje-balance-neto {
   font-size: 18px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-weight: 400;
   margin-left: auto;
 }
 .viaje-balance-neto.pos { color: var(--color-success); }
@@ -746,7 +749,8 @@
 
 .viaje-transfer-monto {
   font-size: 22px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-weight: 400;
   color: var(--color-primary);
 }
 
@@ -764,7 +768,7 @@
   cursor: pointer;
   transition: background 0.15s;
 }
-.viaje-pagar-btn:hover { background: #bbf7d0; }
+.viaje-pagar-btn:hover { background: var(--color-success-light); }
 
 /* ── Pagos registrados ── */
 .viaje-pago-row {
@@ -784,7 +788,7 @@
   color: var(--color-text-primary);
 }
 .viaje-pago-badge {
-  background: rgba(16,185,129,0.1);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
   border-radius: var(--radius-sm);
   padding: 3px 8px;
   font-size: 13px;
@@ -844,26 +848,26 @@
   flex: 1;
   padding: 9px 12px;
   border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   font-size: 14px;
   color: var(--color-text-primary);
   background: var(--color-surface);
   outline: none;
   resize: vertical;
-  min-height: 40px;
+  min-height: 44px;
   font-family: inherit;
 }
 .viaje-notas-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
 .viaje-notas-input-submit {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   background: var(--color-primary);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   color: var(--color-on-primary);
   cursor: pointer;
   display: flex;
@@ -1282,3 +1286,6 @@
   color: var(--color-text-muted);
   margin-top: 2px;
 }
+
+.viajes-btn-primary:focus-visible, .viaje-tab-btn:focus-visible, .viaje-notas-input:focus-visible, .viaje-notas-input-submit:focus-visible, .viaje-pagar-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .viajes-btn-primary, .viaje-notas-input, .viaje-pagar-btn { transition: none; } }

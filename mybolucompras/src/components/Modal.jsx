@@ -124,7 +124,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
     if (!presupuesto || presupuesto <= 0) {
       return {
         porcentaje: 0,
-        color: '#9ca3af', // gris
+        color: 'var(--color-text-muted)',
         mensaje: 'Sin presupuesto definido'
       };
     }
@@ -136,7 +136,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
     if (gastado > presupuesto) {
       return {
         porcentaje,
-        color: '#ef4444', // rojo
+        color: 'var(--color-error)',
         mensaje: 'Presupuesto excedido',
         warn: true
       };
@@ -146,7 +146,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
     if (porcentaje >= 80 && porcentaje < 100) {
       return {
         porcentaje,
-        color: '#f59e0b', // amarillo
+        color: 'var(--color-warning)',
         mensaje: 'Cerca del límite',
         warn: true
       };
@@ -155,7 +155,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
     // 🟢 OK
     return {
       porcentaje,
-      color: '#22c55e', // verde
+      color: 'var(--color-success)',
       mensaje: 'En presupuesto'
     };
   };
@@ -420,29 +420,11 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
           maxHeight: (modalType === "nuevo" || modalType === "editar") ? "90vh" : undefined,
           width: modalType === "reporte" || modalType === "presupuesto" ? "90%" : "560px",
 
-          // 🎨 Fondo según tipo de modal
-          background:
-            modalType === "vencimiento"
-              ? "linear-gradient(135deg, rgba(255, 194, 237, 0.67), rgba(228, 83, 204, 0.72))" // rosa pastel violeta
-              : modalType === "fondos"
-                ? "linear-gradient(135deg, rgba(173, 255, 228, 0.67), rgba(85, 242, 247, 0.72))" // celeste-menta pastel
-                : modalType === "eliminar"
-                  ? "linear-gradient(135deg, rgba(255, 165, 165, 0.67), rgba(255, 111, 111, 0.72))" // rojo coral pastel
-                  : modalType === "reporte"
-                    ? "linear-gradient(135deg, rgba(154, 129, 255, 0.67), rgba(98, 19, 255, 0.73))" // violeta pastel
-                    : modalType === "presupuesto"
-                      ? "linear-gradient(135deg, rgba(67, 111, 255, 0.67), rgba(19, 35, 255, 0.73))" // violeta pastel
-                      : (modalType === "nuevo" && formData.isFijo)
-                        ? "linear-gradient(135deg, rgba(253, 232, 123, 0.8), rgba(253, 207, 82, 0.76))" // amarillo pastel fijo
-                        : modalType === "crearEtiqueta"
-                          ? "linear-gradient(135deg, rgba(214, 184, 255, 0.9), rgba(157, 11, 255, 0.72))" // violeta suave
-                          : "linear-gradient(135deg, rgba(175, 255, 164, 0.78), rgba(100, 255, 28, 0.72))", // default
-
-          backdropFilter: "blur(16px) saturate(180%)",
-          WebkitBackdropFilter: "blur(16px) saturate(180%)",
+          background: "var(--color-surface)",
+          color: "var(--color-text-primary)",
           borderRadius: "20px",
-          border: "1px solid rgba(255, 255, 255, 0.25)",
-          boxShadow: "0 8px 32px rgba(0, 0, 0, 0.15)",
+          border: "1px solid var(--color-border)",
+          boxShadow: "var(--shadow-xl)",
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
@@ -689,16 +671,16 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  backgroundColor: 'rgba(255,255,255,0.35)',
+                  backgroundColor: 'var(--color-bg)',
                   borderRadius: 14,
                   padding: '10px 20px',
                   marginBottom: 14,
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.07)',
+                  border: '1px solid var(--color-border)',
                 }}>
-                  <span style={{ fontSize: 11, color: 'rgba(0,0,0,0.45)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 2 }}>
+                  <span style={{ fontSize: 11, color: 'var(--color-text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 2 }}>
                     Saldo actual
                   </span>
-                  <span style={{ fontSize: 26, fontWeight: 800, color: parseFloat(mydata.fondos) < 0 ? '#c0392b' : 'rgba(0,0,0,0.72)' }}>
+                  <span style={{ fontSize: 26, fontFamily: 'var(--font-display)', color: parseFloat(mydata.fondos) < 0 ? 'var(--color-error)' : 'var(--color-text-primary)' }}>
                     {getCurrencySymbol('ARS')}{parseFloat(mydata.fondos || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -766,18 +748,18 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                         justifyContent: 'center',
                         alignItems: 'center',
                         gap: 6,
-                        backgroundColor: 'rgba(255,255,255,0.4)',
+                        backgroundColor: 'var(--color-bg)',
                         borderRadius: 10,
                         padding: '7px 14px',
                         fontSize: 14,
                         fontWeight: 600,
-                        color: 'rgba(0,0,0,0.65)',
+                        color: 'var(--color-text-secondary)',
                       }}>
                         <span>{getCurrencySymbol('ARS')}{parseFloat(mydata.fondos || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                        <span style={{ color: '#27ae60' }}>+</span>
-                        <span style={{ color: '#27ae60' }}>{getCurrencySymbol('ARS')}{parseFloat(additionalFunds).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        <span style={{ color: 'var(--color-success)' }}>+</span>
+                        <span style={{ color: 'var(--color-success)' }}>{getCurrencySymbol('ARS')}{parseFloat(additionalFunds).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                         <span>=</span>
-                        <strong style={{ color: '#155a2c', fontSize: 16 }}>
+                        <strong style={{ color: 'var(--color-text-primary)', fontSize: 16 }}>
                           {getCurrencySymbol('ARS')}{(parseFloat(mydata.fondos || 0) + parseFloat(additionalFunds)).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </strong>
                       </div>
@@ -789,7 +771,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
             {modalType === 'vencimiento' && (
               <div className="modal-align">
                 {!mydata.cierre || mydata.cierre === '' || mydata.cierre < new Date().toISOString().split('T')[0] ?
-                  <p style={{ color: "#ffbf00" }}>¡Atención! Es necesario agregar la fecha de cierre de tu tarjeta</p>
+                  <p style={{ color: "var(--color-warning)" }}>¡Atención! Es necesario agregar la fecha de cierre de tu tarjeta</p>
                   : null
                 }
                 <TextField
@@ -820,7 +802,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                   helperText={showHelperText && !formData.etiqueta ? "Ingrese el nombre de la etiqueta" : ""}
                   sx={fieldSx(formData.etiqueta)}
                 />
-                <h3 style={{ color: '#FFFFFF' }}>Color del Grupo</h3>
+                <h3 style={{ color: 'var(--color-text-primary)' }}>Color del Grupo</h3>
                 <CirclePicker
                   color={selectedColor}
                   onChangeComplete={handleColorChange}
@@ -889,7 +871,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                     <div
                       className="presupuesto-card"
                       style={{
-                        borderLeft: '6px solid #ffffff',
+                        borderLeft: '6px solid var(--color-primary)',
                         flexBasis: '100%',
                         marginBottom: 10,
                         padding: 15
@@ -983,8 +965,8 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                           style={{
                             width: `${porcentaje}%`,
                             background: excedido
-                              ? 'linear-gradient(90deg, #e53935, #ff7043)'
-                              : `linear-gradient(90deg, ${color}, ${color}aa)`
+                              ? 'var(--color-error)'
+                              : color
                           }}
                         />
                       </div>
@@ -1109,8 +1091,8 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                           style={{
                             width: `${porcentaje}%`,
                             background: excedido
-                              ? 'linear-gradient(90deg, #e53935, #ff7043)'
-                              : `linear-gradient(90deg, ${color}, ${color}aa)`
+                              ? 'var(--color-error)'
+                              : color
                           }}
                         />
                       </div>
@@ -1171,7 +1153,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
           )}
           {modalType === 'eliminar' && (
             <>
-              <p>¿ Estás seguro de que deseas eliminar: <span style={{ color: '#c30000' }}>{formData.objeto}</span> ?</p>
+              <p>¿ Estás seguro de que deseas eliminar: <span style={{ color: 'var(--color-error)' }}>{formData.objeto}</span> ?</p>
               <div className="button-group">
                 <Button variant="contained" color="primary" onClick={() => setModalVisible(false)}>Cancelar</Button>
                 <Button variant="contained" color="error" onClick={handleDelete}>Eliminar</Button>
@@ -1180,7 +1162,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
           )}
           {modalType === 'eliminarEtiqueta' && (
             <>
-              <p>¿ Estás seguro de que deseas eliminar: <span style={{ color: '#c30000' }}>{formData.etiqueta}</span> ?</p>
+              <p>¿ Estás seguro de que deseas eliminar: <span style={{ color: 'var(--color-error)' }}>{formData.etiqueta}</span> ?</p>
               <div className="button-group">
                 <Button variant="contained" color="primary" onClick={() => setModalVisible(false)}>Cancelar</Button>
                 <Button variant="contained" color="error" onClick={handleDeleteEtiqueta}>Eliminar</Button>

@@ -302,7 +302,7 @@ a {
 }
 
 .presupuesto-card {
-  background: #ffffff;
+  background: var(--color-bg);
   border-radius: 14px;
   padding: 16px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
@@ -336,7 +336,7 @@ a {
 .barra {
   width: 100%;
   height: 8px;
-  background: #2b2b2b;
+  background: var(--color-border);
   border-radius: 6px;
   overflow: hidden;
 }
@@ -350,11 +350,11 @@ a {
 
 /* Excedido */
 .presupuesto-card.excedido {
-  border-color: #e53935;
+  border-color: var(--color-error);
 }
 
 .presupuesto-card.excedido .barra-progreso {
-  background: linear-gradient(90deg, #e53935, #ff7043);
+  background: var(--color-error);
 }
 
 
@@ -781,7 +781,7 @@ input[type="submit"] {
   background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
   color: var(--color-on-primary);
   font-size: 20px;
-  text-shadow: #7b43ff 1px 1px 1px;
+  text-shadow: none;
   cursor: pointer;
 }
 
@@ -870,7 +870,7 @@ input[type="submit"]:hover {
 
 a {
   text-decoration: none;
-  color: #1f60da;
+  color: var(--color-primary);
 }
 
 
@@ -3376,3 +3376,156 @@ button:hover { box-shadow: none; }
 [data-theme="dark"] .mf-tipo-desc { color: rgba(255,255,255,0.40); }
 [data-theme="dark"] .mf-pill-btn { border-color: rgba(255,255,255,0.12); background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.65); }
 [data-theme="dark"] .mf-cuota-chip { border-color: rgba(255,255,255,0.12); background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.65); }
+
+/* ═══════════════════════════════════════════
+   MODAL — Signal Lime (consistencia; solo tokens)
+   ═══════════════════════════════════════════ */
+.modal-overlay { background: var(--modal-backdrop); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.modal-overlay .modal-content {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  font-family: 'Manrope', system-ui, sans-serif;
+}
+.modal-content .close { color: var(--color-text-muted); }
+.modal-content .close:hover { color: var(--color-text-primary); }
+.modal-content .modal-align h2,
+.modal-content #modal-agregar h2 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  text-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+.modal-content .modal-align p { font-size: 15px; color: var(--color-text-primary); }
+.modal-content .mf-label,
+.modal-content .share-card-title { color: var(--color-text-secondary); opacity: 1; }
+.modal-content .mf-error { color: var(--color-error); }
+.modal-content .mf-input,
+.modal-content .mf-select,
+.modal-content .share-email-input {
+  min-height: 44px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  backdrop-filter: none;
+}
+.modal-content .mf-input::placeholder,
+.modal-content .share-email-input::placeholder { color: var(--color-text-muted); }
+.modal-content .mf-input:focus,
+.modal-content .mf-select:focus,
+.modal-content .share-email-input:focus {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+.modal-content .mf-input-prefix {
+  min-height: 44px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+}
+.modal-content .mf-input-prefix:focus-within {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+.modal-content .mf-input.no-left-radius,
+.modal-content .mf-input.no-left-radius:focus { border: none; box-shadow: none; background: transparent; min-height: 0; }
+.modal-content .mf-prefix { color: var(--color-text-muted); border-right-color: var(--color-border); }
+/* Chips: tipo, pago, cuotas, compartir */
+.modal-content .mf-tipo-btn,
+.modal-content .mf-pill-btn,
+.modal-content .mf-cuota-chip,
+.modal-content .share-mode-btn,
+.modal-content .share-recent-pill {
+  border: 1.5px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  box-shadow: none;
+}
+.modal-content .mf-tipo-btn { border-radius: var(--radius-lg); }
+.modal-content .mf-pill-btn,
+.modal-content .share-mode-btn { min-height: 44px; border-radius: var(--radius-lg); }
+.modal-content .mf-cuota-chip,
+.modal-content .share-recent-pill { border-radius: var(--radius-full); min-height: 36px; }
+.modal-content .mf-tipo-label { color: var(--color-text-primary); }
+.modal-content .mf-tipo-desc { color: var(--color-text-muted); }
+.modal-content .mf-tipo-icon { color: var(--color-primary); }
+.modal-content .mf-tipo-btn.active,
+.modal-content .share-mode-btn.active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  box-shadow: none;
+}
+.modal-content .mf-pill-btn.active,
+.modal-content .mf-cuota-chip.active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: none;
+}
+.modal-content .mf-tag { min-height: 32px; }
+.modal-content .share-card { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.modal-content .share-user-info { background: var(--color-surface); border: 1px solid var(--color-border); }
+.modal-content .share-search-btn { width: 44px; height: 44px; border-radius: var(--radius-lg); }
+.modal-content .share-remove-btn { color: var(--color-error); }
+.modal-content .share-recent-pill:hover { background: var(--color-primary-light); border-color: var(--color-primary); }
+/* Presupuestos */
+.modal-content .presupuesto-card {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+.modal-content .presupuesto-card:hover { transform: none; box-shadow: none; }
+.modal-content .presupuesto-card h3 { color: var(--color-text-primary); }
+.modal-content .presupuesto-card p { color: var(--color-text-secondary); }
+.modal-content .presupuesto-card select { background: var(--color-surface); border-color: var(--color-border); color: var(--color-text-primary); }
+.modal-content .presupuesto-card input:focus,
+.modal-content .presupuesto-card select:focus { border-color: var(--color-primary); }
+.modal-content .presupuesto-card.excedido { border-color: var(--color-error); }
+.modal-content .presupuesto-card.excedido::after { background: var(--color-error); color: var(--color-text-inverse); }
+/* Botones MUI dentro del modal */
+.modal-content .MuiButton-root {
+  min-height: 44px;
+  border-radius: var(--radius-lg);
+  text-transform: none;
+  font-weight: 700;
+  font-family: inherit;
+  box-shadow: none;
+}
+.modal-content .MuiButton-contained.MuiButton-colorPrimary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.modal-content .MuiButton-contained.MuiButton-colorPrimary:hover { background: var(--color-primary-hover); }
+.modal-content .MuiButton-contained.MuiButton-colorError { background: var(--color-error); color: var(--color-text-inverse); }
+.modal-content .MuiButton-outlined {
+  border: 1.5px solid var(--color-border);
+  color: var(--color-text-primary);
+  background: transparent;
+}
+.modal-content .MuiButton-outlined:hover { background: var(--color-surface-hover); border-color: var(--color-primary); }
+.modal-content .MuiOutlinedInput-root { border-radius: var(--radius-lg); }
+.modal-content button:focus-visible,
+.modal-content .MuiButton-root:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay, .modal-content { animation: none !important; }
+  .presupuesto-card, .barra-progreso, .mf-tipo-btn, .mf-pill-btn, .mf-cuota-chip { transition: none !important; }
+}
+
+/* Ayuda / Preguntas */
+.faq-section { width: 100%; max-width: 860px; padding: var(--space-6); box-sizing: border-box; }
+.faq-section h2 { margin-top: var(--space-6); margin-bottom: var(--space-6); font-size: 22px; font-weight: 800; color: var(--color-text-primary); animation: none; }
+.faq-item { width: 100%; box-sizing: border-box; border-radius: var(--radius-xl); }
+.faq-item:hover { transform: none; border-color: var(--color-primary); }
+.faq-item h3 { font-size: 16px; font-weight: 800; }
+.faq-item p { font-size: 14px; }
+.faq-item p:hover { color: var(--color-text-secondary); }
+.faq-item h3:hover { color: var(--color-text-primary); }
+@media (prefers-reduced-motion: reduce) { .faq-item, .faq-item h3, .faq-item p { transition: none; } }

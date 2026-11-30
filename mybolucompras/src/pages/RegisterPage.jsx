@@ -174,7 +174,7 @@ export default function RegisterPage() {
             <h1 className="auth-logo-title">Budget Buddy</h1>
           </div>
 
-          <div className="auth-success-icon" style={{ background: 'var(--color-primary-light, rgba(99,102,241,0.1))', color: 'var(--color-primary)' }}><LuMail size={28} /></div>
+          <div className="auth-success-icon" style={{ background: 'var(--color-primary-light)', color: 'var(--color-primary)' }}><LuMail size={28} /></div>
           <h2 className="auth-title">Verificá tu cuenta</h2>
           <p className="auth-subtitle">
             Ingresá el código de 8 dígitos que enviamos a <strong>{form.email}</strong>
