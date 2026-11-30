@@ -176,7 +176,7 @@ export default function PresupuestosScreen() {
               {numStr(valor) > 0 ? `${prev.mensaje} · ${Math.round(prev.real)}% usado` : 'Sin tope'}
             </Text>
             <View style={s.btns}>
-              {edit?.nombre !== null && (
+              {edit && edit.nombre !== null && (
                 <TouchableOpacity style={[s.btn, { borderColor: border }]} onPress={() => toggleVisible(edit.nombre)} accessibilityRole="button">
                   <Text style={[s.btnTxt, { color: text2 }]}>{presupuestos[edit.nombre]?.visible === false ? 'Mostrar' : 'Ocultar'}</Text>
                 </TouchableOpacity>
