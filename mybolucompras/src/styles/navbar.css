@@ -247,9 +247,7 @@
 .navbar-fondos-value {
   font-weight: 700;
   font-size: 13px;
-  background: linear-gradient(90deg, var(--color-primary), #8B5CF6);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--color-primary);
 }
 
 @media (max-width: 480px) {
