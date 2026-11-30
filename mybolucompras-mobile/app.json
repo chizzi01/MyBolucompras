@@ -41,7 +41,7 @@
         "expo-notifications",
         {
           "icon": "./assets/BudgetBuddy.png",
-          "color": "#6366F1",
+          "color": "#92FF5F",
           "androidMode": "default",
           "androidCollapsedTitle": "Budget Buddy"
         }

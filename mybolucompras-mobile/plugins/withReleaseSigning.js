@@ -50,6 +50,9 @@ function withReleaseSigning(config) {
   return withAppBuildGradle(config, (config) => {
     let contents = config.modResults.contents;
 
+    // prebuild sin --clean corre sobre un build.gradle ya parcheado
+    if (contents.includes(NEW_SIGNING_CONFIGS)) return config;
+
     if (!contents.includes(OLD_SIGNING_CONFIGS)) {
       throw new Error(
         'withReleaseSigning: no se encontró el bloque signingConfigs esperado en android/app/build.gradle. ' +
