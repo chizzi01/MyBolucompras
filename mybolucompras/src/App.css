@@ -1250,7 +1250,7 @@ a {
   font-size: 28px;
   font-weight: 700;
   letter-spacing: 2px;
-  background: linear-gradient(90deg, #a78bfa, var(--color-primary));
+  background: linear-gradient(90deg, var(--color-primary-dark), var(--color-primary));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -2801,7 +2801,7 @@ a { color: var(--color-primary); }
   font-weight: 400 !important;
 }
 .mes-actual {
-  background: linear-gradient(90deg, var(--color-primary), #8B5CF6) !important;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark)) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
@@ -2820,7 +2820,7 @@ a { color: var(--color-primary); }
   color: #1E293B !important;
 }
 .demo thead {
-  background: linear-gradient(135deg, var(--color-primary), #8B5CF6) !important;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark)) !important;
 }
 .demo th {
   color: #fff !important;
@@ -2868,7 +2868,7 @@ a { color: var(--color-primary); }
   text-shadow: none !important;
 }
 .fondosMonto {
-  background: linear-gradient(90deg, var(--color-primary), #8B5CF6) !important;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark)) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
@@ -2890,7 +2890,7 @@ a { color: var(--color-primary); }
 
 /* ---- DROPDOWN BOTÓN PRINCIPAL (+) ---- */
 .dropbtn {
-  background: linear-gradient(135deg, var(--color-primary), #8B5CF6) !important;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark)) !important;
   box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 35%, transparent) !important;
   border: none !important;
   transition: transform 0.15s, box-shadow 0.15s !important;
