@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Modal, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Modal, TextInput, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -154,7 +154,7 @@ export default function PresupuestosScreen() {
       </ScrollView>
 
       <Modal visible={!!edit} transparent animationType="slide" onRequestClose={() => setEdit(null)} statusBarTranslucent>
-        <KeyboardAvoidingView style={s.modalRoot} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView style={s.modalRoot} behavior="padding">
           <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={() => setEdit(null)} />
           <View style={[s.sheet, { backgroundColor: dark ? '#123524' : '#fff', borderColor: border, paddingBottom: 28 + insets.bottom }]}>
             <View style={[s.grab, { backgroundColor: border }]} />
