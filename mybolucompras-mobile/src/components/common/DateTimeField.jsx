@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // src/components/common/DateTimeField.jsx
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Platform, StyleSheet } from 'react-native';
@@ -6,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius, typography } from '../../constants/theme';
 
 export default function DateTimeField({ value, onChange, dark, mode = 'date', placeholder, style }) {
+  const insets = useSafeAreaInsets();
   const [show, setShow] = useState(false);
   const dateObj = value instanceof Date && !isNaN(value) ? value : new Date();
 
@@ -51,7 +53,7 @@ export default function DateTimeField({ value, onChange, dark, mode = 'date', pl
       {Platform.OS === 'ios' && (
         <Modal visible={show} transparent animationType="slide" onRequestClose={() => setShow(false)}>
           <View style={styles.modalBg}>
-            <View style={[styles.modalCard, { backgroundColor: modalBg }]}>
+            <View style={[styles.modalCard, { backgroundColor: modalBg, paddingBottom: 20 + insets.bottom }]}>
               <View style={styles.modalHeader}>
                 <Text style={[styles.modalTitle, { color: titleColor }]}>
                   {mode === 'time' ? 'Seleccionar hora' : 'Seleccionar fecha'}

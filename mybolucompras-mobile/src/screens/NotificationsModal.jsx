@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useRef, useState, useEffect, useMemo } from 'react';
 import {
   View, Text, StyleSheet, Modal, TouchableOpacity,
@@ -100,6 +101,7 @@ function NotificationRow({ item, dark, onPress, onDelete }) {
 export default function NotificationsModal({ visible, onClose, onRefresh, navigation }) {
   const { dark } = useTheme();
   const s = styles(dark);
+  const insets = useSafeAreaInsets();
 
   const [loading, setLoading] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -179,7 +181,7 @@ export default function NotificationsModal({ visible, onClose, onRefresh, naviga
   return (
     <Modal visible={visible} animationType="slide" transparent>
       <View style={s.overlay}>
-        <View style={s.content}>
+        <View style={[s.content, { paddingBottom: insets.bottom }]}>
           <View style={s.header}>
             <Text style={s.title}>Notificaciones</Text>
             <TouchableOpacity onPress={onClose} style={s.closeBtn}>

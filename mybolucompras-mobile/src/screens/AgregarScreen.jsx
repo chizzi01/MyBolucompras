@@ -10,7 +10,7 @@ import { OPENROUTER_API_KEY } from '../config/keys';
 import { iaDisponible } from '../lib/aiClient';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../context/ThemeContext';
@@ -40,6 +40,7 @@ const INITIAL = {
 };
 
 export default function AgregarScreen() {
+  const insets = useSafeAreaInsets();
   const { mydata } = useConfiguracion();
   const { agregar: agregarMutation } = useGastoMutations();
   const { actualizar: actualizarConfigMutation } = useConfiguracionMutations();
@@ -811,7 +812,7 @@ export default function AgregarScreen() {
       {/* Modal de Revisión de Items (Bulk OCR) */}
       <Modal visible={showOcrModal} animationType="slide" transparent={true}>
         <View style={s.bulkOverlay}>
-          <View style={s.bulkContent}>
+          <View style={[s.bulkContent, { paddingBottom: spacing.md + insets.bottom }]}>
             <View style={s.bulkHeader}>
               <Text style={s.bulkTitle}>Gastos detectados</Text>
               <TouchableOpacity onPress={() => setShowOcrModal(false)}>
@@ -926,6 +927,7 @@ export default function AgregarScreen() {
 }
 
 function DatePickerField({ value, onChange, dark, s }) {
+  const insets = useSafeAreaInsets();
   const [show, setShow] = useState(false);
   const dateObj = (() => {
     const d = parseFecha(value);
@@ -956,7 +958,7 @@ function DatePickerField({ value, onChange, dark, s }) {
       {Platform.OS === 'ios' && (
         <Modal visible={show} transparent animationType="slide">
           <View style={s.dateModalBg}>
-            <View style={s.dateModalCard}>
+            <View style={[s.dateModalCard, { paddingBottom: 34 + insets.bottom }]}>
               <View style={s.dateModalHeader}>
                 <Text style={s.dateModalTitle}>Seleccionar fecha</Text>
                 <TouchableOpacity onPress={() => setShow(false)}>

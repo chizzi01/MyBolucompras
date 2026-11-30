@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useEffect } from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -27,12 +28,13 @@ export default function AppModal({
 }) {
   const { dark } = useTheme();
   const s = styles(dark);
+  const insets = useSafeAreaInsets();
 
   if (type === 'actionsheet') {
     return (
       <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
         <TouchableOpacity style={s.sheetBackdrop} activeOpacity={1} onPress={onClose}>
-          <TouchableOpacity activeOpacity={1} style={s.sheet}>
+          <TouchableOpacity activeOpacity={1} style={[s.sheet, { paddingBottom: 20 + insets.bottom }]}>
             {!!title && <Text style={s.sheetTitle}>{title}</Text>}
             {!!message && <Text style={s.sheetMessage}>{message}</Text>}
 

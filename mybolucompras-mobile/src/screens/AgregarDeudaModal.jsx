@@ -4,7 +4,7 @@ import {
   ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Modal,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useModal } from '../hooks/useModal';
 import { useDeudaMutations } from '../hooks/mutations/useDeudaMutations';
@@ -432,6 +432,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
 }
 
 function DatePickerField({ value, onChange, dark, s }) {
+  const insets = useSafeAreaInsets();
   const [show, setShow] = useState(false);
   const dateObj = (() => {
     const d = parseFecha(value);
@@ -462,7 +463,7 @@ function DatePickerField({ value, onChange, dark, s }) {
       {Platform.OS === 'ios' && (
         <Modal visible={show} transparent animationType="slide">
           <View style={s.dateModalBg}>
-            <View style={s.dateModalCard}>
+            <View style={[s.dateModalCard, { paddingBottom: 34 + insets.bottom }]}>
               <View style={s.dateModalHeader}>
                 <Text style={s.dateModalTitle}>Seleccionar fecha</Text>
                 <TouchableOpacity onPress={() => setShow(false)}>

@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React from 'react';
 import {
   Modal, View, Text, ScrollView, TouchableOpacity,
@@ -14,6 +15,7 @@ import { colors, spacing, radius, typography } from '../../constants/theme';
 const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6', '#EC4899'];
 
 export default function ViajeResumenModal({ viaje, visible, onClose }) {
+  const insets = useSafeAreaInsets();
   const { dark } = useTheme();
   const navigation = useNavigation();
   const { gastos, pagos, loading } = useViajeDetalle(viaje?.id);
@@ -48,7 +50,7 @@ export default function ViajeResumenModal({ viaje, visible, onClose }) {
     >
       <View style={s.overlay}>
         <TouchableOpacity style={s.backdrop} activeOpacity={1} onPress={onClose} />
-        <View style={[s.sheet, { backgroundColor: bg }]}>
+        <View style={[s.sheet, { backgroundColor: bg, paddingBottom: 16 + insets.bottom }]}>
           <View style={[s.handle, { backgroundColor: dark ? '#245440' : '#B7D3C2' }]} />
 
           {/* Header */}
