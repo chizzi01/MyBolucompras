@@ -3,7 +3,7 @@ import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
-import AnimatedFab from '../anim/AnimatedFab';
+import AnimatedFab, { GlowBg } from '../anim/AnimatedFab';
 
 const ITEMS = {
   Gastos: { on: 'list', off: 'list-outline', label: 'Gastos' },
@@ -74,6 +74,7 @@ export default function ModoPreviaTabBar({ state, navigation }) {
           dark ? styles.pillBorderDark : styles.pillBorderLight,
         ]}
       >
+        <GlowBg />
         <View style={styles.group}>
           {leftRoutes.map((route, i) => renderItem(route, i))}
         </View>
