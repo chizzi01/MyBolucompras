@@ -10,7 +10,7 @@ import { OPENROUTER_API_KEY } from '../config/keys';
 import { iaDisponible } from '../lib/aiClient';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
-import { OpenReveal, EnterIn, SaveSuccess } from '../components/anim/AgregarAnim';
+import { LiquidReveal, SaveSuccess } from '../components/anim/AgregarAnim';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -461,6 +461,7 @@ export default function AgregarScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1, backgroundColor: dark ? colors.background.dark : colors.background.light }}
     >
+      <LiquidReveal onDone={enfocarMonto}>
       <SafeAreaView style={s.root} edges={['top']}>
         <ScrollView
           contentContainerStyle={[s.scroll, { paddingBottom: spacing.xl + insets.bottom }]}
@@ -468,7 +469,6 @@ export default function AgregarScreen() {
           showsVerticalScrollIndicator={false}
           keyboardDismissMode="interactive"
         >
-        <EnterIn delay={900}>
         <View style={s.titleRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <TouchableOpacity
@@ -486,8 +486,6 @@ export default function AgregarScreen() {
             <Text style={s.scanBtnText}>Escanear</Text>
           </TouchableOpacity>
         </View>
-        </EnterIn>
-        <EnterIn delay={980}>
 
         {pendiente && (
           <TouchableOpacity style={s.eliminarPendienteBtn} onPress={handleEliminarRegistroDetectado} activeOpacity={0.7}>
@@ -761,7 +759,6 @@ export default function AgregarScreen() {
             </>
           )}
         </TouchableOpacity>
-        </EnterIn>
       </ScrollView>
 
       {isScanning && (
@@ -930,7 +927,7 @@ export default function AgregarScreen() {
 
       {modal}
     </SafeAreaView>
-      <OpenReveal onDone={enfocarMonto} />
+      </LiquidReveal>
       {saved && <SaveSuccess onDone={saved.irA} />}
     </KeyboardAvoidingView>
   );

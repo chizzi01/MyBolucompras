@@ -1,106 +1,70 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../constants/theme';
 import useReduceMotion from './useReduceMotion';
 
 const out = Easing.out(Easing.cubic);
 
-const CREST = 64;
-const BTN_D = 64;
+const CREST = 26;     // altura de las olas chicas
+const DOME = 120;     // altura del "hinchazón" central (nace del botón +)
+const FRONT = 200;    // alto del frente líquido
+const LIME = '#92FF5F';
 
-// Capa de líquido: una gota nace del botón "+" y se expande; detrás sube el cuerpo lima con
-// cresta ondulada arriba y abajo (círculos en loop) desde la altura del botón, cubre la
-// pantalla y sale por arriba. `delay` escalona las capas.
-function LiquidLayer({ color, delay, width, height, cx, cy, onEnd }) {
-  const blob = useRef(new Animated.Value(0)).current;
-  const rise = useRef(new Animated.Value(0)).current;
+// Revelado "ola": una ola lima nace del botón + y sube; detrás de ella el formulario queda
+// al descubierto de abajo hacia arriba (ventana de recorte que sube y contra-traslada el
+// contenido, todo con native driver). El frente se desvanece al llegar arriba.
+export function LiquidReveal({ onDone, children }) {
+  const reduce = useReduceMotion();
+  const { width, height: H } = useWindowDimensions();
+  const p = useRef(new Animated.Value(0)).current;
   const wave = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.timing(blob, { toValue: 1, duration: 550, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-    Animated.timing(rise, { toValue: 1, duration: 1000, delay: delay + 220, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(onEnd);
-    const l = Animated.loop(Animated.timing(wave, { toValue: 1, duration: 700, easing: Easing.linear, useNativeDriver: true }));
-    l.start();
-    return () => l.stop();
-  }, [blob, rise, wave, delay, onEnd]);
-  const bodyH = height * 1.25;
-  const y0 = cy + CREST;
-  const y1 = -(bodyH + CREST);
-  const sp = width / 4;
-  const n = Math.ceil(width / sp) + 4;
-  const circles = Array.from({ length: n }, (_, i) => ({ h: i % 2 ? CREST * 0.6 : CREST, x: i * sp - sp }));
-  const shift = wave.interpolate({ inputRange: [0, 1], outputRange: [0, -2 * sp] });
-  const shiftRev = wave.interpolate({ inputRange: [0, 1], outputRange: [-2 * sp, 0] });
-  const row = (isTop, tx) => (
-    <Animated.View style={{ position: 'absolute', left: 0, top: 0, width, height: CREST, transform: [{ translateX: tx }] }}>
-      {circles.map(({ h, x }, i) => {
-        const d = sp * 1.2;
-        return (
-          <View key={i} style={{ position: 'absolute', left: x, width: d, height: d, borderRadius: d, backgroundColor: color,
-            top: isTop ? CREST - h : h - d }} />
-        );
-      })}
-    </Animated.View>
-  );
-  const kBlob = (width * 1.7) / BTN_D;
-  return (
-    <>
-      <Animated.View
-        pointerEvents="none"
-        style={{ position: 'absolute', left: cx - BTN_D / 2, top: cy - BTN_D / 2, width: BTN_D, height: BTN_D, borderRadius: BTN_D / 2, backgroundColor: color,
-          opacity: blob.interpolate({ inputRange: [0, 0.01], outputRange: [0, 1], extrapolate: 'clamp' }),
-          transform: [{ scale: blob.interpolate({ inputRange: [0, 1], outputRange: [0.9, kBlob] }) }] }}
-      />
-      <Animated.View
-        pointerEvents="none"
-        style={{ position: 'absolute', left: 0, top: 0, width, height: bodyH,
-          opacity: rise.interpolate({ inputRange: [0, 0.01], outputRange: [0, 1], extrapolate: 'clamp' }),
-          transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [y0, y1] }) }] }}
-      >
-        <View style={{ position: 'absolute', left: 0, top: 0, width, height: bodyH, backgroundColor: color }} />
-        <View style={{ position: 'absolute', left: 0, top: -CREST, width, height: CREST, overflow: 'hidden' }}>{row(true, shift)}</View>
-        <View style={{ position: 'absolute', left: 0, top: bodyH, width, height: CREST, overflow: 'hidden' }}>{row(false, shiftRev)}</View>
-      </Animated.View>
-    </>
-  );
-}
-
-// Apertura "líquido" desde el botón "+": dos capas lima (oscura adelante, clara detrás).
-// Llama onDone al terminar (o de inmediato con reduce-motion) → ahí se abre el teclado.
-export function OpenReveal({ onDone }) {
-  const reduce = useReduceMotion();
-  const { width, height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const [done, setDone] = React.useState(false);
-  const end = React.useCallback(() => setDone(true), []);
-  useEffect(() => { if (done || reduce) onDone?.(); }, [done, reduce, onDone]);
-  if (reduce || done) return null;
-  const cx = width / 2;
-  const cy = height - Math.max(insets.bottom, 14) - 38;
-  return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 50, overflow: 'hidden' }]}>
-      <LiquidLayer color="#6FE23F" delay={0} width={width} height={height} cx={cx} cy={cy} />
-      <LiquidLayer color="#92FF5F" delay={130} width={width} height={height} cx={cx} cy={cy} onEnd={end} />
-    </View>
-  );
-}
 
-// Contenido: aparece justo cuando el líquido cubre todo (~780ms) y el borde inferior lo revela.
-export function EnterIn({ delay = 900, children, style }) {
-  const reduce = useReduceMotion();
-  const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(v, { toValue: 1, duration: 500, delay, easing: out, useNativeDriver: true }).start();
-  }, [v, delay]);
-  if (reduce) return <View style={style}>{children}</View>;
+    if (reduce) { onDone?.(); return undefined; }
+    const l = Animated.loop(Animated.timing(wave, { toValue: 1, duration: 900, easing: Easing.linear, useNativeDriver: true }));
+    l.start();
+    Animated.timing(p, { toValue: 1, duration: 1000, easing: Easing.bezier(0.33, 0, 0.1, 1), useNativeDriver: true })
+      .start(() => { l.stop(); setDone(true); onDone?.(); });
+    return () => l.stop();
+  }, [reduce]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (reduce || done) return <View style={{ flex: 1 }}>{children}</View>;
+
+  const sp = width / 5;
+  const circles = Array.from({ length: 9 }, (_, i) => ({ h: i % 2 ? CREST * 0.55 : CREST, x: i * sp - sp }));
+  const shift = wave.interpolate({ inputRange: [0, 1], outputRange: [0, -2 * sp] });
+  const winY = p.interpolate({ inputRange: [0, 1], outputRange: [H, 0] });
+  const innerY = p.interpolate({ inputRange: [0, 1], outputRange: [-H, 0] });
+  const frontO = p.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 1, 0] });
+  const domeO = p.interpolate({ inputRange: [0, 0.35, 0.6], outputRange: [1, 1, 0] });
+  const dd = width * 1.2;
+
   return (
-    <Animated.View style={[style, {
-      opacity: v.interpolate({ inputRange: [0, 0.2], outputRange: [0, 1], extrapolate: 'clamp' }),
-      transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }],
-    }]}>
-      {children}
-    </Animated.View>
+    <View style={{ flex: 1, overflow: 'hidden' }}>
+      <Animated.View style={{ flex: 1, overflow: 'hidden', transform: [{ translateY: winY }] }}>
+        <Animated.View style={{ flex: 1, transform: [{ translateY: innerY }] }}>{children}</Animated.View>
+      </Animated.View>
+      <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width, height: FRONT, opacity: frontO, transform: [{ translateY: winY }] }}>
+        {/* cuerpo: lima que se disuelve hacia abajo */}
+        <LinearGradient colors={[LIME, 'rgba(146,255,95,0.55)', 'rgba(146,255,95,0)']} style={{ position: 'absolute', left: 0, top: 0, width, height: FRONT }} />
+        {/* olas chicas */}
+        <View style={{ position: 'absolute', left: 0, top: -CREST, width, height: CREST + 2, overflow: 'hidden' }}>
+          <Animated.View style={{ width, height: CREST + 2, transform: [{ translateX: shift }] }}>
+            {circles.map(({ h, x }, i) => (
+              <View key={i} style={{ position: 'absolute', left: x, top: CREST - h, width: sp * 1.2, height: sp * 1.2, borderRadius: sp, backgroundColor: LIME }} />
+            ))}
+          </Animated.View>
+        </View>
+        {/* hinchazón central: la gota que sale del botón */}
+        <Animated.View style={{ position: 'absolute', left: 0, top: -DOME, width, height: DOME, overflow: 'hidden', opacity: domeO }}>
+          <View style={{ position: 'absolute', left: (width - dd) / 2, top: 0, width: dd, height: dd, borderRadius: dd, backgroundColor: LIME }} />
+        </Animated.View>
+      </Animated.View>
+    </View>
   );
 }
 
