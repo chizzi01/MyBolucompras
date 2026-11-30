@@ -36,20 +36,6 @@ function PageSkeleton() {
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Header />
 
-      {/* Chips fijos debajo del navbar */}
-      <div className="navbar-chips" style={{ pointerEvents: 'none' }}>
-        <div className="navbar-presupuesto-chip" style={{ cursor: 'default' }}>
-          <div className="sk" style={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0 }} />
-          <div className="sk" style={{ width: 68, height: 10, borderRadius: 4 }} />
-          <div className="sk" style={{ width: 26, height: 10, borderRadius: 4 }} />
-        </div>
-        <div className="navbar-fondos-chip" style={{ cursor: 'default' }}>
-          <div className="sk" style={{ width: 13, height: 13, borderRadius: 3 }} />
-          <div className="sk" style={{ width: 38, height: 10, borderRadius: 4 }} />
-          <div className="sk" style={{ width: 72, height: 12, borderRadius: 4 }} />
-        </div>
-      </div>
-
       {/*
         main-content: flex column para que el footer siempre quede al final.
         padding-top igual al real (navbar-height + space-6).

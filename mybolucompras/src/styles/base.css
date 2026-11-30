@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Archivo+Black&display=swap');
 
 /* ==================== MODO CLARO (por defecto) ==================== */
 :root,
@@ -70,7 +70,12 @@
   --space-12: 48px;
 
   /* Navbar */
-  --navbar-height: 64px;
+  --navbar-height: 0px;
+  --sidebar-w: 248px;
+  --color-nav: #F4F8F5;
+  --color-border-soft: #E4EEE6;
+  --color-row-hover: #F4F8F5;
+  --font-display: 'Archivo Black', 'Manrope', sans-serif;
 }
 
 /* ==================== MODO OSCURO ==================== */
@@ -115,6 +120,9 @@
   --body-bg: linear-gradient(160deg, #08261A 0%, #0F3826 55%, #08261A 100%);
   --skeleton-from: #0F3826;
   --skeleton-to: #245440;
+  --color-nav: #0A2A1B;
+  --color-border-soft: #1F5239;
+  --color-row-hover: #1A5036;
 }
 
 *, *::before, *::after {
@@ -130,7 +138,7 @@ html {
 }
 
 body {
-  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   background: var(--body-bg);
   background-attachment: fixed;
   color: var(--color-text-primary);
