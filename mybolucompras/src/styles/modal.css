@@ -207,8 +207,8 @@
   transition: background 0.15s, color 0.15s;
 }
 .tipo-btn:hover { background: var(--color-surface-hover); }
-.tipo-btn.active-debito { background: var(--color-success-light); color: #065F46; }
-.tipo-btn.active-credito { background: var(--color-warning-light); color: #92400E; }
+.tipo-btn.active-debito { background: var(--color-success-light); color: var(--color-primary-dark); }
+.tipo-btn.active-credito { background: var(--color-warning-light); color: var(--color-warning-text); }
 
 /* Medio de pago selector */
 .medio-selector {

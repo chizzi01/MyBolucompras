@@ -182,12 +182,12 @@ table.modern-table {
 }
 .medio-visa       { background: #EFF6FF; color: #1D4ED8; }
 .medio-mastercard { background: #FFF7ED; color: #C2410C; }
-.medio-amex       { background: #ECFDF5; color: #065F46; }
+.medio-amex       { background: #ECFDF5; color: var(--color-primary-dark); }
 .medio-efectivo   { background: #F0FDF4; color: #15803D; }
 .medio-transfer   { background: #F0F9FF; color: #0369A1; }
 .medio-mp         { background: var(--color-primary-light); color: var(--color-primary-dark); }
 .medio-debito     { background: #F5F3FF; color: #6D28D9; }
-.medio-otro       { background: #F8FAFC; color: #475569; }
+.medio-otro       { background: var(--color-surface-hover); color: var(--color-text-secondary); }
 
 /* Chip tipo débito/crédito */
 .tipo-chip {
@@ -196,9 +196,9 @@ table.modern-table {
   padding: 2px 8px;
   border-radius: var(--radius-full);
 }
-.tipo-debito  { background: var(--color-success-light); color: #065F46; }
-.tipo-credito { background: var(--color-warning-light); color: #92400E; }
-.tipo-fijo    { background: var(--color-info-light); color: #1E40AF; }
+.tipo-debito  { background: var(--color-success-light); color: var(--color-primary-dark); }
+.tipo-credito { background: var(--color-warning-light); color: var(--color-warning-text); }
+.tipo-fijo    { background: var(--color-info-light); color: var(--color-info); }
 
 /* Columna de acciones: visible solo en hover */
 .action-cell {
@@ -651,7 +651,7 @@ table.modern-table {
   top: calc(100% + 8px);
   right: 0;
   background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #e2e8f0);
+  border: 1px solid var(--color-border, var(--color-border));
   border-radius: 12px;
   overflow: hidden;
   min-width: 190px;
@@ -663,10 +663,10 @@ table.modern-table {
   width: 100%;
   padding: 10px 16px;
   font-size: 13px;
-  color: var(--color-text-primary, #1e293b);
+  color: var(--color-text-primary, var(--color-text-primary));
   background: none;
   border: none;
-  border-bottom: 1px solid var(--color-border, #e2e8f0);
+  border-bottom: 1px solid var(--color-border, var(--color-border));
   text-align: left;
   cursor: pointer;
   display: flex;
@@ -682,7 +682,7 @@ table.modern-table {
 }
 
 .agregar-dropdown button:hover {
-  background: var(--color-surface-hover, #f8fafc);
+  background: var(--color-surface-hover, var(--color-surface-hover));
   transform: none;
   box-shadow: none;
 }

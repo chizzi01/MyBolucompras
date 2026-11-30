@@ -29,6 +29,7 @@
   /* Status */
   --color-error: #E5521B;
   --color-error-light: #FFEDE5;
+  --color-warning-text: #92400E;
   --color-warning: #F59E0B;
   --color-warning-light: #FFFBEB;
   --color-success: #1E7A3C;
@@ -100,6 +101,7 @@
   /* Status */
   --color-error: #FF7036;
   --color-error-light: #3A1A0E;
+  --color-warning-text: #FFB020;
   --color-warning: #FFB020;
   --color-warning-light: #3A2A08;
   --color-success: #92FF5F;
@@ -185,7 +187,7 @@ a:hover {
 
 .chip-primary { background: var(--color-primary-light); color: var(--color-primary-dark); }
 .chip-success { background: var(--color-success-light); color: #065F46; }
-.chip-warning { background: var(--color-warning-light); color: #92400E; }
+.chip-warning { background: var(--color-warning-light); color: var(--color-warning-text); }
 .chip-error   { background: var(--color-error-light);   color: #991B1B; }
-.chip-info    { background: var(--color-info-light);     color: #1E40AF; }
+.chip-info    { background: var(--color-info-light);     color: var(--color-info); }
 .chip-neutral { background: #F1F5F9; color: var(--color-text-secondary); }

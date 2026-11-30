@@ -3,13 +3,13 @@
   --primary-color: var(--color-primary);
   --secondary-color: var(--color-primary-dark);
   --tertiary-color: var(--color-primary-light);
-  --quaternary-color: #1E293B;
-  --quinary-color: #10B981;
+  --quaternary-color: var(--color-text-primary);
+  --quinary-color: var(--color-success);
   --senary-color: var(--color-primary);
   --septenary-color: #3B82F6;
-  --octonary-color: #10B981;
+  --octonary-color: var(--color-success);
   --nonary-color: #8B5CF6;
-  --denary-color: #10B981;
+  --denary-color: var(--color-success);
 }
 
 .buttonsActionsAlign {
@@ -49,7 +49,7 @@ body::-webkit-scrollbar-thumb {
 }
 
 body {
-  background-color: var(--color-bg, #F1F5F9);
+  background-color: var(--color-bg, var(--color-surface-hover));
   font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
 }
 
@@ -151,14 +151,14 @@ a {
 #modalAgregarFondos {
   width: 400px;
   height: 600px;
-  border: #00256bd8 solid 2px;
+  border: var(--color-primary) solid 2px;
   border-radius: 10px;
   padding-left: 10px;
   padding-right: 10px;
   padding-top: 10px;
   padding-bottom: 10px;
   background-color: #55f2f798;
-  /* border-color: #8C52FF; */
+  /* border-color: var(--color-primary); */
   border: none;
   position: fixed;
   left: 38%;
@@ -425,7 +425,7 @@ button:hover {
 #datosIncompletos {
   width: 400px;
   height: 400px;
-  border: #00256bd8 solid 2px;
+  border: var(--color-primary) solid 2px;
   border-radius: 10px;
   padding-left: 10px;
   padding-right: 10px;
@@ -592,14 +592,14 @@ button,
 #modalEnviado {
   width: 400px;
   height: 400px;
-  border: #00256bd8 solid 2px;
+  border: var(--color-primary) solid 2px;
   border-radius: 10px;
   padding-left: 10px;
   padding-right: 10px;
   padding-top: 10px;
   padding-bottom: 10px;
   background-color: #55d675;
-  border-color: #8C52FF;
+  border-color: var(--color-primary);
   position: fixed;
   left: 40%;
   top: 30%;
@@ -709,7 +709,7 @@ button,
 .tabla::-webkit-scrollbar-thumb {
   border-radius: 10px;
   -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
-  background-color: #8C52FF;
+  background-color: var(--color-primary);
 }
 
 
@@ -877,7 +877,7 @@ a {
 #modal {
   width: 300px;
   height: 200px;
-  border: #00256bd8 solid 2px;
+  border: var(--color-primary) solid 2px;
   border-radius: 10px;
   position: absolute;
   top: 50%;
@@ -886,7 +886,7 @@ a {
   padding-left: 10px;
   padding-right: 10px;
   padding-top: 10px;
-  background-color: #00256b;
+  background-color: var(--color-primary);
 }
 
 
@@ -898,7 +898,7 @@ a {
 
 .buttons-modal button:hover {
   background-color: white;
-  color: #00256b;
+  color: var(--color-primary);
   cursor: pointer;
 }
 
@@ -922,7 +922,7 @@ a {
 #modalError {
   width: 300px;
   height: 200px;
-  border: #00256bd8 solid 2px;
+  border: var(--color-primary) solid 2px;
   border-radius: 10px;
   position: absolute;
   top: 50%;
@@ -932,7 +932,7 @@ a {
   padding-right: 10px;
   padding-top: 10px;
   padding-bottom: 10px;
-  background-color: #00256b;
+  background-color: var(--color-primary);
   border-color: rgb(250, 81, 81);
 }
 
@@ -961,7 +961,7 @@ a {
 }
 
 #mostrar-actuales {
-  background-color: #8C52FF;
+  background-color: var(--color-primary);
   color: #ffffff;
   width: 100px;
   height: 30px;
@@ -972,7 +972,7 @@ a {
 
 #mostrar-actuales:hover {
   background-color: white;
-  color: #8C52FF;
+  color: var(--color-primary);
 }
 
 .delete-btn {
@@ -1126,13 +1126,13 @@ a {
 
 .menu-container button:hover {
   background-color: white;
-  color: #00256b;
+  color: var(--color-primary);
   cursor: pointer;
 }
 
 
 .backProblemas {
-  background: linear-gradient(160deg, #1E293B 0%, var(--color-primary-dark) 55%, #4C1D95 100%);
+  background: linear-gradient(160deg, var(--color-text-primary) 0%, var(--color-primary-dark) 55%, var(--color-primary-dark) 100%);
   background-attachment: fixed;
   width: 100%;
   height: 100%;
@@ -1270,7 +1270,7 @@ a {
 #modal-vencimiento {
   width: 400px;
   height: 400px;
-  border: #00256bd8 solid 2px;
+  border: var(--color-primary) solid 2px;
   border-radius: 10px;
   padding-left: 10px;
   padding-right: 10px;
@@ -1294,7 +1294,7 @@ a {
 #modal-agregar {
   width: 400px;
   height: 400px;
-  border: #00256bd8 solid 2px;
+  border: var(--color-primary) solid 2px;
   border-radius: 10px;
   padding: 20px;
   background-color: #76ff69ce;
@@ -1308,7 +1308,7 @@ a {
 #modal-agregarFijo {
   width: 400px;
   height: 400px;
-  border: #00256bd8 solid 2px;
+  border: var(--color-primary) solid 2px;
   border-radius: 10px;
   padding-left: 10px;
   padding-right: 10px;
@@ -1331,14 +1331,14 @@ a {
 
 #modal-agregarFijo h2 {
   color: #ffffff;
-  text-shadow: #5912ff 1px 1px 1px;
+  text-shadow: color-mix(in srgb, var(--color-primary) 70%, transparent) 1px 1px 1px;
   font-size: 30px;
   padding-bottom: 10px;
 }
 
 #modal-editar h2 {
   color: #ffffff;
-  text-shadow: #5912ff 1px 1px 1px;
+  text-shadow: color-mix(in srgb, var(--color-primary) 70%, transparent) 1px 1px 1px;
   font-size: 30px;
   padding-bottom: 10px;
 }
@@ -1346,7 +1346,7 @@ a {
 #modal-editar {
   width: 400px;
   height: 580px;
-  border: #00256bd8 solid 2px;
+  border: var(--color-primary) solid 2px;
   border-radius: 10px;
   padding-left: 10px;
   padding-right: 10px;
@@ -1364,14 +1364,14 @@ a {
 #modal-eliminar {
   width: 500px;
   height: 300px;
-  border: #00256bd8 solid 2px;
+  border: var(--color-primary) solid 2px;
   border-radius: 10px;
   padding-left: 10px;
   padding-right: 10px;
   padding-top: 10px;
   padding-bottom: 10px;
   background-color: #ff8b8bd7;
-  /* border-color: #8C52FF; */
+  /* border-color: var(--color-primary); */
   border: none;
   position: fixed;
   left: 38%;
@@ -1445,7 +1445,7 @@ a {
   align-items: center;
   padding: 15px;
   border-radius: 50%;
-  background-color: #882dff;
+  background-color: var(--color-primary);
   box-shadow: 0 0px 10px 0 rgb(177, 118, 255), 0 0px 0px 0 rgba(0, 0, 0, 0);
   z-index: 1000;
   /* Ensure it is above other elements */
@@ -1457,8 +1457,8 @@ a {
 
 .calculadora-align:hover {
   background-color: #ffffff;
-  color: #882dff;
-  border: #882dff solid 3px;
+  color: var(--color-primary);
+  border: var(--color-primary) solid 3px;
 
 }
 
@@ -1480,7 +1480,7 @@ a {
 .modalError-align h2 {
   font-size: 25px;
   color: #757575;
-  text-shadow: #5912ff 0px 0px 10px;
+  text-shadow: color-mix(in srgb, var(--color-primary) 70%, transparent) 0px 0px 10px;
 }
 
 .modal-align p {
@@ -1507,14 +1507,14 @@ option {
 #formProblemas label {
   font-size: 20px;
   color: #ffffff;
-  text-shadow: #5912ff 0px 0px 10px;
+  text-shadow: color-mix(in srgb, var(--color-primary) 70%, transparent) 0px 0px 10px;
   padding: 10px;
 }
 
 #formProblemas h2 {
   font-size: 35px;
   color: #ffffff;
-  text-shadow: #5912ff 0px 0px 10px;
+  text-shadow: color-mix(in srgb, var(--color-primary) 70%, transparent) 0px 0px 10px;
 }
 
 .formularioAlign {
@@ -1529,8 +1529,8 @@ option {
   align-items: center;
   margin: 40px;
   color: #F5F5F5;
-  text-shadow: #5912ff 0px 0px 10px;
-  background-color: #8C52FF 0px 0px 10px;
+  text-shadow: color-mix(in srgb, var(--color-primary) 70%, transparent) 0px 0px 10px;
+  background-color: var(--color-primary) 0px 0px 10px;
   border-radius: 12px;
   width: 100%;
 }
@@ -1542,7 +1542,7 @@ option {
 
 .form-groupEdit label {
   color: #ffffff;
-  text-shadow: #5912ff 0px 0px 10px;
+  text-shadow: color-mix(in srgb, var(--color-primary) 70%, transparent) 0px 0px 10px;
   margin-top: 15px;
   margin-right: 5px;
   text-align: center;
@@ -1550,7 +1550,7 @@ option {
 
 .form-group label {
   color: #ffffff;
-  text-shadow: #5912ff 0px 0px 10px;
+  text-shadow: color-mix(in srgb, var(--color-primary) 70%, transparent) 0px 0px 10px;
   margin-top: 15px;
   margin-right: 5px;
   text-align: center;
@@ -1584,7 +1584,7 @@ option {
 input[type="email"] {
   width: 300px;
   border-radius: 12px;
-  /* border-color: #8C52FF; */
+  /* border-color: var(--color-primary); */
   border: none;
   border-width: 1px;
   padding: 10px;
@@ -1596,7 +1596,7 @@ input[type="email"] {
   width: 300px;
   height: 100px;
   border-radius: 12px;
-  /* border-color: #8C52FF; */
+  /* border-color: var(--color-primary); */
   border-width: 1px;
   padding: 10px;
   font-size: 15px;
@@ -1722,7 +1722,7 @@ input:checked+.slider {
 }
 
 input:focus+.slider {
-  box-shadow: 0 0 1px #8C52FF;
+  box-shadow: 0 0 1px var(--color-primary);
 }
 
 input:checked+.slider:before {
@@ -2217,7 +2217,7 @@ input:checked+.slider:before {
 .dash-card-title {
   font-size: 13px;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--color-border);
   margin: 0 0 14px;
   display: flex;
   align-items: center;
@@ -2238,7 +2238,7 @@ input:checked+.slider:before {
   align-items: center;
   gap: 3px;
   background: rgba(148, 163, 184, 0.12);
-  color: #94A3B8;
+  color: var(--color-text-muted);
   font-size: 10px;
   padding: 2px 7px;
   border-radius: 20px;
@@ -2298,7 +2298,7 @@ input:checked+.slider:before {
 [data-theme="dark"] .share-email-input {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.15);
-  color: #e2e8f0;
+  color: var(--color-border);
 }
 
 .share-email-input:focus {
@@ -2383,7 +2383,7 @@ input:checked+.slider:before {
 [data-theme="dark"] .share-mode-btn {
   background: rgba(255, 255, 255, 0.07);
   border-color: rgba(255, 255, 255, 0.15);
-  color: #e2e8f0;
+  color: var(--color-border);
 }
 
 .share-mode-btn.active {
@@ -2413,7 +2413,7 @@ input:checked+.slider:before {
 [data-theme="dark"] .share-recent-pill {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.15);
-  color: #e2e8f0;
+  color: var(--color-border);
 }
 
 .share-recent-pill:hover {
@@ -2426,19 +2426,19 @@ input:checked+.slider:before {
 
 /* Tooltip */
 .dash-tooltip {
-  background: #1e293b;
+  background: var(--color-text-primary);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 10px;
   padding: 10px 14px;
   font-size: 12px;
-  color: #e2e8f0;
+  color: var(--color-border);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 .dash-tooltip-label {
   font-weight: 600;
   margin: 0 0 4px;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -2817,7 +2817,7 @@ a { color: var(--color-primary); }
   background: #fff !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
-  color: #1E293B !important;
+  color: var(--color-text-primary) !important;
 }
 .demo thead {
   background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark)) !important;
@@ -2830,9 +2830,9 @@ a { color: var(--color-primary); }
 }
 .demo td {
   background: #fff !important;
-  color: #1E293B !important;
+  color: var(--color-text-primary) !important;
   font-family: 'Inter','Segoe UI',system-ui,sans-serif !important;
-  border-bottom: 1px solid #F1F5F9 !important;
+  border-bottom: 1px solid var(--color-surface-hover) !important;
 }
 .demo tr:nth-child(even) td { background: #FAFBFC !important; }
 .demo tr:hover td {
@@ -2847,7 +2847,7 @@ a { color: var(--color-primary); }
   max-height: 60vh !important;
   background: #fff !important;
   border-radius: 16px !important;
-  border: 1px solid #E2E8F0 !important;
+  border: 1px solid var(--color-border) !important;
   box-shadow: 0 1px 4px rgba(0,0,0,0.06) !important;
   padding: 0 !important;
   margin: 12px 20px !important;
@@ -2855,8 +2855,8 @@ a { color: var(--color-primary); }
   overflow-y: auto !important;
 }
 .tabla::-webkit-scrollbar       { width: 5px; }
-.tabla::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
-.tabla::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+.tabla::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 99px; }
+.tabla::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
 
 /* ---- TEXTOS QUE ERAN BLANCOS (ahora fondo claro) ---- */
 /* fondosAlign se mueve al navbar chip — ocultamos el original */
@@ -2864,7 +2864,7 @@ a { color: var(--color-primary); }
   display: none !important;
 }
 .fondosTitulo {
-  color: #64748B !important;
+  color: var(--color-text-muted) !important;
   text-shadow: none !important;
 }
 .fondosMonto {
@@ -2874,14 +2874,14 @@ a { color: var(--color-primary); }
   -webkit-text-fill-color: transparent !important;
   text-shadow: none !important;
 }
-.verticalBtnSwitch-text          { color: #64748B !important; filter: none !important; transition: color 0.2s, filter 0.2s; }
+.verticalBtnSwitch-text          { color: var(--color-text-muted) !important; filter: none !important; transition: color 0.2s, filter 0.2s; }
 .verticalBtnSwitch-text.iluminate{
   color: var(--color-primary) !important;
   font-weight: 700;
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-primary) 70%, transparent)) drop-shadow(0 0 14px rgba(139,92,246,0.45)) !important;
 }
-.buttonSwitch-text               { color: #64748B !important; }
-.button-text                     { color: #64748B !important; font-size: 10px; }
+.buttonSwitch-text               { color: var(--color-text-muted) !important; }
+.button-text                     { color: var(--color-text-muted) !important; font-size: 10px; }
 .iluminate {
   color: var(--color-primary) !important;
   font-weight: 700;
@@ -2908,13 +2908,13 @@ a { color: var(--color-primary); }
   box-shadow: 0 4px 12px rgba(16,185,129,0.35) !important;
   border: none !important;
 }
-#agregar-btn:hover    { background: linear-gradient(135deg,#059669,#047857) !important; transform: translateY(-2px) !important; }
+#agregar-btn:hover    { background: linear-gradient(135deg,var(--color-primary-dark),#047857) !important; transform: translateY(-2px) !important; }
 #agregarFijo-btn      { background: linear-gradient(135deg,#F59E0B,#D97706) !important; box-shadow: 0 4px 12px rgba(245,158,11,0.35) !important; border: none !important; }
-#agregarFijo-btn:hover{ background: linear-gradient(135deg,#D97706,#B45309) !important; transform: translateY(-2px) !important; }
+#agregarFijo-btn:hover{ background: linear-gradient(135deg,#D97706,var(--color-warning-text)) !important; transform: translateY(-2px) !important; }
 #vencimientoTarjeta-btn      { background: linear-gradient(135deg,#EC4899,#DB2777) !important; box-shadow: 0 4px 12px rgba(236,72,153,0.35) !important; border: none !important; }
 #vencimientoTarjeta-btn:hover{ background: linear-gradient(135deg,#DB2777,#BE185D) !important; transform: translateY(-2px) !important; }
-#agregarFondos-btn      { background: linear-gradient(135deg,#3B82F6,#2563EB) !important; box-shadow: 0 4px 12px rgba(59,130,246,0.35) !important; border: none !important; }
-#agregarFondos-btn:hover{ background: linear-gradient(135deg,#2563EB,#1D4ED8) !important; transform: translateY(-2px) !important; }
+#agregarFondos-btn      { background: linear-gradient(135deg,var(--color-primary),var(--color-primary-dark)) !important; box-shadow: 0 4px 12px rgba(59,130,246,0.35) !important; border: none !important; }
+#agregarFondos-btn:hover{ background: linear-gradient(135deg,var(--color-primary-dark),var(--color-primary-dark)) !important; transform: translateY(-2px) !important; }
 
 /* ---- BOTÓN FILTRO ---- */
 .dropbtnFilter {
@@ -2933,8 +2933,8 @@ a { color: var(--color-primary); }
   /* padding: 14px 18px !important; */
 }
 .glass-filter-input {
-  background: #F8FAFC !important;
-  border: 1.5px solid #E2E8F0 !important;
+  background: var(--color-surface-hover) !important;
+  border: 1.5px solid var(--color-border) !important;
   border-radius: 10px !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
@@ -2953,11 +2953,11 @@ a { color: var(--color-primary); }
 }
 #report-btn:hover { background: linear-gradient(135deg,var(--color-primary-dark), var(--color-primary)) !important; box-shadow: 0 6px 20px color-mix(in srgb, var(--color-primary) 45%, transparent) !important; transform: translateY(-2px) !important; }
 #presupuesto-btn {
-  background: linear-gradient(135deg,#3B82F6,var(--color-primary)) !important;
+  background: linear-gradient(135deg,var(--color-primary-dark),var(--color-primary)) !important;
   box-shadow: 0 4px 14px rgba(59,130,246,0.30) !important;
   border: 1px solid rgba(59,130,246,0.15) !important;
 }
-#presupuesto-btn:hover { background: linear-gradient(135deg,#2563EB,var(--color-primary-dark)) !important; box-shadow: 0 6px 20px rgba(59,130,246,0.45) !important; transform: translateY(-2px) !important; }
+#presupuesto-btn:hover { background: linear-gradient(135deg,var(--color-primary-dark),var(--color-primary-dark)) !important; box-shadow: 0 6px 20px rgba(59,130,246,0.45) !important; transform: translateY(-2px) !important; }
 #export-btn {
   background: linear-gradient(135deg,var(--color-primary),var(--color-primary-dark)) !important;
   box-shadow: 0 4px 14px rgba(16,185,129,0.30) !important;
@@ -2966,8 +2966,8 @@ a { color: var(--color-primary); }
 
 /* ---- SWITCH ---- */
 .slider {
-  background: linear-gradient(135deg,#CBD5E1,#E2E8F0) !important;
-  border: 1px solid #CBD5E1 !important;
+  background: linear-gradient(135deg,var(--color-border),var(--color-border)) !important;
+  border: 1px solid var(--color-border) !important;
   box-shadow: inset 0 1px 3px rgba(0,0,0,0.06) !important;
   backdrop-filter: none !important;
 }
@@ -3361,7 +3361,7 @@ button:hover { box-shadow: none; }
 [data-theme="dark"] .mf-select {
   background: rgba(15,23,42,0.55);
   border-color: rgba(255,255,255,0.12);
-  color: #e2e8f0;
+  color: var(--color-border);
 }
 [data-theme="dark"] .mf-input:focus,
 [data-theme="dark"] .mf-select:focus {

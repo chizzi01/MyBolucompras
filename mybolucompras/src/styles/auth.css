@@ -223,7 +223,7 @@
 .auth-strength-segment.filled.weak   { background: #EF4444; }
 .auth-strength-segment.filled.fair   { background: #F59E0B; }
 .auth-strength-segment.filled.good   { background: #3B82F6; }
-.auth-strength-segment.filled.strong { background: #10B981; }
+.auth-strength-segment.filled.strong { background: var(--color-success); }
 
 .auth-strength-label {
   font-size: 11px;
@@ -233,7 +233,7 @@
 .auth-strength-label.weak   { color: #EF4444; }
 .auth-strength-label.fair   { color: #F59E0B; }
 .auth-strength-label.good   { color: #3B82F6; }
-.auth-strength-label.strong { color: #10B981; }
+.auth-strength-label.strong { color: var(--color-success); }
 
 /* ── Global error ── */
 .auth-error {
@@ -318,7 +318,7 @@
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #92400E;
+  color: var(--color-warning-text);
   margin-bottom: 2px;
 }
 
