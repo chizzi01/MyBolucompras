@@ -3,7 +3,7 @@ import { parsePrecio } from '../utils/formatters';
 
 export const gastosService = {
   async getAll() {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) return [];
     const { data, error } = await supabase
       .from('gastos')
@@ -15,7 +15,7 @@ export const gastosService = {
   },
 
   async crear(gasto, sharedWith = null) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) throw new Error('No autenticado');
 
     let finalGasto = { ...gasto };
@@ -53,7 +53,7 @@ export const gastosService = {
   },
 
   async actualizar(id, gasto, sharedWith = null) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) throw new Error('No autenticado');
 
     let finalGasto = { ...gasto };
@@ -92,14 +92,14 @@ export const gastosService = {
   },
 
   async eliminar(id) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) throw new Error('No autenticado');
     const { error } = await supabase.from('gastos').delete().eq('id', id).eq('user_id', user.id);
     if (error) throw error;
   },
 
   async actualizarEtiqueta(id, etiqueta) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) throw new Error('No autenticado');
     const { data, error } = await supabase
       .from('gastos')
@@ -113,7 +113,7 @@ export const gastosService = {
   },
 
   async quitarEtiquetaDeTodos(nombreEtiqueta) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) throw new Error('No autenticado');
     const { error } = await supabase
       .from('gastos')

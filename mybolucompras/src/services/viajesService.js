@@ -5,7 +5,7 @@ import { viajePagosService } from './viajePagosService';
 
 export const viajesService = {
   async getAll() {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) return [];
     const { data, error } = await supabase
       .from('viajes')
@@ -34,7 +34,7 @@ export const viajesService = {
   },
 
   async crear(titulo, emoji, participanteIds, fechaDesde = null, fechaHasta = null) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) throw new Error('No autenticado');
 
     const { data: viaje, error } = await supabase

@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 // Etiquetas se almacenan como JSONB en configuracion_usuario.etiquetas
 export const etiquetasService = {
   async agregar(configActual, nuevaEtiqueta) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     const etiquetasActualizadas = [
       ...(configActual.etiquetas || []),
       { nombre: nuevaEtiqueta.nombre, color: nuevaEtiqueta.color || '#000000' },
@@ -17,7 +17,7 @@ export const etiquetasService = {
   },
 
   async eliminar(configActual, nombreEtiqueta) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     const etiquetasActualizadas = (configActual.etiquetas || []).filter(
       e => e.nombre !== nombreEtiqueta
     );

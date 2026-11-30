@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useMemo } from 'react';
-import { HashRouter as Router, Routes, Route } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
 import { createTheme, ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 import { DataProvider } from './context/DataContext';
 import { DeudoresProvider } from './context/DeudoresContext';
@@ -68,64 +68,18 @@ function App() {
             <Route path="/login"            element={<LoginPage />} />
             <Route path="/register"         element={<RegisterPage />} />
             <Route path="/forgot-password"  element={<ForgotPasswordPage />} />
-            <Route
-              path="/preguntas"
-              element={
-                <ProtectedRoute>
-                  <DataProvider>
-                    <Preguntas />
-                  </DataProvider>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <DataProvider>
-                    <MainPage />
-                  </DataProvider>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/configuracion"
-              element={
-                <ProtectedRoute>
-                  <DataProvider>
-                    <ConfiguracionPage />
-                  </DataProvider>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/deudores"
-              element={
-                <ProtectedRoute>
-                  <DataProvider>
-                    <DeudoresProvider>
-                      <DeudoresPage />
-                    </DeudoresProvider>
-                  </DataProvider>
-                </ProtectedRoute>
-              }
-            />
-            <Route path="/viajes" element={
-              <ProtectedRoute>
-                <DataProvider>
-                  <ViajesProvider>
-                    <ViajesPage />
-                  </ViajesProvider>
-                </DataProvider>
-              </ProtectedRoute>
-            } />
-            <Route path="/viajes/:id" element={
-              <ProtectedRoute>
-                <DataProvider>
-                  <ViajeDetallePage />
-                </DataProvider>
-              </ProtectedRoute>
-            } />
+            <Route element={<ProtectedRoute><DataProvider><Outlet /></DataProvider></ProtectedRoute>}>
+              <Route path="/preguntas" element={<Preguntas />} />
+              <Route path="/" element={<MainPage />} />
+              <Route path="/configuracion" element={<ConfiguracionPage />} />
+              <Route path="/viajes/:id" element={<ViajeDetallePage />} />
+              <Route element={<DeudoresProvider><Outlet /></DeudoresProvider>}>
+                <Route path="/deudores" element={<DeudoresPage />} />
+              </Route>
+              <Route element={<ViajesProvider><Outlet /></ViajesProvider>}>
+                <Route path="/viajes" element={<ViajesPage />} />
+              </Route>
+            </Route>
           </Routes>
         </Suspense>
         </ErrorBoundary>

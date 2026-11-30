@@ -27,7 +27,7 @@ export const viajeGastosService = {
   },
 
   async agregarGasto(viajeId, gastoData, splitConfig, viajeParticipantes) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) throw new Error('No autenticado');
 
     const { modoSplit, participanteIds } = splitConfig;

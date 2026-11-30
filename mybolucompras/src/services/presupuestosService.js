@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 // Presupuestos se almacenan como JSONB en configuracion_usuario.presupuestos
 export const presupuestosService = {
   async actualizar(configActual, etiqueta, monto, visible = true) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     const presupuestosActualizados = {
       ...(configActual.presupuestos || {}),
       [etiqueta]: { monto: Number(monto), visible },
@@ -17,7 +17,7 @@ export const presupuestosService = {
   },
 
   async toggleVisibilidad(configActual, etiqueta) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     const actual = configActual.presupuestos?.[etiqueta] || {};
     const presupuestosActualizados = {
       ...(configActual.presupuestos || {}),

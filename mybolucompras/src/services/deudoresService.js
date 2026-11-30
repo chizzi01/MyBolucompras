@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabase';
 
 export const deudoresService = {
   async getAll() {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) return [];
     const { data, error } = await supabase
       .from('deudores')
@@ -14,7 +14,7 @@ export const deudoresService = {
   },
 
   async crear(deuda, sharedWith = null) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) throw new Error('No autenticado');
 
     let finalDeuda = { ...deuda };
@@ -94,7 +94,7 @@ export const deudoresService = {
   },
 
   async actualizar(id, deuda) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) throw new Error('No autenticado');
 
     const { data, error } = await supabase
@@ -109,7 +109,7 @@ export const deudoresService = {
   },
 
   async marcarPagada(id, deudaActual) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     const today = new Date().toISOString().split('T')[0];
 
     const { error } = await supabase
@@ -165,7 +165,7 @@ export const deudoresService = {
   },
 
   async eliminar(id) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     const { error } = await supabase.from('deudores').delete().eq('id', id).eq('user_id', user.id);
     if (error) throw error;
   },

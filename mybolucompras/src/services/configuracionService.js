@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabase';
 
 export const configuracionService = {
   async get() {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) return null;
 
     const { data, error } = await supabase
@@ -15,7 +15,7 @@ export const configuracionService = {
   },
 
   async actualizar(config) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) throw new Error('No autenticado');
 
     const { error } = await supabase
@@ -29,7 +29,7 @@ export const configuracionService = {
   // of `mydata` — can never clobber modo-viaje state written concurrently by ModoViajeChecker.
   // See docs/superpowers/plans/2026-07-27-mobile-parity.md final-review Finding 5.
   async actualizarModoViaje({ modoViajeActivo, modoViajeViajeId, modoViajePromptedIds }) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) throw new Error('No autenticado');
 
     const { error } = await supabase

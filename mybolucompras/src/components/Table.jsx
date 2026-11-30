@@ -213,6 +213,18 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
     }), [data]);
     const filteredData = useMemo(() => (quick === 'todos' ? sortedData : sortedData.filter(QUICK[quick])), [sortedData, quick]);
 
+    // Render por tandas: cada fila monta un Select de MUI; con cientos de gastos eso traba.
+    const [visible, setVisible] = useState(50);
+    useEffect(() => { setVisible(50); }, [filteredData]);
+    const moreRef = useRef(null);
+    useEffect(() => {
+        const el = moreRef.current;
+        if (!el) return;
+        const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVisible(v => v + 50); }, { rootMargin: '300px' });
+        io.observe(el);
+        return () => io.disconnect();
+    }, [visible, filteredData.length]);
+
     const exportToExcel = () => {
         const rows = filteredData.map(item => {
             const cr = calcularCuotas(item);
@@ -429,7 +441,7 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                             </div>
                                         </td>
                                     </tr>
-                                ) : filteredData.map((item, index) => {
+                                ) : filteredData.slice(0, visible).map((item) => {
                                     const fechaCompra = new Date(item.fecha.split('/').reverse().join('-'));
                                     const fechaCierreDate = new Date(mydata.cierre);
                                     const fechaCierreAnteriorDate = new Date(mydata.cierreAnterior);
@@ -440,7 +452,7 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                     const colorEtiqueta = etiquetaActual ? getEtiquetaColor(etiquetaActual, mydata.etiquetas) : 'transparent';
 
                                     return (
-                                        <tr key={index} className="bbt-row">
+                                        <tr key={item.id} className="bbt-row">
                                             <td>
                                                 <div className="bbt-obj">
                                                     <span className="bbt-obj-icon" title={item.isFijo ? 'Gasto fijo' : item.medio}>
@@ -530,6 +542,9 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                         </tr>
                                     );
                                 })}
+                                {visible < filteredData.length && (
+                                    <tr ref={moreRef}><td colSpan={9} style={{ height: 1, padding: 0, border: 0 }} /></tr>
+                                )}
                             </tbody>
                         </table>
                     </div>

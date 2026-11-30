@@ -1,30 +1,41 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { gastosService } from '../services/gastosService';
 import { configuracionService } from '../services/configuracionService';
 import { etiquetasService } from '../services/etiquetasService';
 import { presupuestosService } from '../services/presupuestosService';
 import { useAuth } from './AuthContext';
+import { supabase } from '../lib/supabase';
 import { isDemoMode, DEMO_GASTOS, DEMO_MYDATA } from '../lib/demoMode';
 
 const DataContext = createContext(null);
+
+// Cache local (stale-while-revalidate): pinta al instante y revalida en segundo plano.
+const cacheKey = (uid) => `bb_cache_v1_${uid}`;
+const readCache = (uid) => {
+  try { return uid ? JSON.parse(localStorage.getItem(cacheKey(uid))) : null; } catch { return null; }
+};
+const REVALIDATE_MS = 60 * 1000;
 
 export function DataProvider({ children }) {
   const { user } = useAuth();
   const demo = isDemoMode();
 
-  const [gastos, setGastos] = useState(demo ? DEMO_GASTOS : []);
-  const [mydata, setMydata] = useState(demo ? DEMO_MYDATA : {
+  const cached = useRef(demo ? null : readCache(user?.id)).current;
+  const lastFetch = useRef(0);
+  const [gastos, setGastos] = useState(demo ? DEMO_GASTOS : (cached?.gastos || []));
+  const [mydata, setMydata] = useState(demo ? DEMO_MYDATA : cached?.mydata || {
     cierre: '', vencimiento: '', cierreAnterior: '', vencimientoAnterior: '',
     fondos: 0, etiquetas: [], presupuestos: {},
     bancosHabilitados: [], mediosHabilitados: [], monedaPreferida: 'ARS',
     modoViajeActivo: false, modoViajeViajeId: null, modoViajePromptedIds: [],
   });
-  const [loading, setLoading] = useState(!demo);
+  const [loading, setLoading] = useState(!demo && !cached);
   const [error, setError] = useState(null);
 
-  const cargarDatos = useCallback(async () => {
+  const cargarDatos = useCallback(async (silent = false) => {
     if (demo || !user) return;
-    setLoading(true);
+    if (!silent && !cached) setLoading(true);
+    lastFetch.current = Date.now();
     try {
       const [gastosData, configData] = await Promise.all([
         gastosService.getAll(),
@@ -56,8 +67,31 @@ export function DataProvider({ children }) {
   }, [user?.id, demo]);
 
   useEffect(() => {
-    cargarDatos();
+    cargarDatos(true);
   }, [cargarDatos]);
+
+  // Persistir cache cuando cambian los datos (ya cargados)
+  useEffect(() => {
+    if (demo || !user || loading) return;
+    const id = setTimeout(() => {
+      try { localStorage.setItem(cacheKey(user.id), JSON.stringify({ gastos, mydata })); } catch { /* cuota llena */ }
+    }, 500);
+    return () => clearTimeout(id);
+  }, [gastos, mydata, loading, user?.id, demo]);
+
+  // Actualizar solo si hay cambios en la base (realtime) + revalidar al volver a la ventana
+  useEffect(() => {
+    if (demo || !user) return;
+    let timer;
+    const refetch = () => { clearTimeout(timer); timer = setTimeout(() => cargarDatos(true), 600); };
+    const channel = supabase.channel(`bb-data-${user.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'gastos', filter: `user_id=eq.${user.id}` }, refetch)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'configuracion_usuario', filter: `user_id=eq.${user.id}` }, refetch)
+      .subscribe();
+    const onFocus = () => { if (Date.now() - lastFetch.current > REVALIDATE_MS) cargarDatos(true); };
+    window.addEventListener('focus', onFocus);
+    return () => { clearTimeout(timer); window.removeEventListener('focus', onFocus); supabase.removeChannel(channel); };
+  }, [cargarDatos, user?.id, demo]);
 
   // --- GASTOS ---
   const agregarGasto = async (gasto, sharedWith = null) => {
@@ -161,15 +195,18 @@ export function DataProvider({ children }) {
     setMydata(prev => ({ ...prev, presupuestos: presupuestosActualizados }));
   };
 
-  return (
-    <DataContext.Provider value={{
+  // Funciones solo dependen de mydata/demo; estado cubre el resto
+  const value = useMemo(() => ({
       gastos, mydata, loading, error, demo, cargarDatos,
       agregarGasto, editarGasto, eliminarGasto, actualizarEtiquetaGasto,
       actualizarConfig, actualizarCierre, actualizarFondos,
       agregarEtiqueta, eliminarEtiqueta,
       actualizarPresupuesto, toggleVisibilidadPresupuesto,
       setMydata,
-    }}>
+  }), [gastos, mydata, loading, error, demo, cargarDatos]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <DataContext.Provider value={value}>
       {children}
     </DataContext.Provider>
   );
