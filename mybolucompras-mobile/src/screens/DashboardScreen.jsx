@@ -59,6 +59,7 @@ export default function DashboardScreen({ navigation }) {
   const esMesFuturo = mesSelIndex > hoyIndex;
   const esMesLimite = mesSelIndex >= hoyIndex + 6;
   const [showProyeccionModal, setShowProyeccionModal] = useState(false);
+  const [etiqSel, setEtiqSel] = useState(null);
 
   const prevMes = () => setMesSel(p =>
     p.mes === 0 ? { mes: 11, anio: p.anio - 1 } : { mes: p.mes - 1, anio: p.anio }
@@ -383,7 +384,7 @@ export default function DashboardScreen({ navigation }) {
           </View>
           <View style={[card, { paddingHorizontal: spacing.md, paddingVertical: 4 }]}>
             {etiqRows.length > 0
-              ? <EtiquetaRanking rows={etiqRows} total={etiqTotal} moneda={monedaEtiq} dark={dark} budgets={budgets} />
+              ? <EtiquetaRanking rows={etiqRows} total={etiqTotal} moneda={monedaEtiq} dark={dark} budgets={budgets} onPressRow={setEtiqSel} />
               : <Text style={[s.hintTxt, { paddingVertical: 16, textAlign: 'center' }]}>Sin gastos en {monedaEtiq} este mes.</Text>}
           </View>
           <TouchableOpacity
@@ -447,6 +448,15 @@ export default function DashboardScreen({ navigation }) {
         visible={showProyeccionModal}
         onClose={() => setShowProyeccionModal(false)}
         gastos={stats.gastosMes}
+        mes={mesSel}
+        mydata={mydata}
+      />
+
+      <ProyeccionModal
+        visible={!!etiqSel}
+        onClose={() => setEtiqSel(null)}
+        titulo={etiqSel}
+        gastos={stats.gastosMes.filter(g => (g.etiqueta || 'Sin etiqueta') === etiqSel && (g.moneda || 'ARS') === monedaEtiq)}
         mes={mesSel}
         mydata={mydata}
       />

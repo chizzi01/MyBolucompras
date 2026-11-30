@@ -12,7 +12,7 @@ const MESES = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ];
 
-export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata }) {
+export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata, titulo }) {
   const { dark } = useTheme();
   const s = styles(dark);
   const insets = useSafeAreaInsets();
@@ -29,7 +29,7 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata 
         <View style={s.sheet}>
           <View style={s.handle} />
           <Text style={s.title}>
-            Desglose · {MESES[mes.mes]} {mes.anio}
+            {titulo ? `${titulo} · ` : 'Desglose · '}{MESES[mes.mes]} {mes.anio}
           </Text>
 
           <ScrollView
@@ -39,7 +39,7 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata 
             contentContainerStyle={[s.scrollContent, { paddingBottom: spacing.lg + insets.bottom }]}
           >
             {gastos.length === 0 ? (
-              <Text style={s.empty}>Sin gastos proyectados para este mes.</Text>
+              <Text style={s.empty}>Sin gastos para este mes.</Text>
             ) : (
               monedas.map(moneda => {
                 const gastosMon = gastos.filter(g => (g.moneda || 'ARS') === moneda);
