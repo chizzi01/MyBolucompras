@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, spacing, radius, typography } from '../../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
 import { toISODate, parseISODate } from '../../utils/formatters';
 import { useViajeActividades } from '../../hooks/queries/useViajeActividades';
@@ -68,7 +68,6 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
   const scrollRef = useRef(null);
   const scrollX = useRef(new Animated.Value(0)).current;
   const selectedOtherBg = dark ? '#245440' : '#0F3B27';
-  const accentText = dark ? colors.positiveText.dark : colors.positiveText.light;
   const sidePadding = (windowWidth - ITEM_WIDTH) / 2;
 
   const initialIndex = useMemo(() => {
@@ -208,13 +207,13 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
         <Text style={[styles.sectionLabel, { color: subtextColor }]}>ITINERARIO</Text>
         {activo && (
           <TouchableOpacity onPress={abrirNueva}>
-            <Ionicons name="add-circle-outline" size={22} color={accentText} />
+            <Ionicons name="add-circle-outline" size={22} color={accentText(dark)} />
           </TouchableOpacity>
         )}
       </View>
 
       {loading ? (
-        <ActivityIndicator color={colors.primary} style={{ marginTop: spacing.lg }} />
+        <ActivityIndicator color={accentText(dark)} style={{ marginTop: spacing.lg }} />
       ) : (
         <ScrollView contentContainerStyle={{ padding: spacing.md, paddingTop: 0, paddingBottom: 40 }}>
           {actividadesDelDia.length === 0 && (
@@ -228,7 +227,7 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
               activeOpacity={activo ? 0.7 : 1}
             >
               <View style={styles.actHoraBox}>
-                <Text style={[styles.actHoraText, { color: accentText }]}>{act.hora || 'Todo el día'}</Text>
+                <Text style={[styles.actHoraText, { color: accentText(dark) }]}>{act.hora || 'Todo el día'}</Text>
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.actTitulo, { color: textColor }]}>{act.titulo}</Text>

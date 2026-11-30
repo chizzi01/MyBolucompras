@@ -184,7 +184,7 @@ export default function EditarGastoScreen({ route, navigation }) {
               <Ionicons
                 name={gasto.pagado ? 'checkmark-circle' : 'time-outline'}
                 size={15}
-                color={gasto.pagado ? colors.accent : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
+                color={gasto.pagado ? accentText(dark) : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
               />
               <Text style={[s.paidBannerText, gasto.pagado && s.paidBannerTextGreen]}>
                 {gasto.pagado ? 'Pagado' : 'Pendiente de pago'}
@@ -401,7 +401,7 @@ function MiniSelect({ options, value, onChange, dark, inputStyle, placeholder })
         <ScrollView style={{ backgroundColor: dark ? colors.surface.dark : '#fff', borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, borderRadius: radius.md, maxHeight: 160, zIndex: 20 }} nestedScrollEnabled>
           {options.map(opt => (
             <TouchableOpacity key={opt} style={{ paddingHorizontal: spacing.md, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: dark ? colors.border.dark : colors.border.light }} onPress={() => { onChange(opt); setOpen(false); }}>
-              <Text style={{ ...typography.body, color: opt === value ? colors.primary : (dark ? colors.text.dark : colors.text.light), fontWeight: opt === value ? '600' : '400' }}>{opt || placeholder || '—'}</Text>
+              <Text style={{ ...typography.body, color: opt === value ? accentText(dark) : (dark ? colors.text.dark : colors.text.light), fontWeight: opt === value ? '600' : '400' }}>{opt || placeholder || '—'}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>

@@ -398,7 +398,7 @@ export default function DeudoresScreen({ navigation }) {
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityLabel="Buscar"
           >
-            <Ionicons name="search-outline" size={22} color={buscando ? colors.primary : secundario} />
+            <Ionicons name="search-outline" size={22} color={buscando ? accentText(dark) : secundario} />
           </TouchableOpacity>
           <TouchableOpacity
             style={s.addBtn}
@@ -448,7 +448,7 @@ export default function DeudoresScreen({ navigation }) {
         {[
           { key: 'deudores', icon: 'arrow-down-circle-outline', label: 'Me deben', color: (dark ? colors.positiveText.dark : colors.positiveText.light), count: deudoresPendientes.length },
           { key: 'misdeudas', icon: 'arrow-up-circle-outline', label: 'Debo', color: colors.negative, count: misDeudas.length },
-          { key: 'pagadas', icon: 'checkmark-done-outline', label: 'Pagadas', color: colors.primary, count: deudas.filter(d => d.pagado).length },
+          { key: 'pagadas', icon: 'checkmark-done-outline', label: 'Pagadas', color: accentText(dark), count: deudas.filter(d => d.pagado).length },
         ].map(t => (
           <TouchableOpacity
             key={t.key}
@@ -495,7 +495,7 @@ export default function DeudoresScreen({ navigation }) {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={colors.primary}
+            tintColor={accentText(dark)}
             colors={[colors.primary]}
           />
         }
@@ -582,7 +582,7 @@ const styles = (dark) => StyleSheet.create({
   empty: { alignItems: 'center', paddingTop: spacing.xl * 2 },
   emptyIcon: { fontSize: 48, marginBottom: spacing.md },
   emptyText: { ...typography.body, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, textAlign: 'center', marginBottom: spacing.lg },
-  emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: colors.primary },
+  emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: accentText(dark) },
   emptyBtnText: { ...typography.captionMed, color: accentText(dark) },
   emptyContainer: { flexGrow: 1 },
 });

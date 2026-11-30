@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Image } fr
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { colors, spacing, radius, typography } from '../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../constants/theme';
 
 export default function BiometricLockScreen() {
   const { unlockApp, signOut, authenticateWithBiometrics } = useAuth();
@@ -45,7 +45,7 @@ export default function BiometricLockScreen() {
         <Text style={s.subtitle}>La app está bloqueada</Text>
 
         <View style={s.iconWrap}>
-          <Ionicons name="finger-print" size={72} color={colors.primary} />
+          <Ionicons name="finger-print" size={72} color={accentText(dark)} />
         </View>
 
         {!!error && (
@@ -96,7 +96,7 @@ const styles = (dark) => StyleSheet.create({
   appName: {
     fontSize: 26,
     fontWeight: '800',
-    color: colors.primary,
+    color: accentText(dark),
     letterSpacing: -0.5,
     marginBottom: 4,
   },

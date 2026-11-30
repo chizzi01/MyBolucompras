@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius, typography } from '../../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../../constants/theme';
 import ParticipantesPicker from './ParticipantesPicker';
 
 const MODES = [
@@ -70,10 +70,10 @@ export default function SplitPanel({ participantes, currentUserId, value, onChan
 
       {modoSplit === 'algunos' && (
         <TouchableOpacity
-          style={[styles.pickerBtn, { borderColor: colors.primary }]}
+          style={[styles.pickerBtn, { borderColor: accentText(dark) }]}
           onPress={() => setShowPicker(true)}
         >
-          <Text style={{ color: colors.primary, fontSize: 13 }}>
+          <Text style={{ color: accentText(dark), fontSize: 13 }}>
             {participanteIds.length} seleccionado{participanteIds.length !== 1 ? 's' : ''} — tocar para editar
           </Text>
         </TouchableOpacity>

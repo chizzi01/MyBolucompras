@@ -7,7 +7,7 @@ import { useConfiguracion } from '../hooks/queries/useConfiguracion';
 import { useConfiguracionMutations } from '../hooks/mutations/useConfiguracionMutations';
 import { sumarDiasHabiles } from '../utils/cuotas';
 import { toISODate } from '../utils/formatters';
-import { colors, spacing, radius, typography } from '../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../constants/theme';
 
 function formatDisplay(date) {
   const d = String(date.getDate()).padStart(2, '0');
@@ -74,7 +74,7 @@ export default function ActualizarCierreModal({ visible, onClose }) {
       <View style={s.backdrop}>
         <View style={s.card}>
           <View style={s.iconCircle}>
-            <Ionicons name="card-outline" size={38} color={colors.primary} />
+            <Ionicons name="card-outline" size={38} color={accentText(dark)} />
           </View>
 
           <Text style={s.title}>Nuevo período de tarjeta</Text>
@@ -87,7 +87,7 @@ export default function ActualizarCierreModal({ visible, onClose }) {
             onPress={() => setShowPicker(true)}
             activeOpacity={0.75}
           >
-            <Ionicons name="calendar-outline" size={17} color={colors.primary} style={s.dateIcon} />
+            <Ionicons name="calendar-outline" size={17} color={accentText(dark)} style={s.dateIcon} />
             <Text style={s.dateText}>{formatDisplay(nuevoCierre)}</Text>
             <Ionicons name="chevron-down" size={15} color={dark ? colors.textSecondary.dark : colors.textSecondary.light} />
           </TouchableOpacity>

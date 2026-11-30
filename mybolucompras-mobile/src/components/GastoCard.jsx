@@ -300,7 +300,7 @@ const styles = (dark, isPaidShared) => StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 6,
     borderWidth: isPaidShared ? 1.5 : 0,
-    borderColor: isPaidShared ? colors.accent : 'transparent',
+    borderColor: isPaidShared ? accentText(dark) : 'transparent',
     elevation: 1,
     zIndex: 1,
   },

@@ -11,7 +11,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useViajeMutations } from '../../hooks/mutations/useViajeMutations';
 import { userService } from '../../services/userService';
 import { contactService } from '../../services/contactService';
-import { colors, spacing, radius, typography } from '../../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../../constants/theme';
 import DateTimeField from '../common/DateTimeField';
 import { toISODate } from '../../utils/formatters';
 
@@ -206,9 +206,9 @@ export default function CrearViajeModal({ visible, onClose }) {
             <View style={styles.chips}>
               {participantes.map(p => (
                 <View key={p.id} style={[styles.chip, { backgroundColor: colors.primary + '20' }]}>
-                  <Text style={{ fontSize: 13, color: colors.primary }}>{p.nombre || p.email}</Text>
+                  <Text style={{ fontSize: 13, color: accentText(dark) }}>{p.nombre || p.email}</Text>
                   <TouchableOpacity onPress={() => setParticipantes(prev => prev.filter(x => x.id !== p.id))}>
-                    <Ionicons name="close-circle" size={16} color={colors.primary} />
+                    <Ionicons name="close-circle" size={16} color={accentText(dark)} />
                   </TouchableOpacity>
                 </View>
               ))}

@@ -190,7 +190,7 @@ export default function NotificationsModal({ visible, onClose, onRefresh, naviga
           </View>
 
           {loading ? (
-            <View style={s.center}><ActivityIndicator color={colors.primary} /></View>
+            <View style={s.center}><ActivityIndicator color={accentText(dark)} /></View>
           ) : (
             <FlatList
               data={combined}
@@ -247,10 +247,10 @@ const styles = (dark) => StyleSheet.create({
     borderColor: dark ? colors.border.dark : colors.border.light
   },
   unreadItem: {
-    borderColor: colors.primary,
+    borderColor: accentText(dark),
   },
   pendienteItem: {
-    borderColor: colors.primary,
+    borderColor: accentText(dark),
     borderWidth: 1.5,
   },
   itemHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4, gap: spacing.sm },

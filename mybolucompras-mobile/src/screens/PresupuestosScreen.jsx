@@ -11,7 +11,7 @@ import { useConfiguracionMutations } from '../hooks/mutations/useConfiguracionMu
 import { getGastosMes, getCostoMes } from '../utils/proyeccion';
 import { estadoPresupuesto, gastoEtiquetaArs, conPresupuesto } from '../utils/presupuestos';
 import { fmt0 } from '../components/EtiquetaRanking';
-import { colors, spacing, radius, typography, fonts } from '../constants/theme';
+import { colors, spacing, radius, typography, fonts, accentText } from '../constants/theme';
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const numStr = (t) => Number(String(t).replace(/\./g, '').replace(',', '.')) || 0;
@@ -160,7 +160,7 @@ export default function PresupuestosScreen() {
             <View style={[s.grab, { backgroundColor: border }]} />
             <Text style={[s.sheetTitle, { color: text }]}>{edit?.nombre === null ? 'Tope mensual' : edit?.nombre}</Text>
             <Text style={[s.hint, { color: text2 }]}>Gastaste {fmt0(gastadoEdit)} en {MESES[mesSel.mes].toLowerCase()}. Los USD se convierten a ARS.</Text>
-            <View style={[s.inputWrap, { borderColor: colors.primary, backgroundColor: dark ? '#0D2A1B' : '#E8F1EA' }]}>
+            <View style={[s.inputWrap, { borderColor: accentText(dark), backgroundColor: dark ? '#0D2A1B' : '#E8F1EA' }]}>
               <Text style={[s.inputPre, { color: text2 }]}>$</Text>
               <TextInput
                 style={[s.input, { color: text }]}

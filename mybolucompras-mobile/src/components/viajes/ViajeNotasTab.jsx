@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { viajeNotasService } from '../../services/viajeNotasService';
 import { useViajeNotas } from '../../hooks/queries/useViajeNotas';
 import { useViajeNotasMutations } from '../../hooks/mutations/useViajeNotasMutations';
-import { colors, spacing, radius, typography } from '../../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../../constants/theme';
 
 const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6', '#EC4899'];
 
@@ -75,7 +75,7 @@ export default function ViajeNotasTab({ viaje, dark }) {
       <Text style={[styles.sectionLabel, { color: subtextColor }]}>{title}</Text>
       {activo && (
         <TouchableOpacity onPress={onAdd}>
-          <Ionicons name="add-circle-outline" size={22} color={colors.primary} />
+          <Ionicons name="add-circle-outline" size={22} color={accentText(dark)} />
         </TouchableOpacity>
       )}
     </View>
@@ -84,7 +84,7 @@ export default function ViajeNotasTab({ viaje, dark }) {
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: bg }}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={accentText(dark)} />
       </View>
     );
   }

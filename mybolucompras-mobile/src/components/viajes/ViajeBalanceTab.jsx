@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { viajeGastosService } from '../../services/viajeGastosService';
-import { colors, spacing, typography } from '../../constants/theme';
+import { colors, spacing, typography, accentText } from '../../constants/theme';
 import { formatMontoEuropeo } from '../../utils/formatters';
 import RegistrarPagoModal from './RegistrarPagoModal';
 
@@ -39,7 +39,7 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
     <ScrollView
       style={{ flex: 1, backgroundColor: bg }}
       contentContainerStyle={{ padding: spacing.md, paddingBottom: 40 }}
-      refreshControl={<RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
+      refreshControl={<RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={accentText(dark)} colors={[accentText(dark)]} />}
     >
       {/* ── TRANSFERENCIAS PENDIENTES ── */}
       {liquidacion.length > 0 && (
@@ -92,7 +92,7 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
       {/* ── TODO SALDADO ── */}
       {liquidacion.length === 0 && porPersona.length > 0 && (
         <View style={[styles.card, { backgroundColor: surfaceBg, borderColor, alignItems: 'center', padding: spacing.lg }]}>
-          <Ionicons name="checkmark-circle-outline" size={32} color={colors.success} />
+          <Ionicons name="checkmark-circle-outline" size={32} color={accentText(dark)} />
           <Text style={[styles.sub, { color: subtextColor, marginTop: 8 }]}>Todo está saldado</Text>
         </View>
       )}
@@ -110,7 +110,7 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
               </View>
               <Text style={[styles.nombre, { color: textColor, flex: 1 }]} numberOfLines={1}>{p.nombre}</Text>
               <Text style={[styles.neto, {
-                color: netoPositive ? colors.positive : p.neto < 0 ? colors.negative : subtextColor,
+                color: netoPositive ? accentText(dark) : p.neto < 0 ? colors.negative : subtextColor,
               }]}>
                 {netoPositive ? '+$' : p.neto < 0 ? '-$' : '$'}{formatMontoEuropeo(Math.abs(p.neto))}
               </Text>

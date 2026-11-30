@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing, radius, typography } from '../../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../../constants/theme';
 
 const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6', '#EC4899'];
 
@@ -51,7 +51,7 @@ export default function ParticipantesPicker({ visible, onClose, participantes, s
                   <Ionicons
                     name={checked ? 'checkmark-circle' : 'ellipse-outline'}
                     size={22}
-                    color={checked ? colors.primary : '#B7D3C2'}
+                    color={checked ? accentText(dark) : '#B7D3C2'}
                   />
                 </TouchableOpacity>
               );

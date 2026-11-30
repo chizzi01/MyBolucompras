@@ -11,7 +11,7 @@ import { useAuth } from '../context/AuthContext';
 import { useConfiguracion } from '../hooks/queries/useConfiguracion';
 import { useConfiguracionMutations } from '../hooks/mutations/useConfiguracionMutations';
 import { useTheme } from '../context/ThemeContext';
-import { colors, spacing, radius, typography } from '../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../constants/theme';
 import { MONEDAS, BANCOS, MEDIOS_DE_PAGO } from '../constants/catalogos';
 import { sumarDiasHabiles } from '../utils/cuotas';
 import { toISODate } from '../utils/formatters';
@@ -138,7 +138,7 @@ export default function OnboardingFlow() {
           <Text style={s.label}>Cierre</Text>
           <TouchableOpacity style={s.dateField} onPress={() => setShowCierre(true)}>
             <Text style={s.dateText}>{formatDateToDisplay(cierreDate)}</Text>
-            <Ionicons name="calendar-outline" size={20} color={colors.primary} />
+            <Ionicons name="calendar-outline" size={20} color={accentText(dark)} />
           </TouchableOpacity>
           {showCierre && (
             <DateTimePicker
@@ -262,7 +262,7 @@ export default function OnboardingFlow() {
       content: (
         <View style={s.stepContent}>
           <View style={s.bioCard}>
-            <Ionicons name="finger-print" size={48} color={colors.primary} />
+            <Ionicons name="finger-print" size={48} color={accentText(dark)} />
             <Text style={s.bioText}>
               {biometricAvailable 
                 ? 'Tu dispositivo soporta biometría.' 
@@ -315,7 +315,7 @@ export default function OnboardingFlow() {
                 step === 3 ? 'card-outline' :
                 'lock-closed-outline'
               }
-              size={60} color={colors.primary}
+              size={60} color={accentText(dark)}
             />
           </View>
 
@@ -378,15 +378,15 @@ const styles = (dark) => StyleSheet.create({
   primaryBtnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   monedaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginBottom: spacing.lg },
   monedaItem: { flex: 1, minWidth: '45%', padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, alignItems: 'center', backgroundColor: dark ? '#08261A' : '#F7F9F7' },
-  monedaItemActive: { borderColor: colors.primary, backgroundColor: colors.primary + '10' },
+  monedaItemActive: { borderColor: accentText(dark), backgroundColor: colors.primary + '10' },
   monedaSimbolo: { fontSize: 24, fontWeight: '700', color: dark ? colors.text.dark : colors.text.light },
   monedaNombre: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, marginTop: 4 },
-  monedaTextActive: { color: colors.primary },
+  monedaTextActive: { color: accentText(dark) },
   selectionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
   selectionItem: { flex: 1, minWidth: '45%', paddingVertical: 12, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, alignItems: 'center', backgroundColor: dark ? '#08261A' : '#F7F9F7' },
-  selectionItemActive: { borderColor: colors.primary, backgroundColor: colors.primary + '10' },
+  selectionItemActive: { borderColor: accentText(dark), backgroundColor: colors.primary + '10' },
   selectionText: { ...typography.body, color: dark ? colors.text.dark : colors.text.light, fontWeight: '500' },
-  selectionTextActive: { color: colors.primary, fontWeight: '700' },
+  selectionTextActive: { color: accentText(dark), fontWeight: '700' },
   row: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
   themeRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
   themeBtn: {

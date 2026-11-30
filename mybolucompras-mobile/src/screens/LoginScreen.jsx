@@ -7,7 +7,7 @@ import { useModal } from '../hooks/useModal';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { colors, spacing, radius, typography } from '../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../constants/theme';
 
 function getPasswordStrength(password) {
   if (!password) return null;
@@ -189,7 +189,7 @@ export default function LoginScreen() {
             <View style={s.verifyCard}>
               {/* Envelope icon */}
               <View style={s.verifyIconWrap}>
-                <Ionicons name="mail-unread-outline" size={32} color={colors.primary} />
+                <Ionicons name="mail-unread-outline" size={32} color={accentText(dark)} />
               </View>
 
               <Text style={s.verifyTitle}>Verificá tu cuenta</Text>
@@ -240,7 +240,7 @@ export default function LoginScreen() {
                 {canResend ? (
                   <TouchableOpacity onPress={handleResend} disabled={resending}>
                     {resending ? (
-                      <ActivityIndicator size="small" color={colors.primary} />
+                      <ActivityIndicator size="small" color={accentText(dark)} />
                     ) : (
                       <Text style={s.resendBtn}>Reenviar código</Text>
                     )}
@@ -257,7 +257,7 @@ export default function LoginScreen() {
                 style={s.backLink}
                 onPress={() => { setOtp(''); setOtpError(''); setMode('register'); }}
               >
-                <Ionicons name="arrow-back-outline" size={14} color={colors.primary} />
+                <Ionicons name="arrow-back-outline" size={14} color={accentText(dark)} />
                 <Text style={s.backLinkText}>Volver al registro</Text>
               </TouchableOpacity>
             </View>
@@ -449,7 +449,7 @@ const styles = (dark) => StyleSheet.create({
   appName: {
     fontSize: 28,
     fontWeight: '800',
-    color: colors.primary,
+    color: accentText(dark),
     letterSpacing: -0.5,
   },
   subtitle: {
@@ -517,7 +517,7 @@ const styles = (dark) => StyleSheet.create({
     lineHeight: 22,
   },
   verifyEmail: {
-    color: colors.primary,
+    color: accentText(dark),
     fontWeight: '600',
   },
   otpInput: {
@@ -553,7 +553,7 @@ const styles = (dark) => StyleSheet.create({
     color: dark ? colors.textSecondary.dark : colors.textSecondary.light,
   },
   resendBtn: {
-    color: colors.primary,
+    color: accentText(dark),
     fontWeight: '700',
     fontSize: 15,
     paddingVertical: 4,
@@ -570,7 +570,7 @@ const styles = (dark) => StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   backLinkText: {
-    color: colors.primary,
+    color: accentText(dark),
     fontWeight: '600',
     fontSize: 14,
   },
@@ -684,6 +684,6 @@ const styles = (dark) => StyleSheet.create({
   },
   switchText: {
     ...typography.body,
-    color: colors.primary,
+    color: accentText(dark),
   },
 });

@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { useViajeMutations } from '../../hooks/mutations/useViajeMutations';
-import { colors, spacing, radius, typography } from '../../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../../constants/theme';
 import CerrarViajeModal from './CerrarViajeModal';
 import ImagenGaleriaModal from './ImagenGaleriaModal';
 import EliminarViajeModal from './EliminarViajeModal';
@@ -47,7 +47,7 @@ export default function ViajeOpcionesSheet({ visible, onClose, viaje, gastos, on
       activeOpacity={0.7}
     >
       <View style={[styles.optionIcon, { backgroundColor: (color || colors.primary) + '20' }]}>
-        <Ionicons name={icon} size={20} color={color || colors.primary} />
+        <Ionicons name={icon} size={20} color={color || accentText(dark)} />
       </View>
       <Text style={[styles.optionLabel, { color: textColor }]}>{label}</Text>
       <Ionicons name="chevron-forward" size={16} color={subtextColor} />

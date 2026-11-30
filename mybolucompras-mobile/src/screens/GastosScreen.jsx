@@ -239,7 +239,7 @@ export default function GastosScreen({ navigation }) {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor={colors.primary}
+              tintColor={accentText(dark)}
               colors={[colors.primary]}
             />
           }

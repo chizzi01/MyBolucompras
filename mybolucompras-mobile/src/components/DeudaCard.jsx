@@ -31,7 +31,7 @@ const DeudaCard = memo(function DeudaCard({ deuda, mydata, onMarkPaid, onDelete,
 
   const actions = [
     onRecordar && { key: 'recordar', color: colors.warning, icon: 'notifications-outline', label: 'Recordar', fn: onRecordar },
-    onMarkPaid && { key: 'paid', color: colors.positive, icon: 'checkmark-circle', label: 'Pagada', fn: onMarkPaid },
+    onMarkPaid && { key: 'paid', color: accentText(dark), icon: 'checkmark-circle', label: 'Pagada', fn: onMarkPaid },
     { key: 'delete', color: colors.negative, icon: 'trash-outline', label: 'Eliminar', fn: onDelete },
   ].filter(Boolean);
 
@@ -92,7 +92,7 @@ const DeudaCard = memo(function DeudaCard({ deuda, mydata, onMarkPaid, onDelete,
   if (deuda.pagado) {
     estado = {
       txt: deuda.fechaPago ? `${deuda.esAcreedor ? 'Cobrado' : 'Pagado'} el ${formatFechaCorta(deuda.fechaPago)}` : 'Pagada',
-      color: colors.positive, icon: 'checkmark-circle-outline',
+      color: accentText(dark), icon: 'checkmark-circle-outline',
     };
   } else if (!entraEsteMes) {
     estado = { txt: 'Empieza el mes próximo', color: colors.warning, icon: 'time-outline' };
@@ -200,7 +200,7 @@ const styles = (dark, isPaid) => {
     pagarBtn: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
       marginTop: spacing.sm, height: 36, borderRadius: radius.md,
-      borderWidth: 1, borderColor: colors.positive,
+      borderWidth: 1, borderColor: accentText(dark),
     },
     pagarBtnText: { fontSize: 13, fontFamily: fonts.bold, color: dark ? colors.positiveText.dark : colors.positiveText.light },
     actionsContainer: {

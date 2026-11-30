@@ -6,7 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useConfiguracion } from '../hooks/queries/useConfiguracion';
 import { useConfiguracionMutations } from '../hooks/mutations/useConfiguracionMutations';
 import { navigate } from '../navigation/navigationRef';
-import { colors, spacing, radius, typography } from '../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../constants/theme';
 
 const SWITCH_WIDTH = 68;
 const SWITCH_HEIGHT = 36;
@@ -51,7 +51,7 @@ function TravelSwitch({ value, onValueChange, disabled, dark }) {
         ]}
       >
         <Animated.View style={{ transform: [{ rotate: iconRotate }] }}>
-          <Ionicons name="airplane" size={15} color={value ? colors.primary : (dark ? '#6F8F7E' : '#6F8F7E')} />
+          <Ionicons name="airplane" size={15} color={value ? accentText(dark) : (dark ? '#6F8F7E' : '#6F8F7E')} />
         </Animated.View>
       </Animated.View>
     </TouchableOpacity>
@@ -281,7 +281,7 @@ const styles = (dark) => StyleSheet.create({
     marginBottom: spacing.lg,
   },
   switchRowActive: {
-    borderColor: colors.primary,
+    borderColor: accentText(dark),
     backgroundColor: dark ? `${colors.primary}22` : `${colors.primary}12`,
   },
   switchLabel: {

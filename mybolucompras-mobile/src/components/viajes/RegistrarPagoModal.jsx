@@ -7,7 +7,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { viajePagosService } from '../../services/viajePagosService';
-import { colors, spacing, radius, typography } from '../../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../../constants/theme';
 import { formatMontoEuropeo } from '../../utils/formatters';
 
 export default function RegistrarPagoModal({ visible, onClose, onSuccess, viaje, transaccion, dark }) {
@@ -57,7 +57,7 @@ export default function RegistrarPagoModal({ visible, onClose, onSuccess, viaje,
           <Text style={[styles.sub, { color: subtextColor }]}>
             {transaccion.deNombre} → {transaccion.haciaNombre}
           </Text>
-          <Text style={[styles.deuda, { color: dark ? colors.primaryLight : colors.text.light }]}>
+          <Text style={[styles.deuda, { color: dark ? accentText(dark) : colors.text.light }]}>
             Deuda total: ${formatMontoEuropeo(transaccion.monto)}
           </Text>
 

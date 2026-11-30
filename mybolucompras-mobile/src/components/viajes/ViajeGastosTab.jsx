@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, RefreshControl, Animated, PanResponder } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius, typography } from '../../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../../constants/theme';
 import { formatMontoEuropeo } from '../../utils/formatters';
 import { useViajeGastoMutations } from '../../hooks/mutations/useViajeGastoMutations';
 import { useModal } from '../../hooks/useModal';
@@ -124,7 +124,7 @@ function SwipeableGastoRow({ g, activo, surfaceBg, textColor, subtextColor, bord
           <View style={{ alignItems: 'flex-end' }}>
             <Text style={[styles.monto, { color: textColor }]}>${formatMontoEuropeo(g.precio)}</Text>
             {g.modoSplit !== 'solo' && n > 1 && (
-              <Text style={styles.ppp}>${formatMontoEuropeo(g.precio / n)} c/u</Text>
+              <Text style={[styles.ppp, { color: accentText(dark) }]}>${formatMontoEuropeo(g.precio / n)} c/u</Text>
             )}
           </View>
         </View>
@@ -195,7 +195,7 @@ export default function ViajeGastosTab({ viaje, gastos, onGastoAdded, participan
         keyExtractor={item => item.key}
         renderItem={renderItem}
         contentContainerStyle={{ padding: spacing.md, paddingBottom: 100 }}
-        refreshControl={<RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
+        refreshControl={<RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={accentText(dark)} colors={[accentText(dark)]} />}
         ListEmptyComponent={
           <View style={styles.empty}>
             <Ionicons name="cash-outline" size={40} color={subtextColor} />

@@ -8,7 +8,7 @@ import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/nativ
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../context/ThemeContext';
 import { useViajeDetalle } from '../hooks/queries/useViajeDetalle';
-import { colors } from '../constants/theme';
+import { colors, accentText } from '../constants/theme';
 import { formatMontoEuropeo, formatRangoFechas } from '../utils/formatters';
 import ViajeGastosTab from '../components/viajes/ViajeGastosTab';
 import ViajeBalanceTab from '../components/viajes/ViajeBalanceTab';
@@ -53,7 +53,7 @@ export default function ViajeDetailScreen() {
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: dark ? colors.background.dark : colors.background.light }}>
-        <ActivityIndicator color={colors.primary} size="large" />
+        <ActivityIndicator color={accentText(dark)} size="large" />
       </View>
     );
   }

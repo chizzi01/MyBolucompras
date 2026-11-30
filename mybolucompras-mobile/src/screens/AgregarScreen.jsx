@@ -492,7 +492,7 @@ export default function AgregarScreen() {
         {/* Viaje Banner — Case 0: loading state */}
         {routeViajeId && !routeViaje && (
           <View style={[s.viajeBanner, { borderColor: dark ? colors.border.dark : colors.border.light }]}>
-            <ActivityIndicator size="small" color={colors.primary} />
+            <ActivityIndicator size="small" color={accentText(dark)} />
             <Text style={[s.viajeBannerSub, { color: dark ? colors.textSecondary.dark : colors.textSecondary.light, marginLeft: spacing.sm }]}>
               Cargando viaje...
             </Text>
@@ -759,7 +759,7 @@ export default function AgregarScreen() {
       {isScanning && (
         <View style={s.scanOverlay}>
           <View style={s.scanOverlayCard}>
-            <ActivityIndicator color={colors.primary} size="large" />
+            <ActivityIndicator color={accentText(dark)} size="large" />
             <Text style={s.scanOverlayText}>Analizando ticket...</Text>
           </View>
         </View>
@@ -1245,7 +1245,7 @@ const styles = (dark) => StyleSheet.create({
   },
   tipoBtnActive: {
     backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    borderColor: accentText(dark),
   },
   tipoBtnText: {
     ...typography.bodyMed,
@@ -1305,7 +1305,7 @@ const styles = (dark) => StyleSheet.create({
   },
   cuotasPillActive: {
     backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    borderColor: accentText(dark),
   },
   bulkFieldRow: {
     flexDirection: 'row',
@@ -1360,7 +1360,7 @@ const styles = (dark) => StyleSheet.create({
   },
   dateModalDone: {
     ...typography.bodyMed,
-    color: colors.primary,
+    color: accentText(dark),
     fontWeight: '600',
   },
   bulkOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
@@ -1415,7 +1415,7 @@ const styles = (dark) => StyleSheet.create({
     width: 18, height: 18, borderRadius: 9, borderWidth: 2,
     borderColor: '#B7D3C2', alignItems: 'center', justifyContent: 'center',
   },
-  radioActive: { borderColor: colors.primary },
+  radioActive: { borderColor: accentText(dark) },
   radioDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
   radioText: { ...typography.body },
 });

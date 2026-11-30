@@ -13,7 +13,7 @@ import { useConfiguracionMutations } from '../hooks/mutations/useConfiguracionMu
 import { useViajes } from '../hooks/queries/useViajes';
 import { useTheme } from '../context/ThemeContext';
 import { navigate } from '../navigation/navigationRef';
-import { colors, spacing, radius, typography } from '../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../constants/theme';
 import { formatARS, toISODate } from '../utils/formatters';
 import { addMonths } from '../utils/cuotas';
 import { BANCOS, MEDIOS_DE_PAGO, MONEDAS, ETIQUETA_ICON_DEFAULT } from '../constants/catalogos';
@@ -365,7 +365,7 @@ export default function ConfiguracionScreen({ navigation }) {
                     <Text style={[s.dropdownItemText, monedaPreferida === m.codigo && s.dropdownItemTextActive]}>
                       {m.simbolo}  {m.nombre} ({m.codigo})
                     </Text>
-                    {monedaPreferida === m.codigo && <Ionicons name="checkmark" size={16} color={colors.primary} />}
+                    {monedaPreferida === m.codigo && <Ionicons name="checkmark" size={16} color={accentText(dark)} />}
                   </TouchableOpacity>
                 ))}
               </View>
@@ -567,7 +567,7 @@ export default function ConfiguracionScreen({ navigation }) {
           <View style={s.card}>
             <View style={s.bioRow}>
               <View style={s.bioInfo}>
-                <Ionicons name="finger-print" size={22} color={biometricEnabled ? colors.primary : (dark ? '#4F6F5E' : '#6F8F7E')} />
+                <Ionicons name="finger-print" size={22} color={biometricEnabled ? accentText(dark) : (dark ? '#4F6F5E' : '#6F8F7E')} />
                 <View style={{ flex: 1 }}>
                   <Text style={s.bioTitle}>Huella / Face ID</Text>
                   <Text style={s.bioSub}>
@@ -597,7 +597,7 @@ export default function ConfiguracionScreen({ navigation }) {
                   <Ionicons
                     name="notifications-outline"
                     size={22}
-                    color={deteccionAutomaticaActiva ? colors.primary : (dark ? '#4F6F5E' : '#6F8F7E')}
+                    color={deteccionAutomaticaActiva ? accentText(dark) : (dark ? '#4F6F5E' : '#6F8F7E')}
                   />
                   <View style={{ flex: 1 }}>
                     <Text style={s.bioTitle}>Detectar compras automáticamente</Text>
@@ -615,7 +615,7 @@ export default function ConfiguracionScreen({ navigation }) {
               </View>
               {deteccionAutomaticaActiva && !bateriaOk && (
                 <TouchableOpacity onPress={() => notificationListenerBridge.pedirIgnorarOptimizacionBateria()}>
-                  <Text style={[s.bioSub, { color: colors.primary, marginTop: 8 }]}>
+                  <Text style={[s.bioSub, { color: accentText(dark), marginTop: 8 }]}>
                     El sistema puede frenar la detección con la app cerrada. Tocá para excluirla del ahorro de batería.
                   </Text>
                 </TouchableOpacity>
@@ -629,7 +629,7 @@ export default function ConfiguracionScreen({ navigation }) {
           <View style={s.card}>
             <View style={s.bioRow}>
               <View style={s.bioInfo}>
-                <Ionicons name="airplane-outline" size={22} color={(mydata.modoViajeActivo || viajeParaActivar) ? colors.primary : (dark ? '#4F6F5E' : '#6F8F7E')} />
+                <Ionicons name="airplane-outline" size={22} color={(mydata.modoViajeActivo || viajeParaActivar) ? accentText(dark) : (dark ? '#4F6F5E' : '#6F8F7E')} />
                 <View style={{ flex: 1 }}>
                   <Text style={s.bioTitle}>Modo Viaje</Text>
                   <Text style={s.bioSub}>{modoViajeSubtitle}</Text>
@@ -704,7 +704,7 @@ const styles = (dark) => StyleSheet.create({
     marginBottom: spacing.sm,
   },
   cardLabel: { ...typography.body, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, marginBottom: spacing.sm },
-  fondosValue: { color: colors.accent, fontWeight: '700' },
+  fondosValue: { color: accentText(dark), fontWeight: '700' },
   hint: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, marginBottom: spacing.sm, fontStyle: 'italic' },
   input: {
     backgroundColor: dark ? '#08261A' : '#F7F9F7',
@@ -755,7 +755,7 @@ const styles = (dark) => StyleSheet.create({
   dropdownItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.md, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: dark ? colors.border.dark : colors.border.light },
   dropdownItemActive: { backgroundColor: dark ? '#0F3826' : '#E4EEE6' },
   dropdownItemText: { ...typography.body, color: dark ? colors.text.dark : colors.text.light },
-  dropdownItemTextActive: { color: colors.primary, fontWeight: '600' },
+  dropdownItemTextActive: { color: accentText(dark), fontWeight: '600' },
   // Etiquetas
   tagsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tagChip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: 6 },

@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
-import { colors, radius, spacing, typography } from '../constants/theme';
+import { colors, radius, spacing, typography, accentText } from '../constants/theme';
 
 const TYPE_CONFIG = {
   success: { icon: 'checkmark-circle', color: '#10B981', bg: 'rgba(16,185,129,0.13)', closeText: 'Entendido' },
@@ -50,7 +50,7 @@ export default function AppModal({
                     <Ionicons
                       name={action.icon}
                       size={20}
-                      color={action.danger ? '#EF4444' : colors.primary}
+                      color={action.danger ? '#EF4444' : accentText(dark)}
                     />
                   </View>
                 )}
@@ -85,7 +85,7 @@ export default function AppModal({
       <View style={s.backdrop}>
         <View style={s.card}>
           <View style={[s.iconCircle, { backgroundColor: cfg.bg }]}>
-            <Ionicons name={cfg.icon} size={46} color={cfg.color} />
+            <Ionicons name={cfg.icon} size={46} color={cfg.color === colors.primary ? accentText(dark) : cfg.color} />
           </View>
 
           <Text style={[s.title, autoClose && !message && { marginBottom: 0 }]}>{title}</Text>

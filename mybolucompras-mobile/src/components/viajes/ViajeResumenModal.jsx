@@ -10,7 +10,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useViajeDetalle } from '../../hooks/queries/useViajeDetalle';
 import { viajeGastosService } from '../../services/viajeGastosService';
 import { formatMontoEuropeo } from '../../utils/formatters';
-import { colors, spacing, radius, typography } from '../../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../../constants/theme';
 
 const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6', '#EC4899'];
 
@@ -77,7 +77,7 @@ export default function ViajeResumenModal({ viaje, visible, onClose }) {
 
           {loading ? (
             <View style={s.loadingContainer}>
-              <ActivityIndicator color={colors.primary} size="large" />
+              <ActivityIndicator color={accentText(dark)} size="large" />
             </View>
           ) : (
             <ScrollView
