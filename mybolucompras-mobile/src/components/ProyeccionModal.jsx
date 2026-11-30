@@ -1,5 +1,6 @@
 import React from 'react';
 import { Modal, View, Text, ScrollView, TouchableOpacity, StyleSheet, TouchableWithoutFeedback } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { formatPrecioEuropeo } from '../utils/formatters';
 import { getCostoMes } from '../utils/proyeccion';
@@ -14,6 +15,7 @@ const MESES = [
 export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata }) {
   const { dark } = useTheme();
   const s = styles(dark);
+  const insets = useSafeAreaInsets();
 
   const monedas = [...new Set(gastos.map(g => g.moneda || 'ARS'))].sort();
 
@@ -29,7 +31,12 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata 
             Desglose · {MESES[mes.mes]} {mes.anio}
           </Text>
 
-          <ScrollView style={{ flexShrink: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
+          <ScrollView
+            style={{ flexGrow: 0, flexShrink: 1 }}
+            nestedScrollEnabled
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[s.scrollContent, { paddingBottom: spacing.lg + insets.bottom }]}
+          >
             {gastos.length === 0 ? (
               <Text style={s.empty}>Sin gastos proyectados para este mes.</Text>
             ) : (
@@ -184,7 +191,6 @@ const styles = (dark) => StyleSheet.create({
     backgroundColor: dark ? colors.surface.dark : '#fff',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    paddingBottom: 34,
     borderWidth: 1,
     borderBottomWidth: 0,
     borderColor: dark ? colors.border.dark : colors.border.light,
