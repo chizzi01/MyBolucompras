@@ -12,7 +12,7 @@ const MESES = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ];
 
-export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata, titulo }) {
+export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata, titulo, porEtiqueta }) {
   const { dark } = useTheme();
   const s = styles(dark);
   const insets = useSafeAreaInsets();
@@ -52,6 +52,11 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata,
                 );
                 const total = gastosMon.reduce((sum, g) => sum + getCostoMes(g, mydata, mes), 0);
                 const totalFijo = fijos.reduce((sum, g) => sum + getCostoMes(g, mydata, mes), 0);
+                const mapa = {};
+                gastosMon.forEach(g => { (mapa[g.etiqueta || 'Sin etiqueta'] ||= []).push(g); });
+                const grupos = Object.entries(mapa)
+                  .map(([n, it]) => [n, it, it.reduce((sum, g) => sum + getCostoMes(g, mydata, mes), 0)])
+                  .sort((a, b) => b[2] - a[2]);
                 const totalVariable = [...cuotas, ...otros].reduce((sum, g) => sum + getCostoMes(g, mydata, mes), 0);
 
                 return (
@@ -61,7 +66,16 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata,
                       <Text style={s.currencyTotal}>{formatPrecioEuropeo(total, moneda)}</Text>
                     </View>
 
-                    {cuotas.length > 0 && (
+                    {porEtiqueta && grupos.map(([nombre, items, sub]) => (
+                      <React.Fragment key={nombre}>
+                        <Text style={s.groupLabel}>{nombre} · {formatPrecioEuropeo(sub, moneda)}</Text>
+                        {items.map(g => (
+                          <ExpenseRow key={g.id} gasto={g} mes={mes} mydata={mydata} dark={dark} />
+                        ))}
+                      </React.Fragment>
+                    ))}
+
+                    {!porEtiqueta && cuotas.length > 0 && (
                       <>
                         <Text style={s.groupLabel}>Cuotas</Text>
                         {cuotas.map(g => (
@@ -70,7 +84,7 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata,
                       </>
                     )}
 
-                    {fijos.length > 0 && (
+                    {!porEtiqueta && fijos.length > 0 && (
                       <>
                         <Text style={s.groupLabel}>Fijos</Text>
                         {fijos.map(g => (
@@ -79,7 +93,7 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata,
                       </>
                     )}
 
-                    {otros.length > 0 && (
+                    {!porEtiqueta && otros.length > 0 && (
                       <>
                         <Text style={s.groupLabel}>Otros</Text>
                         {otros.map(g => (
@@ -89,13 +103,13 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata,
                     )}
 
                     <View style={s.subtotalsRow}>
-                      {totalFijo > 0 && (
+                      {!porEtiqueta && totalFijo > 0 && (
                         <View style={s.subtotalItem}>
                           <Text style={s.subtotalLabel}>Total fijo</Text>
                           <Text style={s.subtotalValue}>{formatPrecioEuropeo(totalFijo, moneda)}</Text>
                         </View>
                       )}
-                      {totalVariable > 0 && (
+                      {!porEtiqueta && totalVariable > 0 && (
                         <View style={s.subtotalItem}>
                           <Text style={s.subtotalLabel}>Total variable</Text>
                           <Text style={s.subtotalValue}>{formatPrecioEuropeo(totalVariable, moneda)}</Text>

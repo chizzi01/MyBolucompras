@@ -456,6 +456,7 @@ export default function DashboardScreen({ navigation }) {
         visible={!!etiqSel}
         onClose={() => setEtiqSel(null)}
         titulo={etiqSel === '__otras' ? 'Otras' : etiqSel}
+        porEtiqueta={etiqSel === '__otras'}
         gastos={stats.gastosMes.filter(g => {
           const e = g.etiqueta || 'Sin etiqueta';
           return (g.moneda || 'ARS') === monedaEtiq && (etiqSel === '__otras' ? !etiqRows.some(r => r.real && r.label === e) : e === etiqSel);
