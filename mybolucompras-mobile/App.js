@@ -148,7 +148,7 @@ function RootNavigator() {
                       name="Agregar"
                       component={AgregarScreen}
                       options={{
-                        animation: 'fade',
+                        animation: 'slide_from_bottom',
                         gestureEnabled: true,
                         gestureDirection: 'vertical',
                       }}

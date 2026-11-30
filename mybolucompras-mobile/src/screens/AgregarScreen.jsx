@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, Platform, Modal, KeyboardAvoidingView,
@@ -10,7 +10,7 @@ import { OPENROUTER_API_KEY } from '../config/keys';
 import { iaDisponible } from '../lib/aiClient';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
-import { LiquidReveal, SaveSuccess } from '../components/anim/AgregarAnim';
+import { SaveSuccess } from '../components/anim/AgregarAnim';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -132,8 +132,6 @@ export default function AgregarScreen() {
   const [takingPhoto, setTakingPhoto] = useState(false);
   const [flash, setFlash] = useState('off');
   const cameraRef = useRef(null);
-  const montoRef = useRef(null);
-  const enfocarMonto = useCallback(() => montoRef.current?.focus(), []); // teclado recién al terminar la animación
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
 
   const MEDIOS_SOLO_DEBITO = ['Efectivo', 'Transferencia'];
@@ -461,7 +459,6 @@ export default function AgregarScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1, backgroundColor: dark ? colors.background.dark : colors.background.light }}
     >
-      <LiquidReveal onDone={enfocarMonto}>
       <SafeAreaView style={s.root} edges={['top']}>
         <ScrollView
           contentContainerStyle={[s.scroll, { paddingBottom: spacing.xl + insets.bottom }]}
@@ -601,7 +598,7 @@ export default function AgregarScreen() {
             placeholderTextColor={dark ? '#245440' : '#D8CBAE'}
             keyboardType="decimal-pad"
             returnKeyType="done"
-            ref={montoRef}
+            autoFocus
           />
         </View>
 
@@ -927,7 +924,6 @@ export default function AgregarScreen() {
 
       {modal}
     </SafeAreaView>
-      </LiquidReveal>
       {saved && <SaveSuccess onDone={saved.irA} />}
     </KeyboardAvoidingView>
   );
