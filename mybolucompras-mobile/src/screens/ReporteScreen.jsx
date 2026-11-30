@@ -325,7 +325,7 @@ export default function ReporteScreen({ navigation }) {
         {etiqRows.length > 0 && (
           <View style={[s.section, { paddingBottom: 4, gap: 4 }]}>
             <Text style={[s.h2, { marginBottom: 4 }]}>Por etiqueta</Text>
-            <EtiquetaRanking rows={etiqRows} total={data.total} moneda={moneda} dark={dark} onPressRow={toggleEtiqueta} />
+            <EtiquetaRanking rows={etiqRows} total={data.total} moneda={moneda} dark={dark} onPressRow={e => e !== '__otras' && toggleEtiqueta(e)} />
           </View>
         )}
 

@@ -40,8 +40,8 @@ export default function EtiquetaRanking({ rows, total, moneda, dark, onPressRow,
     <TouchableOpacity
       key={r.key}
       style={st.row}
-      activeOpacity={onPressRow && r.real ? 0.7 : 1}
-      onPress={() => onPressRow && r.real && onPressRow(r.label)}
+      activeOpacity={onPressRow ? 0.7 : 1}
+      onPress={() => onPressRow && onPressRow(r.real ? r.label : r.key)}
       accessibilityLabel={est
         ? `${r.label}, ${fmt0(b.gastado, moneda)} de ${fmt0(b.monto, moneda)}, ${est.mensaje}`
         : `${r.label}, ${Math.round((r.value / total) * 100)} por ciento, ${fmt0(r.value, moneda)}`}

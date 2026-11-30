@@ -455,8 +455,11 @@ export default function DashboardScreen({ navigation }) {
       <ProyeccionModal
         visible={!!etiqSel}
         onClose={() => setEtiqSel(null)}
-        titulo={etiqSel}
-        gastos={stats.gastosMes.filter(g => (g.etiqueta || 'Sin etiqueta') === etiqSel && (g.moneda || 'ARS') === monedaEtiq)}
+        titulo={etiqSel === '__otras' ? 'Otras' : etiqSel}
+        gastos={stats.gastosMes.filter(g => {
+          const e = g.etiqueta || 'Sin etiqueta';
+          return (g.moneda || 'ARS') === monedaEtiq && (etiqSel === '__otras' ? !etiqRows.some(r => r.real && r.label === e) : e === etiqSel);
+        })}
         mes={mesSel}
         mydata={mydata}
       />
