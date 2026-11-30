@@ -34,8 +34,8 @@ const PLACEMENTS = [
 
 function BackgroundIcons() {
   const { theme } = useTheme();
-  const color   = theme === 'dark' ? '#4C1D95' : '#475569';
-  const opacity = theme === 'dark' ? 0.10 : 0.07;
+  const color   = theme === 'dark' ? '#B8FF94' : '#0F3B27';
+  const opacity = theme === 'dark' ? 0.08 : 0.06;
 
   return (
     <div style={{
