@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, Platform, Modal, KeyboardAvoidingView,
@@ -132,6 +132,8 @@ export default function AgregarScreen() {
   const [takingPhoto, setTakingPhoto] = useState(false);
   const [flash, setFlash] = useState('off');
   const cameraRef = useRef(null);
+  const montoRef = useRef(null);
+  const enfocarMonto = useCallback(() => montoRef.current?.focus(), []); // teclado recién al terminar la animación
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
 
   const MEDIOS_SOLO_DEBITO = ['Efectivo', 'Transferencia'];
@@ -466,7 +468,7 @@ export default function AgregarScreen() {
           showsVerticalScrollIndicator={false}
           keyboardDismissMode="interactive"
         >
-        <EnterIn delay={780}>
+        <EnterIn delay={900}>
         <View style={s.titleRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <TouchableOpacity
@@ -485,7 +487,7 @@ export default function AgregarScreen() {
           </TouchableOpacity>
         </View>
         </EnterIn>
-        <EnterIn delay={880}>
+        <EnterIn delay={980}>
 
         {pendiente && (
           <TouchableOpacity style={s.eliminarPendienteBtn} onPress={handleEliminarRegistroDetectado} activeOpacity={0.7}>
@@ -601,7 +603,7 @@ export default function AgregarScreen() {
             placeholderTextColor={dark ? '#245440' : '#D8CBAE'}
             keyboardType="decimal-pad"
             returnKeyType="done"
-            autoFocus
+            ref={montoRef}
           />
         </View>
 
@@ -928,7 +930,7 @@ export default function AgregarScreen() {
 
       {modal}
     </SafeAreaView>
-      <OpenReveal />
+      <OpenReveal onDone={enfocarMonto} />
       {saved && <SaveSuccess onDone={saved.irA} />}
     </KeyboardAvoidingView>
   );

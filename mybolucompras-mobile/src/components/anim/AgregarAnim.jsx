@@ -8,27 +8,28 @@ import useReduceMotion from './useReduceMotion';
 const out = Easing.out(Easing.cubic);
 
 const CREST = 64;
+const BTN_D = 64;
 
-// Una capa de líquido: cuerpo lima con cresta ondulada arriba y abajo (círculos que se
-// desplazan en loop). Sube de abajo hacia arriba y sale por el techo (1.3s).
-function LiquidLayer({ color, delay, width, height, onEnd }) {
+// Capa de líquido: una gota nace del botón "+" y se expande; detrás sube el cuerpo lima con
+// cresta ondulada arriba y abajo (círculos en loop) desde la altura del botón, cubre la
+// pantalla y sale por arriba. `delay` escalona las capas.
+function LiquidLayer({ color, delay, width, height, cx, cy, onEnd }) {
+  const blob = useRef(new Animated.Value(0)).current;
   const rise = useRef(new Animated.Value(0)).current;
   const wave = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(rise, { toValue: 1, duration: 1300, delay, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(onEnd);
+    Animated.timing(blob, { toValue: 1, duration: 550, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(rise, { toValue: 1, duration: 1000, delay: delay + 220, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(onEnd);
     const l = Animated.loop(Animated.timing(wave, { toValue: 1, duration: 700, easing: Easing.linear, useNativeDriver: true }));
     l.start();
     return () => l.stop();
-  }, [rise, wave, delay, onEnd]);
+  }, [blob, rise, wave, delay, onEnd]);
   const bodyH = height * 1.25;
-  const y0 = height + CREST;
+  const y0 = cy + CREST;
   const y1 = -(bodyH + CREST);
-  const sp = width / 4;       // separación de crestas
+  const sp = width / 4;
   const n = Math.ceil(width / sp) + 4;
-  const circles = Array.from({ length: n }, (_, i) => {
-    const h = i % 2 ? CREST * 0.6 : CREST;   // altura de cada cresta
-    return { h, x: i * sp - sp };
-  });
+  const circles = Array.from({ length: n }, (_, i) => ({ h: i % 2 ? CREST * 0.6 : CREST, x: i * sp - sp }));
   const shift = wave.interpolate({ inputRange: [0, 1], outputRange: [0, -2 * sp] });
   const shiftRev = wave.interpolate({ inputRange: [0, 1], outputRange: [-2 * sp, 0] });
   const row = (isTop, tx) => (
@@ -42,37 +43,51 @@ function LiquidLayer({ color, delay, width, height, onEnd }) {
       })}
     </Animated.View>
   );
+  const kBlob = (width * 1.7) / BTN_D;
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={{ position: 'absolute', left: 0, top: 0, width, height: bodyH,
-        transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [y0, y1] }) }] }}
-    >
-      <View style={{ position: 'absolute', left: 0, top: 0, width, height: bodyH, backgroundColor: color }} />
-      <View style={{ position: 'absolute', left: 0, top: -CREST, width, height: CREST, overflow: 'hidden' }}>{row(true, shift)}</View>
-      <View style={{ position: 'absolute', left: 0, top: bodyH, width, height: CREST, overflow: 'hidden' }}>{row(false, shiftRev)}</View>
-    </Animated.View>
+    <>
+      <Animated.View
+        pointerEvents="none"
+        style={{ position: 'absolute', left: cx - BTN_D / 2, top: cy - BTN_D / 2, width: BTN_D, height: BTN_D, borderRadius: BTN_D / 2, backgroundColor: color,
+          opacity: blob.interpolate({ inputRange: [0, 0.01], outputRange: [0, 1], extrapolate: 'clamp' }),
+          transform: [{ scale: blob.interpolate({ inputRange: [0, 1], outputRange: [0.9, kBlob] }) }] }}
+      />
+      <Animated.View
+        pointerEvents="none"
+        style={{ position: 'absolute', left: 0, top: 0, width, height: bodyH,
+          opacity: rise.interpolate({ inputRange: [0, 0.01], outputRange: [0, 1], extrapolate: 'clamp' }),
+          transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [y0, y1] }) }] }}
+      >
+        <View style={{ position: 'absolute', left: 0, top: 0, width, height: bodyH, backgroundColor: color }} />
+        <View style={{ position: 'absolute', left: 0, top: -CREST, width, height: CREST, overflow: 'hidden' }}>{row(true, shift)}</View>
+        <View style={{ position: 'absolute', left: 0, top: bodyH, width, height: CREST, overflow: 'hidden' }}>{row(false, shiftRev)}</View>
+      </Animated.View>
+    </>
   );
 }
 
-// Apertura "líquido": dos capas lima (oscura adelantada, clara detrás) suben de abajo hacia
-// arriba, cubren la pantalla y salen por arriba revelando el formulario.
-export function OpenReveal() {
+// Apertura "líquido" desde el botón "+": dos capas lima (oscura adelante, clara detrás).
+// Llama onDone al terminar (o de inmediato con reduce-motion) → ahí se abre el teclado.
+export function OpenReveal({ onDone }) {
   const reduce = useReduceMotion();
   const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [done, setDone] = React.useState(false);
   const end = React.useCallback(() => setDone(true), []);
+  useEffect(() => { if (done || reduce) onDone?.(); }, [done, reduce, onDone]);
   if (reduce || done) return null;
+  const cx = width / 2;
+  const cy = height - Math.max(insets.bottom, 14) - 38;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 50, overflow: 'hidden' }]}>
-      <LiquidLayer color="#6FE23F" delay={0} width={width} height={height} />
-      <LiquidLayer color="#92FF5F" delay={130} width={width} height={height} onEnd={end} />
+      <LiquidLayer color="#6FE23F" delay={0} width={width} height={height} cx={cx} cy={cy} />
+      <LiquidLayer color="#92FF5F" delay={130} width={width} height={height} cx={cx} cy={cy} onEnd={end} />
     </View>
   );
 }
 
 // Contenido: aparece justo cuando el líquido cubre todo (~780ms) y el borde inferior lo revela.
-export function EnterIn({ delay = 780, children, style }) {
+export function EnterIn({ delay = 900, children, style }) {
   const reduce = useReduceMotion();
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
