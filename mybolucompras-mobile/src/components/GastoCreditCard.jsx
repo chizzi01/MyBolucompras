@@ -35,13 +35,28 @@ function useDrift(duration, delay = 0, enabled = true) {
   }, [v, duration, delay, enabled]);
   return v;
 }
-function HeroBackdrop({ dark }) {
+function HeroBackdrop({ dark, still }) {
+  const c1 = dark ? 'rgba(196,255,160,0.55)' : 'rgba(146,255,95,0.16)';
+  const c2 = dark ? 'rgba(15,59,39,0.07)' : 'rgba(146,255,95,0.10)';
+  const a = useDrift(5200, 0, !still);
+  const b = useDrift(6800, 600, !still);
+  const mv = (v, x, y, sc) => ({
+    transform: [
+      { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, x] }) },
+      { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, y] }) },
+      { scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, sc] }) },
+    ],
+  });
   return (
-    <LinearGradient
-      colors={dark ? ['#C4FFA0', '#92FF5F', '#6FE23F'] : ['#1F6A46', '#0F3B27', '#0A2A1B']}
-      locations={[0, dark ? 0.42 : 0.48, 1]}
-      start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill}
-    />
+    <>
+      <LinearGradient
+        colors={dark ? ['#C4FFA0', '#92FF5F', '#6FE23F'] : ['#1F6A46', '#0F3B27', '#0A2A1B']}
+        locations={[0, dark ? 0.42 : 0.48, 1]}
+        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill}
+      />
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', right: -60, top: -70, width: 220, height: 220, borderRadius: 110, backgroundColor: c1 }, mv(a, -38, 30, 1.12)]} />
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', right: 30, bottom: -90, width: 190, height: 190, borderRadius: 95, backgroundColor: c2 }, mv(b, 46, -26, 1.18)]} />
+    </>
   );
 }
 
@@ -92,13 +107,13 @@ function Relieve({ dark, still, rings }) {
     loop.start();
     return () => loop.stop();
   }, [still, sweep]);
-  const ringHi = dark ? 'rgba(255,255,255,0.45)' : 'rgba(146,255,95,0.28)';
-  const hi = dark ? 'rgba(255,255,255,0.75)' : 'rgba(146,255,95,0.45)';
+  const ringHi = dark ? 'rgba(15,59,39,0.16)' : 'rgba(146,255,95,0.28)';
+  const hi = dark ? 'rgba(220,255,200,0.85)' : 'rgba(146,255,95,0.45)';
   const lo = dark ? 'rgba(15,59,39,0.28)' : 'rgba(0,0,0,0.45)';
   return (
     <>
       <LinearGradient
-        colors={[dark ? 'rgba(255,255,255,0.38)' : 'rgba(146,255,95,0.16)', 'rgba(255,255,255,0)']}
+        colors={dark ? ['rgba(196,255,160,0.6)', 'rgba(196,255,160,0)'] : ['rgba(146,255,95,0.16)', 'rgba(146,255,95,0)']}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '55%' }}
         pointerEvents="none"
       />
@@ -120,7 +135,7 @@ function Relieve({ dark, still, rings }) {
         }}
       >
         <LinearGradient
-          colors={['rgba(255,255,255,0)', dark ? 'rgba(255,255,255,0.55)' : 'rgba(146,255,95,0.32)', 'rgba(255,255,255,0)']}
+          colors={dark ? ['rgba(196,255,160,0)', 'rgba(196,255,160,0.7)', 'rgba(196,255,160,0)'] : ['rgba(146,255,95,0)', 'rgba(146,255,95,0.32)', 'rgba(146,255,95,0)']}
           start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }}
         />
       </Animated.View>
@@ -153,18 +168,6 @@ function EqBars({ dark, still }) {
         />
       ))}
     </View>
-  );
-}
-
-function EmvChip() {
-  const line = { height: 1, backgroundColor: 'rgba(15,59,39,0.35)' };
-  return (
-    <LinearGradient
-      colors={['#F7F9F7', '#CFF1D2', '#BFF2F0']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-      style={{ width: 38, height: 28, borderRadius: 7, marginBottom: 8, justifyContent: 'space-evenly', paddingHorizontal: 6, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.7)' }}
-    >
-      <View style={line} /><View style={line} /><View style={line} />
-    </LinearGradient>
   );
 }
 
@@ -321,9 +324,7 @@ export default function GastoCreditCard({
   const fgColor2 = dark ? '#0F3B27' : '#92FF5F';
   const subLine = otrasMonedas && otrasMonedas.length > 0
     ? otrasMonedas.map(([m, total]) => `+ ${formatPrecioEuropeo(total, m)}`).join('   ')
-    : disponible != null
-      ? `Disponible ${formatAmountShort(disponible, moneda)}`
-      : `${isHoy ? `Mismo día, ${mesAnteriorLabel}` : `Total ${mesAnteriorLabel}`} ${formatAmountShort(totalComparable, moneda)}`;
+    : null;
 
   const maxValue = Math.max(1, ...(historial || []).map(h => h.total), proyeccion || 0);
   const barWidth = historial && historial.length ? `${100 / historial.length}%` : '16%';
@@ -333,7 +334,7 @@ export default function GastoCreditCard({
       pointerEvents="none"
       style={{
         position: 'absolute', left: cw / 2 - 70, top: ch / 2 - 70, width: 140, height: 140, borderRadius: 70,
-        backgroundColor: dark ? 'rgba(255,255,255,0.28)' : 'rgba(146,255,95,0.16)', opacity: glow,
+        backgroundColor: dark ? 'rgba(196,255,160,0.6)' : 'rgba(146,255,95,0.16)', opacity: glow,
         transform: [
           { translateX: tx.interpolate({ inputRange: [-1, 1], outputRange: [-cw / 2, cw / 2] }) },
           { translateY: ty.interpolate({ inputRange: [-1, 1], outputRange: [-ch / 2, ch / 2] }) },
@@ -362,13 +363,16 @@ export default function GastoCreditCard({
           <Animated.View
             style={[s.face, { transform: [{ perspective: 1000 }, { rotateY: frontRotate }] }]}
           >
-            <HeroBackdrop dark={dark} />
+            <HeroBackdrop dark={dark} still={reduce} />
             <Relieve dark={dark} still={reduce} rings />
             {glowEl}
 
             <View style={s.row1}>
               <Text style={s.brand}>GASTO DEL MES</Text>
-              <EqBars dark={dark} still={reduce} />
+              <View style={s.hint2}>
+                <Ionicons name="sync-outline" size={12} color={heroSec(dark)} />
+                <Text style={s.hint2Text}>Tendencia</Text>
+              </View>
             </View>
 
             <View style={s.row2}>
@@ -379,7 +383,9 @@ export default function GastoCreditCard({
                 <CountUp value={totalActual} moneda={moneda} enabled={!reduce} style={s.amount} />
                 {subLine ? <Text style={s.sub} numberOfLines={1}>{subLine}</Text> : null}
               </View>
-              <EmvChip />
+              <View style={{ marginBottom: 8 }}>
+                <EqBars dark={dark} still={reduce} />
+              </View>
             </View>
 
             <View style={s.row3}>
@@ -391,9 +397,20 @@ export default function GastoCreditCard({
                   <Text style={s.chipText}>{Math.abs(Math.round(deltaPct))}% vs. {mesAnteriorLabel}</Text>
                 </View>
               ) : <View />}
-              <View style={s.hint2}>
-                <Ionicons name="sync-outline" size={12} color={heroSec(dark)} />
-                <Text style={s.hint2Text}>Tendencia</Text>
+              <View style={{ alignItems: 'flex-end' }}>
+                {disponible != null ? (
+                  <>
+                    <Text style={s.metricLbl}>Dinero disponible</Text>
+                    <Text style={[s.metricVal, { fontSize: 16, color: disponible < 0 ? (dark ? '#B83F14' : '#FF7036') : fgColor }]}>
+                      {formatAmountShort(disponible, moneda)}
+                    </Text>
+                  </>
+                ) : (
+                  <>
+                    <Text style={s.metricLbl}>{isHoy ? `Mismo día, ${mesAnteriorLabel}` : `Total ${mesAnteriorLabel}`}</Text>
+                    <Text style={s.metricVal}>{formatAmountShort(totalComparable, moneda)}</Text>
+                  </>
+                )}
               </View>
             </View>
 
@@ -413,7 +430,7 @@ export default function GastoCreditCard({
           <Animated.View
             style={[s.face, { transform: [{ perspective: 1000 }, { rotateY: backRotate }] }]}
           >
-            <HeroBackdrop dark={dark} />
+            <HeroBackdrop dark={dark} still={reduce} />
             <Relieve dark={dark} still={reduce} />
             <View style={s.flipTag}>
               <Ionicons name="sync-outline" size={11} color={heroSec(dark)} />
