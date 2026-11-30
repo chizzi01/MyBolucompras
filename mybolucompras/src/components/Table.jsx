@@ -323,17 +323,6 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                         ))}
                     </div>
 
-                    <div className="bbt-search">
-                        <LuSearch size={15} className="bbt-search-icon" aria-hidden="true" />
-                        <input
-                            type="text"
-                            placeholder="Buscar gasto..."
-                            aria-label="Buscar gasto"
-                            value={filterObject}
-                            onChange={(e) => setFilterObject(e.target.value)}
-                        />
-                    </div>
-
                     <div className="bbt-spacer" />
 
                     <div className="bbt-month">
