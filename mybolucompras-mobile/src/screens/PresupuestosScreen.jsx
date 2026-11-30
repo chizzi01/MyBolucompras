@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Modal, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../context/ThemeContext';
@@ -19,6 +19,7 @@ const numStr = (t) => Number(String(t).replace(/\./g, '').replace(',', '.')) || 
 export default function PresupuestosScreen() {
   const { dark } = useTheme();
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const { gastos } = useGastos();
   const { mydata } = useConfiguracion();
   const { cotizacion } = useCotizacionDolar();
@@ -155,7 +156,7 @@ export default function PresupuestosScreen() {
       <Modal visible={!!edit} transparent animationType="slide" onRequestClose={() => setEdit(null)} statusBarTranslucent>
         <KeyboardAvoidingView style={s.modalRoot} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={() => setEdit(null)} />
-          <View style={[s.sheet, { backgroundColor: dark ? '#123524' : '#fff', borderColor: border }]}>
+          <View style={[s.sheet, { backgroundColor: dark ? '#123524' : '#fff', borderColor: border, paddingBottom: 28 + insets.bottom }]}>
             <View style={[s.grab, { backgroundColor: border }]} />
             <Text style={[s.sheetTitle, { color: text }]}>{edit?.nombre === null ? 'Tope mensual' : edit?.nombre}</Text>
             <Text style={[s.hint, { color: text2 }]}>Gastaste {fmt0(gastadoEdit)} en {MESES[mesSel.mes].toLowerCase()}. Los USD se convierten a ARS.</Text>
