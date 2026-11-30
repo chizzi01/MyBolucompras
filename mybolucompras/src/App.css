@@ -1068,13 +1068,13 @@ a {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 2px 12px rgba(92, 168, 255, 0.2);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--color-primary) 20%, transparent);
   transition: all 0.3s ease;
   height: 100%;
 }
 
 .glass-filter-input:hover {
-  box-shadow: 0 4px 18px rgba(92, 168, 255, 0.3);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--color-primary) 30%, transparent);
   transform: scale(1.02);
 }
 
@@ -1192,7 +1192,7 @@ a {
 }
 
 .demo tr:hover td {
-  background: rgba(140, 82, 255, 0.2);
+  background: color-mix(in srgb, var(--color-primary) 20%, transparent);
   transform: scale(1.01);
   transition: all 0.2s ease;
   cursor: pointer;
@@ -1931,14 +1931,14 @@ input:checked+.slider:before {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 15px rgba(92, 168, 255, 0.4);
+  box-shadow: 0 6px 15px color-mix(in srgb, var(--color-primary) 40%, transparent);
   backdrop-filter: blur(6px);
   transition: all 0.3s ease;
 }
 
 .dropbtnFilter:hover {
   transform: scale(1.08);
-  box-shadow: 0 8px 20px rgba(92, 168, 255, 0.6);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-primary) 60%, transparent);
   background: linear-gradient(135deg, #6eb7ff, #289bff);
 }
 
@@ -1956,7 +1956,7 @@ input:checked+.slider:before {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(163, 93, 255, 0.5);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 50%, transparent);
 }
 
 .filterClose {
@@ -2874,14 +2874,14 @@ a { color: var(--color-primary); }
 .verticalBtnSwitch-text.iluminate{
   color: var(--color-primary) !important;
   font-weight: 700;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-primary) 70%, transparent)) drop-shadow(0 0 14px rgba(139,92,246,0.45)) !important;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-primary) 70%, transparent)) drop-shadow(0 0 14px color-mix(in srgb, var(--color-primary) 45%, transparent)) !important;
 }
 .buttonSwitch-text               { color: var(--color-text-muted) !important; }
 .button-text                     { color: var(--color-text-muted) !important; font-size: 10px; }
 .iluminate {
   color: var(--color-primary) !important;
   font-weight: 700;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-primary) 70%, transparent)) drop-shadow(0 0 14px rgba(139,92,246,0.45)) !important;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-primary) 70%, transparent)) drop-shadow(0 0 14px color-mix(in srgb, var(--color-primary) 45%, transparent)) !important;
 }
 
 /* ---- DROPDOWN BOTÓN PRINCIPAL (+) ---- */
@@ -2918,7 +2918,7 @@ a { color: var(--color-primary); }
   box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 35%, transparent) !important;
   border: none !important;
 }
-.dropbtnFilter:hover { background: linear-gradient(135deg,var(--color-primary-dark),#3730A3) !important; transform: scale(1.08) !important; }
+.dropbtnFilter:hover { background: linear-gradient(135deg,var(--color-primary-dark),var(--color-primary-dark)) !important; transform: scale(1.08) !important; }
 
 /* ---- PANEL DE FILTROS ---- */
 .filter-container {
@@ -3030,7 +3030,7 @@ button:hover { box-shadow: none; }
 /* ---- Modal card en dark mode: anular fondo pastel brillante ---- */
 [data-theme="dark"] #modal-agregar.modal-content {
   background: linear-gradient(135deg,
-    rgba(30, 27, 75, 0.95),
+    rgba(15, 56, 38, 0.95),
     rgba(8,38,26,0.98)
   ) !important;
   border: 1px solid var(--color-border) !important;
