@@ -2896,7 +2896,7 @@ a { color: var(--color-primary); }
   transition: transform 0.15s, box-shadow 0.15s !important;
 }
 .dropbtn:hover {
-  background: linear-gradient(135deg, var(--color-primary-dark), #7C3AED) !important;
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary)) !important;
   box-shadow: 0 6px 20px color-mix(in srgb, var(--color-primary) 45%, transparent) !important;
   transform: translateY(-2px) scale(1.05) !important;
 }
@@ -2947,11 +2947,11 @@ a { color: var(--color-primary); }
 
 /* ---- BOTONES REPORTE / PRESUPUESTO ---- */
 #report-btn {
-  background: linear-gradient(135deg,var(--color-primary),#8B5CF6) !important;
+  background: linear-gradient(135deg,var(--color-primary), var(--color-primary-dark)) !important;
   box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 30%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
 }
-#report-btn:hover { background: linear-gradient(135deg,var(--color-primary-dark),#7C3AED) !important; box-shadow: 0 6px 20px color-mix(in srgb, var(--color-primary) 45%, transparent) !important; transform: translateY(-2px) !important; }
+#report-btn:hover { background: linear-gradient(135deg,var(--color-primary-dark), var(--color-primary)) !important; box-shadow: 0 6px 20px color-mix(in srgb, var(--color-primary) 45%, transparent) !important; transform: translateY(-2px) !important; }
 #presupuesto-btn {
   background: linear-gradient(135deg,#3B82F6,var(--color-primary)) !important;
   box-shadow: 0 4px 14px rgba(59,130,246,0.30) !important;
@@ -2972,19 +2972,19 @@ a { color: var(--color-primary); }
   backdrop-filter: none !important;
 }
 input:checked + .slider {
-  background: linear-gradient(135deg,var(--color-primary),#8B5CF6) !important;
+  background: linear-gradient(135deg,var(--color-primary), var(--color-primary-dark)) !important;
   border-color: var(--color-primary) !important;
 }
 
 /* ---- CALCULADORA FAB ---- */
 .calculadora-align {
-  background: linear-gradient(135deg,var(--color-primary),#8B5CF6) !important;
+  background: linear-gradient(135deg,var(--color-primary), var(--color-primary-dark)) !important;
   border: 2px solid rgba(255,255,255,0.5) !important;
   box-shadow: 0 4px 20px color-mix(in srgb, var(--color-primary) 45%, transparent) !important;
   animation: none !important;
 }
 .calculadora-align:hover {
-  background: linear-gradient(135deg,var(--color-primary-dark),#7C3AED) !important;
+  background: linear-gradient(135deg,var(--color-primary-dark), var(--color-primary)) !important;
   color: var(--color-on-primary) !important;
   border: 2px solid rgba(255,255,255,0.5) !important;
 }

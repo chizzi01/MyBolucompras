@@ -330,7 +330,7 @@
 
 .timeline-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--color-primary), #8B5CF6);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark));
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
