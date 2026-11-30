@@ -19,7 +19,7 @@ import GastoCard from '../components/GastoCard';
 import PendienteGastoCard from '../components/PendienteGastoCard';
 import FilterBar from '../components/FilterBar';
 import LoadingSkeleton from '../components/LoadingSkeleton';
-import { colors, spacing, radius, typography, TAB_BAR_CLEARANCE } from '../constants/theme';
+import { colors, spacing, radius, typography, TAB_BAR_CLEARANCE, accentText } from '../constants/theme';
 import ProfileAvatarButton from '../components/nav/ProfileAvatarButton';
 
 const MESES = [
@@ -276,7 +276,7 @@ const styles = (dark) => StyleSheet.create({
   count: {
     ...typography.captionMed,
     backgroundColor: dark ? '#0F3826' : '#E4EEE6',
-    color: dark ? colors.primaryLight : colors.primary,
+    color: accentText(dark),
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 99,

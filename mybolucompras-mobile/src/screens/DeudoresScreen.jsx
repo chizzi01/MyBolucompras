@@ -12,7 +12,7 @@ import { useConfiguracion } from '../hooks/queries/useConfiguracion';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import DeudaCard from '../components/DeudaCard';
-import { colors, spacing, radius, typography, fonts, TAB_BAR_CLEARANCE } from '../constants/theme';
+import { colors, spacing, radius, typography, fonts, TAB_BAR_CLEARANCE, accentText } from '../constants/theme';
 import ProfileAvatarButton from '../components/nav/ProfileAvatarButton';
 import { montoMensualDeuda, gastoEntraEsteMes, costoMensual, totalesDeudas } from '../utils/cuotas';
 import { getCurrencySymbol } from '../utils/formatters';
@@ -96,7 +96,7 @@ function PersonaGroupCard({ grupo, compensacion, mydata, onMarkPaid, onMarkAllPa
           <View style={gs.footerRow}>
             {chip ? (
               <TouchableOpacity style={gs.chip} onPress={() => onCompensacion(grupo, compensacion)} activeOpacity={0.7}>
-                <Ionicons name="swap-horizontal-outline" size={13} color={colors.primary} />
+                <Ionicons name="swap-horizontal-outline" size={13} color={accentText(dark)} />
                 <Text style={gs.chipText}>{chip}</Text>
               </TouchableOpacity>
             ) : <View />}
@@ -155,7 +155,7 @@ const groupStyles = (dark) => ({
     paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.full,
     backgroundColor: colors.primary + '1A',
   },
-  chipText: { fontSize: 12, fontFamily: fonts.semibold, color: colors.primary, flexShrink: 1 },
+  chipText: { fontSize: 12, fontFamily: fonts.semibold, color: accentText(dark), flexShrink: 1 },
   pagarTodo: {
     flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, height: 32, borderRadius: radius.md, justifyContent: 'center',
     backgroundColor: colors.positive,
@@ -509,7 +509,7 @@ export default function DeudoresScreen({ navigation }) {
                 onPress={() => navigation.navigate('AgregarDeuda', {})}
                 activeOpacity={0.8}
               >
-                <Ionicons name="add-circle-outline" size={16} color={colors.primary} />
+                <Ionicons name="add-circle-outline" size={16} color={accentText(dark)} />
                 <Text style={s.emptyBtnText}>Agregar deudor</Text>
               </TouchableOpacity>
             )}
@@ -583,6 +583,6 @@ const styles = (dark) => StyleSheet.create({
   emptyIcon: { fontSize: 48, marginBottom: spacing.md },
   emptyText: { ...typography.body, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, textAlign: 'center', marginBottom: spacing.lg },
   emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: colors.primary },
-  emptyBtnText: { ...typography.captionMed, color: colors.primary },
+  emptyBtnText: { ...typography.captionMed, color: accentText(dark) },
   emptyContainer: { flexGrow: 1 },
 });

@@ -10,7 +10,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useConfiguracion } from '../hooks/queries/useConfiguracion';
 import { useGastoMutations } from '../hooks/mutations/useGastoMutations';
 import { useConfiguracionMutations } from '../hooks/mutations/useConfiguracionMutations';
-import { colors, spacing, radius, typography } from '../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../constants/theme';
 import { BANCOS, MEDIOS_DE_PAGO } from '../constants/catalogos';
 import EtiquetaSelector from '../components/EtiquetaSelector';
 import { parsePrecio, formatPrecioLive, getCurrencySymbol } from '../utils/formatters';
@@ -265,8 +265,8 @@ export default function EditarGastoScreen({ route, navigation }) {
               <Text style={s.shareTitle}>Compartir gasto</Text>
               {isAlreadyShared && (
                 <View style={s.sharedBadge}>
-                  <Ionicons name="people" size={10} color={colors.primary} />
-                  <Text style={[s.sharedBadgeText, { color: colors.primary }]}>YA COMPARTIDO</Text>
+                  <Ionicons name="people" size={10} color={accentText(dark)} />
+                  <Text style={[s.sharedBadgeText, { color: accentText(dark) }]}>YA COMPARTIDO</Text>
                 </View>
               )}
             </View>
@@ -456,8 +456,8 @@ const styles = (dark) => StyleSheet.create({
   },
   paidBannerGreen: {
     backgroundColor: dark ? '#0d2e1e' : '#D1FAE5',
-    borderColor: colors.accent,
+    borderColor: accentText(dark),
   },
   paidBannerText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  paidBannerTextGreen: { color: colors.accent, fontWeight: '600' },
+  paidBannerTextGreen: { color: accentText(dark), fontWeight: '600' },
 });

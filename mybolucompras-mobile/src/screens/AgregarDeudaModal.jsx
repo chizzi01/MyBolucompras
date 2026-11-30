@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useModal } from '../hooks/useModal';
 import { useDeudaMutations } from '../hooks/mutations/useDeudaMutations';
 import { useTheme } from '../context/ThemeContext';
-import { colors, spacing, radius, typography } from '../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../constants/theme';
 import { MEDIOS_DE_PAGO, MONEDAS } from '../constants/catalogos';
 import { formatPrecioLive, getCurrencySymbol, parsePrecio, formatFecha, parseFecha } from '../utils/formatters';
 import { userService } from '../services/userService';
@@ -353,7 +353,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
           {!isEditing && (
             <View style={s.shareCard}>
               <View style={s.shareTitleRow}>
-                <Ionicons name="share-social-outline" size={16} color={colors.primary} />
+                <Ionicons name="share-social-outline" size={16} color={accentText(dark)} />
                 <Text style={s.shareTitle}>Notificar al deudor</Text>
               </View>
               {!sharedUser ? (
@@ -404,8 +404,8 @@ export default function AgregarDeudaModal({ route, navigation }) {
           {isEditing && isCompartida && (
             <View style={[s.shareCard, { borderColor: colors.accent + '80' }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Ionicons name="checkmark-circle" size={16} color={colors.accent} />
-                <Text style={[s.shareTitle, { color: colors.accent }]}>
+                <Ionicons name="checkmark-circle" size={16} color={accentText(dark)} />
+                <Text style={[s.shareTitle, { color: accentText(dark) }]}>
                   Compartida con {deudaEdit.compartidoConNombre}
                 </Text>
               </View>
@@ -527,7 +527,7 @@ const miniStyles = (dark) => StyleSheet.create({
   option: { paddingVertical: 10, paddingHorizontal: spacing.md },
   optionSelected: { backgroundColor: colors.primary + '20' },
   optionText: { ...typography.body, color: dark ? colors.text.dark : colors.text.light },
-  optionTextSelected: { color: colors.primary, fontWeight: '600' },
+  optionTextSelected: { color: accentText(dark), fontWeight: '600' },
 });
 
 const styles = (dark) => StyleSheet.create({
@@ -592,14 +592,14 @@ const styles = (dark) => StyleSheet.create({
     backgroundColor: colors.primary + '30',
     alignItems: 'center', justifyContent: 'center',
   },
-  miniAvatarText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  miniAvatarText: { color: accentText(dark), fontWeight: '700', fontSize: 14 },
   userName: { ...typography.bodyBold, color: dark ? colors.text.dark : colors.text.light },
   recentPill: {
     paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.primary + '40',
     backgroundColor: colors.primary + '10',
   },
-  recentPillText: { ...typography.captionMed, color: colors.primary },
+  recentPillText: { ...typography.captionMed, color: accentText(dark) },
   dateBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dateBtnText: { ...typography.body, color: dark ? colors.text.dark : colors.text.light, flex: 1 },
   dateModalBg: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
@@ -614,7 +614,7 @@ const styles = (dark) => StyleSheet.create({
     borderBottomColor: dark ? colors.border.dark : colors.border.light,
   },
   dateModalTitle: { ...typography.bodyMed, color: dark ? colors.text.dark : colors.text.light },
-  dateModalDone: { ...typography.bodyMed, color: colors.primary },
+  dateModalDone: { ...typography.bodyMed, color: accentText(dark) },
   btn: {
     backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 14,
     alignItems: 'center', marginTop: spacing.lg,

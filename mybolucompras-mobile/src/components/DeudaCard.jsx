@@ -1,7 +1,7 @@
 import React, { useRef, useState, useMemo, memo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius, typography, fonts } from '../constants/theme';
+import { colors, spacing, radius, typography, fonts, accentText } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { getCuotasRestantes, gastoEntraEsteMes, montoMensualDeuda } from '../utils/cuotas';
 import { getCurrencySymbol, formatFechaCorta } from '../utils/formatters';
@@ -137,7 +137,7 @@ const DeudaCard = memo(function DeudaCard({ deuda, mydata, onMarkPaid, onDelete,
           <View style={s.line}>
             <View style={s.titleWrap}>
               <Text style={s.titulo} numberOfLines={1}>{deuda.descripcion || `Deuda con ${deuda.nombre}`}</Text>
-              {!!deuda.compartidoConNombre && <Ionicons name="people-outline" size={13} color={colors.primary} />}
+              {!!deuda.compartidoConNombre && <Ionicons name="people-outline" size={13} color={accentText(dark)} />}
             </View>
             <Text style={[s.monto, { color: colorMonto }]}>{simbolo} {fmtN(montoMes)}</Text>
           </View>

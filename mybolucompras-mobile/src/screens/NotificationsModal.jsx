@@ -7,7 +7,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { notificationService } from '../services/notificationService';
 import { useTheme } from '../context/ThemeContext';
-import { colors, spacing, radius, typography } from '../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../constants/theme';
 import { formatFecha, formatPrecioEuropeo } from '../utils/formatters';
 import { useNotificacionesPendientes } from '../hooks/queries/useNotificacionesPendientes';
 import { useNotificacionesPendientesMutations } from '../hooks/mutations/useNotificacionesPendientesMutations';
@@ -66,7 +66,7 @@ function NotificationRow({ item, dark, onPress, onDelete }) {
             <>
               <View style={s.itemHeader}>
                 <View style={s.dotContainer}>
-                  <Ionicons name="card-outline" size={14} color={colors.primary} />
+                  <Ionicons name="card-outline" size={14} color={accentText(dark)} />
                   <Text style={s.itemTitle} numberOfLines={1}>Compra detectada: {item.comercioRaw || 'comercio desconocido'}</Text>
                 </View>
                 <Text style={s.itemDate}>{new Date(item.fechaDetectada).toLocaleDateString()}</Text>
@@ -259,5 +259,5 @@ const styles = (dark) => StyleSheet.create({
   itemTitle: { ...typography.bodyBold, color: dark ? colors.text.dark : colors.text.light, flexShrink: 1 },
   itemDate: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light, flexShrink: 0 },
   itemMessage: { ...typography.body, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
-  itemCta: { color: colors.accent, fontWeight: '700' },
+  itemCta: { color: accentText(dark), fontWeight: '700' },
 });

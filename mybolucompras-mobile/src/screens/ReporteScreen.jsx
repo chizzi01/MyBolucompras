@@ -8,7 +8,7 @@ import { useDeudas } from '../hooks/queries/useDeudas';
 import { useTheme } from '../context/ThemeContext';
 import { totalesDeudas, getCuotasRestantes } from '../utils/cuotas';
 import { getGastosMes, getCostoMes, getRangoMeses } from '../utils/proyeccion';
-import { colors, spacing, radius, typography, fonts } from '../constants/theme';
+import { colors, spacing, radius, typography, fonts, accentText } from '../constants/theme';
 import EtiquetaRanking, { rankEtiquetas, fmt0 } from '../components/EtiquetaRanking';
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -542,7 +542,7 @@ const styles = (dark) => {
     pillOn: { backgroundColor: BRAND },
     pillOff: { backgroundColor: surf, borderWidth: 1, borderColor: border },
     pillSoft: { backgroundColor: surf2, paddingHorizontal: 12, gap: 8 },
-    filtroBtn: { borderWidth: 1, borderColor: colors.primary },
+    filtroBtn: { borderWidth: 1, borderColor: accentText(dark) },
     pillTxt: { fontSize: 13 },
     dot8: { width: 8, height: 8, borderRadius: 9999 },
     monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -577,13 +577,13 @@ const styles = (dark) => {
     track10: { flex: 1, height: 10, borderRadius: 9999 },
     track6: { height: 6, borderRadius: 9999 },
     topRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12 },
-    verTodos: { marginTop: 8, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+    verTodos: { marginTop: 8, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: accentText(dark), alignItems: 'center', justifyContent: 'center' },
     backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' },
     sheet: { backgroundColor: surf, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.md, paddingBottom: spacing.lg, gap: 12 },
     grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: border },
     wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     btn: { minHeight: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-    btnGhost: { borderWidth: 1, borderColor: colors.primary },
+    btnGhost: { borderWidth: 1, borderColor: accentText(dark) },
     btnTxt: { fontSize: 15, fontFamily: fonts.bold },
     rangoRow: { flexDirection: 'row', alignItems: 'center' },
   });

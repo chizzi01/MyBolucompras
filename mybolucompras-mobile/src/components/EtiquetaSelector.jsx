@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius, typography } from '../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../constants/theme';
 import { ETIQUETA_ICON_DEFAULT } from '../constants/catalogos';
 import CrearEtiquetaModal from './CrearEtiquetaModal';
 
@@ -37,7 +37,7 @@ export default function EtiquetaSelector({ value, onChange, etiquetas, onCrearEt
           );
         })}
         <TouchableOpacity style={s.tagAdd} onPress={() => setModalVisible(true)}>
-          <Ionicons name="add" size={14} color={colors.primary} />
+          <Ionicons name="add" size={14} color={accentText(dark)} />
           <Text style={s.tagAddText}>Nueva</Text>
         </TouchableOpacity>
       </View>
@@ -78,11 +78,11 @@ const styles = (dark) => StyleSheet.create({
     paddingVertical: 7,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.primary,
+    borderColor: accentText(dark),
     borderStyle: 'dashed',
   },
   tagAddText: {
     ...typography.captionMed,
-    color: colors.primary,
+    color: accentText(dark),
   },
 });

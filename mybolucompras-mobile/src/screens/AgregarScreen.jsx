@@ -14,7 +14,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../context/ThemeContext';
-import { colors, spacing, radius, typography, fonts } from '../constants/theme';
+import { colors, spacing, radius, typography, fonts, accentText } from '../constants/theme';
 import { BANCOS, MEDIOS_DE_PAGO, MONEDAS } from '../constants/catalogos';
 import EtiquetaSelector from '../components/EtiquetaSelector';
 import { formatFecha, parseFecha, formatPrecioInputDisplay, formatPrecioLive, getCurrencySymbol } from '../utils/formatters';
@@ -477,7 +477,7 @@ export default function AgregarScreen() {
             <Text style={s.title}>Nuevo gasto</Text>
           </View>
           <TouchableOpacity style={s.scanBtn} onPress={handleScanReceipt} disabled={isScanning} activeOpacity={0.7}>
-            <Ionicons name="scan-outline" size={19} color={colors.primary} />
+            <Ionicons name="scan-outline" size={19} color={accentText(dark)} />
             <Text style={s.scanBtnText}>Escanear</Text>
           </TouchableOpacity>
         </View>
@@ -686,7 +686,7 @@ export default function AgregarScreen() {
           <Text style={s.moreToggleText}>
             {showMore ? 'Ocultar detalles' : 'Más detalles (fecha, medio de pago, cuotas...)'}
           </Text>
-          <Ionicons name={showMore ? 'chevron-up' : 'chevron-down'} size={16} color={colors.primary} />
+          <Ionicons name={showMore ? 'chevron-up' : 'chevron-down'} size={16} color={accentText(dark)} />
         </TouchableOpacity>
 
         {showMore && (
@@ -908,7 +908,7 @@ export default function AgregarScreen() {
                   setShowOcrModal(false);
                 }}
               >
-                <Text style={[s.btnText, { color: colors.primary }]}>Juntar todo</Text>
+                <Text style={[s.btnText, { color: accentText(dark) }]}>Juntar todo</Text>
               </TouchableOpacity>
               
               <TouchableOpacity style={[s.btn, { flex: 1.5 }]} onPress={handleSaveBulk} disabled={loading}>
@@ -1123,7 +1123,7 @@ function SelectRow({ options, value, onChange, dark, style, placeholder }) {
     dropdown: { backgroundColor: dark ? colors.surface.dark : '#fff', borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, borderRadius: radius.md, marginTop: 4, maxHeight: 200, zIndex: 20, elevation: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 8 },
     opt: { paddingHorizontal: spacing.md, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: dark ? colors.border.dark : colors.border.light },
     optTxt: { ...typography.body, color: dark ? colors.text.dark : colors.text.light },
-    selTxt: { color: colors.primary, fontWeight: '600' },
+    selTxt: { color: accentText(dark), fontWeight: '600' },
   });
 
   return (
@@ -1159,10 +1159,10 @@ const styles = (dark) => StyleSheet.create({
     paddingVertical: 8,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.primary,
+    borderColor: accentText(dark),
     backgroundColor: colors.primary + '14',
   },
-  scanBtnText: { ...typography.captionMed, color: colors.primary, fontWeight: '600' },
+  scanBtnText: { ...typography.captionMed, color: accentText(dark), fontWeight: '600' },
   eliminarPendienteBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     marginHorizontal: spacing.md, marginBottom: spacing.sm,
@@ -1229,7 +1229,7 @@ const styles = (dark) => StyleSheet.create({
     paddingVertical: spacing.sm,
     marginBottom: spacing.sm,
   },
-  moreToggleText: { ...typography.captionMed, color: colors.primary },
+  moreToggleText: { ...typography.captionMed, color: accentText(dark) },
   tipoBtn: {
     flex: 1,
     flexDirection: 'row',

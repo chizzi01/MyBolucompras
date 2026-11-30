@@ -1,5 +1,8 @@
 // Paleta "Signal Lime / Move Green": lima como único acento, verde profundo de
 // fondo, naranja solo para plata que sale. Texto sobre `primary` usa `onPrimary`.
+// Texto/borde/icono de acento sobre la superficie: lima en oscuro, verde profundo en claro (lima sobre blanco no se lee).
+export const accentText = (dark) => (dark ? '#92FF5F' : '#1E7A3C');
+
 export const colors = {
   primary: '#92FF5F',
   primaryLight: '#B8FF94',

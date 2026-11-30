@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder } from 'react-native';
 import { Ionicons, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
-import { colors, spacing, radius, typography } from '../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { getCuotasRestantes, gastoEntraEsteMes } from '../utils/cuotas';
 import { formatPrecioEuropeo, parsePrecio } from '../utils/formatters';
@@ -241,7 +241,7 @@ export default function GastoCard({ gasto, mydata, onPress, onDelete, onMarkPaid
                   ) : null}
                   {isPaidShared ? (
                     <View style={s.paidBadge}>
-                      <Ionicons name="checkmark-circle" size={10} color={colors.accent} />
+                      <Ionicons name="checkmark-circle" size={10} color={accentText(dark)} />
                       <Text style={s.paidBadgeText}>Pagado</Text>
                     </View>
                   ) : gasto.compartidoConNombre ? (
@@ -367,11 +367,11 @@ const styles = (dark, isPaidShared) => StyleSheet.create({
     backgroundColor: dark ? '#0d2e1e' : '#D1FAE5',
     paddingHorizontal: 8, paddingVertical: 2,
     borderRadius: radius.full, borderWidth: 1,
-    borderColor: colors.accent,
+    borderColor: accentText(dark),
     maxWidth: 120,
   },
   paidBadgeText: {
     ...typography.caption, fontSize: 10,
-    color: colors.accent, fontWeight: '600',
+    color: accentText(dark), fontWeight: '600',
   },
 });

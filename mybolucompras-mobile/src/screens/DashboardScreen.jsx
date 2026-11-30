@@ -11,7 +11,7 @@ import { useTheme } from '../context/ThemeContext';
 import { getCuotasRestantes, montoMensualDeuda, round2 } from '../utils/cuotas';
 import { getGastosMes, getCostoMes, calcularTotalesPorMoneda, formatAmountShort, getRangoMeses } from '../utils/proyeccion';
 import { getCurrencySymbol } from '../utils/formatters';
-import { colors, spacing, radius, typography, fonts, TAB_BAR_CLEARANCE } from '../constants/theme';
+import { colors, spacing, radius, typography, fonts, TAB_BAR_CLEARANCE, accentText } from '../constants/theme';
 import ProfileAvatarButton from '../components/nav/ProfileAvatarButton';
 import GastoCreditCard from '../components/GastoCreditCard';
 import GastoProyectadoCard from '../components/GastoProyectadoCard';
@@ -599,7 +599,7 @@ const styles = (dark) => StyleSheet.create({
   segBtn: { minHeight: 32, minWidth: 48, paddingHorizontal: 12, borderRadius: 9999, alignItems: 'center', justifyContent: 'center' },
   segTxt: { fontSize: 13, fontFamily: fonts.semibold },
   verTodas: { minHeight: 44, justifyContent: 'center' },
-  verTodasTxt: { ...typography.captionMed, color: colors.primary },
+  verTodasTxt: { ...typography.captionMed, color: accentText(dark) },
   deudaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 8 },
   avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   avatarTxt: { fontSize: 13, fontFamily: fonts.bold, color: dark ? colors.text.dark : colors.text.light },

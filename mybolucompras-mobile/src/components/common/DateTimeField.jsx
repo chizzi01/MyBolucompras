@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Platform, StyleSheet } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius, typography } from '../../constants/theme';
+import { colors, spacing, radius, typography, accentText } from '../../constants/theme';
 
 export default function DateTimeField({ value, onChange, dark, mode = 'date', placeholder, style }) {
   const insets = useSafeAreaInsets();
@@ -59,7 +59,7 @@ export default function DateTimeField({ value, onChange, dark, mode = 'date', pl
                   {mode === 'time' ? 'Seleccionar hora' : 'Seleccionar fecha'}
                 </Text>
                 <TouchableOpacity onPress={() => setShow(false)}>
-                  <Text style={styles.modalDone}>Listo</Text>
+                  <Text style={[styles.modalDone, { color: accentText(dark) }]}>Listo</Text>
                 </TouchableOpacity>
               </View>
               <DateTimePicker
