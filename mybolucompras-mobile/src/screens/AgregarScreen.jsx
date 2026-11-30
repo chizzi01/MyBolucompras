@@ -459,7 +459,7 @@ export default function AgregarScreen() {
     >
       <SafeAreaView style={s.root} edges={['top']}>
         <ScrollView
-          contentContainerStyle={s.scroll}
+          contentContainerStyle={[s.scroll, { paddingBottom: spacing.xl + insets.bottom }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           keyboardDismissMode="interactive"

@@ -4,7 +4,7 @@ import {
   ScrollView, ActivityIndicator, Switch, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useModal } from '../hooks/useModal';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { useConfiguracion } from '../hooks/queries/useConfiguracion';
@@ -18,6 +18,7 @@ import { userService } from '../services/userService';
 import { contactService } from '../services/contactService';
 
 export default function EditarGastoScreen({ route, navigation }) {
+  const insets = useSafeAreaInsets();
   const { gasto } = route.params;
   const onClose = () => navigation.goBack();
 
@@ -173,7 +174,7 @@ export default function EditarGastoScreen({ route, navigation }) {
 
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={s.scroll}
+          contentContainerStyle={[s.scroll, { paddingBottom: spacing.xl + insets.bottom }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           keyboardDismissMode="interactive"

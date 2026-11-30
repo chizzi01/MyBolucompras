@@ -29,6 +29,7 @@ const todayISO = () => {
 };
 
 export default function AgregarDeudaModal({ route, navigation }) {
+  const insets = useSafeAreaInsets();
   const { deuda: deudaEdit } = route.params || {};
   const isEditing = !!deudaEdit;
   const onClose = () => navigation.goBack();
@@ -164,7 +165,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
 
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={s.scroll}
+          contentContainerStyle={[s.scroll, { paddingBottom: spacing.xl + insets.bottom }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           keyboardDismissMode="interactive"
