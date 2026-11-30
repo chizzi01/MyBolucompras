@@ -1,6 +1,6 @@
-import React, { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect, useCallback, useState } from 'react';
 import {
-  Animated, Easing, View, Text, Pressable, Platform, useColorScheme, AppState,
+  View, Text, Pressable, Platform, useColorScheme, AppState,
 } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -25,6 +25,7 @@ import { notificationListenerBridge } from './src/services/notificationListenerB
 import { procesarColaDeNotificaciones } from './src/services/notificacionesQueueProcessor';
 import { OPENROUTER_API_KEY } from './src/config/keys';
 import { useRealtimeInvalidation } from './src/hooks/useRealtimeInvalidation';
+import AnimatedSplash from './src/components/AnimatedSplash';
 import { useGastos } from './src/hooks/queries/useGastos';
 import { useConfiguracion } from './src/hooks/queries/useConfiguracion';
 import { useDeudas } from './src/hooks/queries/useDeudas';
@@ -87,42 +88,11 @@ function DataGate({ dark, children }) {
     );
   }
   if (loadingGastos || loadingConfig || loadingDeudas) {
-    return <AnimatedSplash dark={dark} />;
+    return <AnimatedSplash still />;
   }
   return children;
 }
 
-
-// ── Animated splash ──────────────────────────────────────────────────────────
-function AnimatedSplash({ dark }) {
-  const pulse = useRef(new Animated.Value(1)).current;
-  const opacity = useRef(new Animated.Value(0.7)).current;
-
-  useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.parallel([
-          Animated.timing(pulse, { toValue: 1.12, duration: 950, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-          Animated.timing(opacity, { toValue: 1, duration: 950, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        ]),
-        Animated.parallel([
-          Animated.timing(pulse, { toValue: 0.88, duration: 950, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-          Animated.timing(opacity, { toValue: 0.7, duration: 950, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        ]),
-      ])
-    ).start();
-  }, [pulse, opacity]);
-
-  return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: dark ? colors.background.dark : colors.background.light }}>
-      <Animated.Image
-        source={require('./assets/BudgetBuddy.png')}
-        style={{ width: 150, height: 150, borderRadius: 30, transform: [{ scale: pulse }], opacity }}
-        resizeMode="contain"
-      />
-    </View>
-  );
-}
 
 // ── Navigation ───────────────────────────────────────────────────────────────
 // "Modo Previa": la barra pasa de 5 tabs a los 4 destinos reales (Gastos,
@@ -149,7 +119,7 @@ function RootNavigator() {
   const { user, loading, appLocked, onboardingNeeded } = useAuth();
   const { dark } = useTheme();
 
-  if (loading) return <AnimatedSplash dark={dark} />;
+  if (loading) return <AnimatedSplash still />;
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -270,26 +240,26 @@ export default function App() {
       });
   }, []);
 
-  if (!fontsLoaded) {
-    return (
-      <GestureHandlerRootView style={{ flex: 1, backgroundColor: rootBg }}>
-        <AnimatedSplash dark={colorScheme === 'dark'} />
-      </GestureHandlerRootView>
-    );
-  }
+  const [splashDone, setSplashDone] = useState(false);
+  const splash = splashDone ? null : (
+    <AnimatedSplash leave={fontsLoaded} onDone={() => setSplashDone(true)} />
+  );
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <GestureHandlerRootView style={{ flex: 1, backgroundColor: rootBg }}>
-        <SafeAreaProvider>
-          <ThemeProvider>
-            <AuthProvider>
-              <AppWithTheme />
-            </AuthProvider>
-          </ThemeProvider>
-        </SafeAreaProvider>
-      </GestureHandlerRootView>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: rootBg }}>
+      {fontsLoaded && (
+        <QueryClientProvider client={queryClient}>
+          <SafeAreaProvider>
+            <ThemeProvider>
+              <AuthProvider>
+                <AppWithTheme />
+              </AuthProvider>
+            </ThemeProvider>
+          </SafeAreaProvider>
+        </QueryClientProvider>
+      )}
+      {splash}
+    </GestureHandlerRootView>
   );
 }
 

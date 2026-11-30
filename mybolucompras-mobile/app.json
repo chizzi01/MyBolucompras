@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/BudgetBuddy.png",
       "resizeMode": "contain",
-      "backgroundColor": "#08261A"
+      "backgroundColor": "#012414"
     },
     "ios": {
       "supportsTablet": true,
