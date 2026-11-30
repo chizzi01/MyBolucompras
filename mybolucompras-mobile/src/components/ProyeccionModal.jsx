@@ -29,7 +29,7 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata 
             Desglose · {MESES[mes.mes]} {mes.anio}
           </Text>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
+          <ScrollView style={{ flexShrink: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
             {gastos.length === 0 ? (
               <Text style={s.empty}>Sin gastos proyectados para este mes.</Text>
             ) : (
