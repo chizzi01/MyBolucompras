@@ -146,7 +146,7 @@ const DeudaCard = memo(function DeudaCard({ deuda, mydata, onMarkPaid, onDelete,
             {estado && (
               <View style={s.estadoWrap}>
                 <Ionicons name={estado.icon} size={13} color={estado.color} />
-                <Text style={[s.estado, { color: estado.color }]} numberOfLines={1}>{estado.txt}</Text>
+                <Text style={[s.estado, { color: estado.color }]} >{estado.txt}</Text>
               </View>
             )}
           </View>
@@ -193,8 +193,8 @@ const styles = (dark, isPaid) => {
     titulo: { ...typography.bodyBold, flexShrink: 1, color: dark ? colors.text.dark : colors.text.light },
     monto: { fontSize: 16, fontFamily: fonts.extrabold },
     sub: { flex: 1, fontSize: 12, color: sec, marginTop: 2 },
-    estadoWrap: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2, maxWidth: '50%' },
-    estado: { fontSize: 12, fontFamily: fonts.semibold, flexShrink: 1, textAlign: 'right' },
+    estadoWrap: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2, flexShrink: 0 },
+    estado: { fontSize: 12, fontFamily: fonts.semibold },
     recWrap: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
     recordatorioText: { fontSize: 12, color: colors.warning },
     pagarBtn: {
