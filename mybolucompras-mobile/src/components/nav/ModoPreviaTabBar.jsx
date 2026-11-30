@@ -3,7 +3,7 @@ import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
-import { colors } from '../../constants/theme';
+import AnimatedFab from '../anim/AnimatedFab';
 
 const ITEMS = {
   Gastos: { on: 'list', off: 'list-outline', label: 'Gastos' },
@@ -83,21 +83,11 @@ export default function ModoPreviaTabBar({ state, navigation }) {
         </View>
       </View>
 
-      <TouchableOpacity
+      <AnimatedFab
         onPress={openAgregar}
-        activeOpacity={0.85}
-        style={[
-          styles.fab,
-          {
-            bottom: Math.max(insets.bottom, 14) + (pillH - 62) / 2,
-            borderColor: dark ? colors.background.dark : colors.background.light,
-          },
-        ]}
-        accessibilityRole="button"
-        accessibilityLabel="Agregar gasto"
-      >
-        <Ionicons name="add" size={30} color={colors.onPrimary} />
-      </TouchableOpacity>
+        borderColor="#0A2A1B"
+        style={{ bottom: Math.max(insets.bottom, 14) + (pillH - (64 + 24)) / 2 }}
+      />
     </View>
   );
 }
@@ -132,19 +122,4 @@ const styles = StyleSheet.create({
   fabGap: { width: 74 },
   item: { alignItems: 'center', justifyContent: 'center', gap: 3, minWidth: 52 },
   label: { fontSize: 10, fontWeight: '800' },
-  fab: {
-    position: 'absolute',
-    width: 62,
-    height: 62,
-    borderRadius: 999,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.6,
-    shadowRadius: 18,
-    elevation: 12,
-  },
 });

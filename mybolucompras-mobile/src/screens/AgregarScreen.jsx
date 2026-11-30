@@ -10,6 +10,7 @@ import { OPENROUTER_API_KEY } from '../config/keys';
 import { iaDisponible } from '../lib/aiClient';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
+import { OpenReveal, EnterIn, SaveSuccess } from '../components/anim/AgregarAnim';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -41,6 +42,7 @@ const INITIAL = {
 
 export default function AgregarScreen() {
   const insets = useSafeAreaInsets();
+  const [saved, setSaved] = useState(null); // { goBack } mientras corre la animación de éxito
   const { mydata } = useConfiguracion();
   const { agregar: agregarMutation } = useGastoMutations();
   const { actualizar: actualizarConfigMutation } = useConfiguracionMutations();
@@ -276,12 +278,12 @@ export default function AgregarScreen() {
       setViajeToggleOn(!!routeViajeId);
       setSelectedViajeId(routeViajeId || null);
 
-      showModal({
-        type: 'success',
-        title: '¡Guardado!',
-        message: `El gasto fue agregado correctamente.${avisoPendiente}`,
-        onClose: () => shouldGoBack ? navigation.goBack() : navigation.navigate('Tabs', { screen: 'Gastos' }),
-      });
+      const irA = () => shouldGoBack ? navigation.goBack() : navigation.navigate('Tabs', { screen: 'Gastos' });
+      if (avisoPendiente) {
+        showModal({ type: 'success', title: '¡Guardado!', message: `El gasto fue agregado correctamente.${avisoPendiente}`, onClose: irA });
+      } else {
+        setSaved({ irA });
+      }
     } catch (err) {
       showModal({ type: 'error', title: 'Error al guardar', message: err.message });
     }
@@ -458,6 +460,7 @@ export default function AgregarScreen() {
       style={{ flex: 1, backgroundColor: dark ? colors.background.dark : colors.background.light }}
     >
       <SafeAreaView style={s.root} edges={['top']}>
+        <EnterIn style={{ flex: 1 }}>
         <ScrollView
           contentContainerStyle={[s.scroll, { paddingBottom: spacing.xl + insets.bottom }]}
           keyboardShouldPersistTaps="handled"
@@ -755,6 +758,7 @@ export default function AgregarScreen() {
           )}
         </TouchableOpacity>
       </ScrollView>
+        </EnterIn>
 
       {isScanning && (
         <View style={s.scanOverlay}>
@@ -922,6 +926,8 @@ export default function AgregarScreen() {
 
       {modal}
     </SafeAreaView>
+      <OpenReveal />
+      {saved && <SaveSuccess onDone={saved.irA} />}
     </KeyboardAvoidingView>
   );
 }
