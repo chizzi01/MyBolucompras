@@ -342,3 +342,47 @@
   min-width: 60px;
   transition: width 0.5s ease;
 }
+
+/* ==================== Header de página ==================== */
+.page-header, .kpi-row { padding: 0 var(--space-6); }
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-5);
+}
+.page-header-title h1 { font-size: 26px; font-weight: 800; color: var(--color-text-primary); }
+.page-header-title p { margin-top: 2px; font-size: 13px; color: var(--color-text-secondary); }
+.page-header-actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.page-search {
+  display: flex; align-items: center; gap: var(--space-2); height: 44px; padding: 0 14px;
+  min-width: 260px; border-radius: var(--radius-full);
+  background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text-muted);
+}
+.page-search:focus-within { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+.page-search input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: 0;
+  color: var(--color-text-primary); font: inherit; font-size: 14px;
+}
+.page-search kbd {
+  font: inherit; font-size: 11px; padding: 2px 6px; border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border); color: var(--color-text-muted);
+}
+.page-icon-btn {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text-primary);
+  transition: background .15s;
+}
+.page-icon-btn:hover { background: var(--color-surface-hover); }
+.page-cta {
+  height: 44px; padding: 0 20px; display: inline-flex; align-items: center; gap: var(--space-2);
+  border: 0; border-radius: var(--radius-full); cursor: pointer; font-weight: 800; font-size: 14px;
+  color: var(--color-on-primary);
+  background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary) 50%, var(--color-primary-dark));
+  transition: transform .15s, box-shadow .15s;
+}
+.page-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px color-mix(in srgb, var(--color-primary) 40%, transparent); }
+.page-cta:active { transform: scale(.97); }
+.page-icon-btn:focus-visible, .page-cta:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .page-cta, .page-icon-btn, .kpi-card { transition: none; }
+  .page-cta:hover { transform: none; }
+}

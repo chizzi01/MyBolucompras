@@ -10,6 +10,7 @@ import Footer from '../components/Footer';
 import { useToast } from '../components/Toast';
 import { FaCalculator } from "react-icons/fa6";
 import PageSkeleton from '../components/PageSkeleton';
+import PageHeader from '../components/PageHeader';
 import CierreChecker from '../components/CierreChecker';
 
 function MainPage() {
@@ -203,6 +204,12 @@ function MainPage() {
         className="main-content"
         style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
       >
+        <PageHeader
+          cierre={mydata.cierre}
+          filterObject={filters.filterObject}
+          setFilterObject={filters.setFilterObject}
+          onAgregar={() => openModal('nuevo')}
+        />
         <Table
           data={filteredData}
           mydata={mydata}
