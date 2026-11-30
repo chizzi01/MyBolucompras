@@ -53,6 +53,7 @@ import ReporteScreen from './src/screens/ReporteScreen';
 import DeudoresScreen from './src/screens/DeudoresScreen';
 import AgregarDeudaModal from './src/screens/AgregarDeudaModal';
 import PendientesComprasScreen from './src/screens/PendientesComprasScreen';
+import PresupuestosScreen from './src/screens/PresupuestosScreen';
 import CierreChecker from './src/components/CierreChecker';
 import ModoViajeChecker from './src/components/ModoViajeChecker';
 import ModoPreviaTabBar from './src/components/nav/ModoPreviaTabBar';
@@ -188,6 +189,11 @@ function RootNavigator() {
                     <AuthStack.Screen
                       name="PendientesCompras"
                       component={PendientesComprasScreen}
+                      options={{ animation: 'slide_from_right' }}
+                    />
+                    <AuthStack.Screen
+                      name="Presupuestos"
+                      component={PresupuestosScreen}
                       options={{ animation: 'slide_from_right' }}
                     />
                     <AuthStack.Screen

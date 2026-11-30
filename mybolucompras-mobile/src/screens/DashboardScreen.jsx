@@ -16,6 +16,7 @@ import ProfileAvatarButton from '../components/nav/ProfileAvatarButton';
 import GastoCreditCard from '../components/GastoCreditCard';
 import GastoProyectadoCard from '../components/GastoProyectadoCard';
 import EtiquetaRanking, { rankEtiquetas, fmt0 } from '../components/EtiquetaRanking';
+import { gastoEtiquetaArs } from '../utils/presupuestos';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -206,6 +207,16 @@ export default function DashboardScreen({ navigation }) {
   const etiqMap = stats.porEtiquetaMon[monedaEtiq] || {};
   const etiqTotal = Object.values(etiqMap).reduce((a, v) => a + v, 0);
   const etiqRows = rankEtiquetas(etiqMap, n => (mydata.etiquetas || []).find(e => e.nombre === n)?.color);
+  // Presupuestos (en ARS): solo en la pestaña ARS, con gasto convertido igual que en la pantalla Presupuestos.
+  const budgets = useMemo(() => {
+    if (monedaEtiq !== 'ARS') return null;
+    const gastado = gastoEtiquetaArs(stats.porEtiquetaMon, cotizacionDolar);
+    const out = {};
+    Object.entries(mydata.presupuestos || {}).forEach(([k, p]) => {
+      if (p?.monto > 0 && p.visible !== false) out[k] = { monto: p.monto, gastado: gastado[k] || 0 };
+    });
+    return out;
+  }, [monedaEtiq, stats.porEtiquetaMon, cotizacionDolar, mydata.presupuestos]);
 
   // Mes siguiente: sólo cuotas y fijos (lo "ya comprometido").
   const comprometidoProx = useMemo(() => {
@@ -380,9 +391,21 @@ export default function DashboardScreen({ navigation }) {
           </View>
           <View style={[card, { paddingHorizontal: spacing.md, paddingVertical: 4 }]}>
             {etiqRows.length > 0
-              ? <EtiquetaRanking rows={etiqRows} total={etiqTotal} moneda={monedaEtiq} dark={dark} />
+              ? <EtiquetaRanking rows={etiqRows} total={etiqTotal} moneda={monedaEtiq} dark={dark} budgets={budgets} />
               : <Text style={[s.hintTxt, { paddingVertical: 16, textAlign: 'center' }]}>Sin gastos en {monedaEtiq} este mes.</Text>}
           </View>
+          <TouchableOpacity
+            style={[s.reporteBtn, { borderColor: border, backgroundColor: surf }]}
+            onPress={() => navigation.navigate('Presupuestos')}
+            accessibilityRole="button"
+            accessibilityLabel="Gestionar presupuestos"
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Ionicons name="speedometer-outline" size={18} color={accent} />
+              <Text style={[s.reporteTxt, { color: text }]}>Gestionar presupuestos</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={text2} />
+          </TouchableOpacity>
         </View>
 
         {/* Deudas con amigos */}

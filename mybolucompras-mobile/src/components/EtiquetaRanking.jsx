@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { colors, fonts, typography } from '../constants/theme';
 import { getCurrencySymbol } from '../utils/formatters';
+import { estadoPresupuesto } from '../utils/presupuestos';
 
 // Paleta del ranking, por posición (idéntica al mockup). "Otras" va en gris.
 const RANK_COLORS = ['#2E9B4F', '#3FB6B0', '#7FA896', '#FF7036', '#9DB5A6'];
@@ -26,31 +27,45 @@ export function rankEtiquetas(porEtiqueta, colorOf, max = 5) {
   return rows;
 }
 
-export default function EtiquetaRanking({ rows, total, moneda, dark, onPressRow }) {
+// budgets: { [etiqueta]: { monto, gastado } } (ARS). Con tope, la barra mide el % del tope y toma el color del estado.
+export default function EtiquetaRanking({ rows, total, moneda, dark, onPressRow, budgets }) {
   const text = dark ? colors.text.dark : colors.text.light;
   const text2 = dark ? colors.textSecondary.dark : colors.textSecondary.light;
   const track = dark ? colors.border.dark : colors.border.light;
   const max = Math.max(...rows.map(r => r.value), 1);
-  return rows.map(r => (
+  return rows.map(r => {
+    const b = r.real && budgets?.[r.key];
+    const est = b && b.monto > 0 ? estadoPresupuesto(b.gastado, b.monto) : null;
+    return (
     <TouchableOpacity
       key={r.key}
       style={st.row}
       activeOpacity={onPressRow && r.real ? 0.7 : 1}
       onPress={() => onPressRow && r.real && onPressRow(r.label)}
-      accessibilityLabel={`${r.label}, ${Math.round((r.value / total) * 100)} por ciento, ${fmt0(r.value, moneda)}`}
+      accessibilityLabel={est
+        ? `${r.label}, ${fmt0(b.gastado, moneda)} de ${fmt0(b.monto, moneda)}, ${est.mensaje}`
+        : `${r.label}, ${Math.round((r.value / total) * 100)} por ciento, ${fmt0(r.value, moneda)}`}
     >
       <View style={st.top}>
         <Text style={[st.name, { color: text }]} numberOfLines={1}>{r.label}</Text>
-        <Text style={[st.amt, { color: text }]}>
-          <Text style={[st.pct, { color: text2 }]}>{Math.round((r.value / total) * 100)}% · </Text>
-          {fmt0(r.value, moneda)}
-        </Text>
+        {est ? (
+          <Text style={[st.amt, { color: text2 }]}>
+            <Text style={{ color: text, fontFamily: fonts.semibold }}>{fmt0(b.gastado, moneda)}</Text> / {fmt0(b.monto, moneda)}
+          </Text>
+        ) : (
+          <Text style={[st.amt, { color: text }]}>
+            <Text style={[st.pct, { color: text2 }]}>{Math.round((r.value / total) * 100)}% · </Text>
+            {fmt0(r.value, moneda)}
+          </Text>
+        )}
       </View>
       <View style={[st.track, { backgroundColor: track }]}>
-        <View style={[st.fill, { width: `${Math.round((r.value / max) * 100)}%`, backgroundColor: r.color }]} />
+        <View style={[st.fill, { width: `${est ? Math.round(est.pct) : Math.round((r.value / max) * 100)}%`, backgroundColor: est ? est.color : r.color }]} />
       </View>
+      {est && <Text style={[st.pct, { color: est.color, fontFamily: fonts.semibold }]}>{est.mensaje} · {Math.round(est.real)}%</Text>}
     </TouchableOpacity>
-  ));
+    );
+  });
 }
 
 const st = StyleSheet.create({
