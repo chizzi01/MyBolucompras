@@ -360,7 +360,7 @@ export default function GastoCreditCard({
               {deltaPct != null ? (
                 <View style={s.chip}>
                   <Animated.View style={{ transform: [{ translateY: arrowBob.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }) }] }}>
-                    <Ionicons name={bajo ? 'arrow-down' : 'arrow-up'} size={11} color={bajo && !dark ? '#92FF5F' : '#FF7036'} />
+                    <Ionicons name={bajo ? 'arrow-down' : 'arrow-up'} size={11} color={bajo ? (dark ? '#92FF5F' : '#0F5A2A') : (dark ? '#FF7036' : '#B83F14')} />
                   </Animated.View>
                   <Text style={s.chipText}>{Math.abs(Math.round(deltaPct))}% vs. {mesAnteriorLabel}</Text>
                 </View>
