@@ -4,6 +4,10 @@ import { isDemoMode, DEMO_CREDENTIALS, DEMO_USER } from '../lib/demoMode';
 
 const AuthContext = createContext(null);
 
+const clearDataCache = () => {
+  try { Object.keys(localStorage).filter(k => k.startsWith('bb_cache_v1_')).forEach(k => localStorage.removeItem(k)); } catch { /* sin storage */ }
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [session, setSession] = useState(null);
@@ -28,7 +32,8 @@ export function AuthProvider({ children }) {
       setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') clearDataCache();
       setSession(session);
       setUser(prev => {
         const next = session?.user ?? null;
@@ -78,6 +83,7 @@ export function AuthProvider({ children }) {
   };
 
   const signOut = async () => {
+    clearDataCache();
     if (demo) {
       sessionStorage.removeItem('demo_session');
       setUser(null);
