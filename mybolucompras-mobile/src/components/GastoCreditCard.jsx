@@ -6,7 +6,7 @@ import { colors, spacing, radius, fonts, typography } from '../constants/theme';
 import { formatPrecioEuropeo } from '../utils/formatters';
 import { formatAmountShort } from '../utils/proyeccion';
 
-const CHART_HEIGHT = 54;
+const CHART_HEIGHT = 62;
 const FLIP_DURATION = 800;
 const TEXTURE_STRIPES = Array.from({ length: 9 });
 
@@ -115,13 +115,13 @@ function Relieve({ dark, still }) {
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '55%' }}
         pointerEvents="none"
       />
-      {[250, 190, 130].map((d) => (
+      {[210, 150].map((d) => (
         <View
           key={d}
           pointerEvents="none"
           style={{
-            position: 'absolute', right: -d / 3, bottom: -d / 2, width: d, height: d, borderRadius: d / 2,
-            borderWidth: 1, borderColor: fgOf(dark, 0.1), borderTopColor: hi, borderBottomColor: lo,
+            position: 'absolute', right: -d / 2, bottom: -d / 2, width: d, height: d, borderRadius: d / 2,
+            borderWidth: 1, borderColor: fgOf(dark, 0.08), borderTopColor: hi, borderLeftColor: hi, borderBottomColor: lo,
           }}
         />
       ))}
@@ -332,7 +332,7 @@ export default function GastoCreditCard({
   const fgColor = dark ? '#0F3B27' : '#F7F9F7';
 
   const maxValue = Math.max(1, ...(historial || []).map(h => h.total), proyeccion || 0);
-  const barWidth = historial && historial.length ? `${Math.floor(100 / historial.length) - 4}%` : '10%';
+  const barWidth = historial && historial.length ? `${100 / historial.length}%` : '16%';
 
   const glowEl = (
     <Animated.View
@@ -444,7 +444,7 @@ export default function GastoCreditCard({
 
             <View style={s.topRow}>
               <View>
-                <Text style={s.brand}>ÚLTIMOS 6 MESES{proyeccion != null ? ' + PROYECCIÓN' : ''}</Text>
+                <Text style={[s.brand, { fontSize: 13 }]} numberOfLines={1}>6 MESES{proyeccion != null ? ' + PROYECCIÓN' : ''}</Text>
                 <View style={s.avgRow}>
                   <Text style={s.metricLbl}>Promedio real</Text>
                   <Text style={s.metricVal}>{formatAmountShort(promedio, moneda)}</Text>
@@ -547,7 +547,7 @@ const styles = (dark) => {
     flexDirection: 'row', alignItems: 'center', gap: 4,
   },
   flipTagText: { fontSize: 10, fontWeight: '800', color: sec, textTransform: 'uppercase', letterSpacing: 0.4 },
-  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingRight: 74 },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', paddingRight: 74 },
   brand: { fontFamily: fonts.display, fontSize: 15, letterSpacing: 0.5, color: fg, ...engrave },
   avgRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 },
   lbl: { fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.8, color: sec, fontWeight: '800', marginBottom: 4 },
@@ -564,13 +564,13 @@ const styles = (dark) => {
   chipText: { fontSize: 13, fontWeight: '800', color: dark ? '#F7F9F7' : '#0F3B27' },
   metricVal: { fontSize: 14, fontWeight: '800', color: fg },
 
-  chartRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  chartRow: { flexDirection: 'row', alignItems: 'flex-end' },
   barCol: { alignItems: 'center' },
-  barStack: { height: CHART_HEIGHT, justifyContent: 'flex-end', alignItems: 'center' },
-  bar: { width: 14, borderRadius: 3, backgroundColor: fgA(0.32) },
+  barStack: { height: CHART_HEIGHT, width: '100%', justifyContent: 'flex-end', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: fgA(0.3) },
+  bar: { width: 18, borderRadius: 3, backgroundColor: fgA(0.32) },
   barCurrent: { backgroundColor: fg },
   barProjected: {
-    width: 14, borderTopLeftRadius: 3, borderTopRightRadius: 3,
+    width: 18, borderTopLeftRadius: 3, borderTopRightRadius: 3,
     borderWidth: 1.3, borderColor: fgA(0.85), borderStyle: 'dashed', borderBottomWidth: 0,
     backgroundColor: fgA(0.1),
   },
