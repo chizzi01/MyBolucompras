@@ -37,9 +37,11 @@
 }
 
 .deudores-search-input {
+  min-height: 44px;
   padding: 8px 14px 8px 34px;
   border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  font-family: inherit;
   font-size: 14px;
   color: var(--color-text-primary);
   background: var(--color-surface);
@@ -50,13 +52,14 @@
 
 .deudores-search-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
 .deudores-filter-select {
+  min-height: 44px;
   padding: 7px 12px;
   border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   font-size: 14px;
   color: var(--color-text-primary);
   background: var(--color-surface);
@@ -73,13 +76,14 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 8px 16px;
+  min-height: 44px;
+  padding: 8px 18px;
   background: var(--color-primary);
   color: var(--color-on-primary);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s;
   white-space: nowrap;
@@ -232,7 +236,9 @@
 
 .deuda-fila-monto {
   font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
   color: var(--color-text-primary);
 }
 
@@ -308,3 +314,6 @@
   color: var(--color-text-muted);
   white-space: nowrap;
 }
+
+.deudores-btn-primary:focus-visible, .deudores-search-input:focus-visible, .deudores-filter-select:focus-visible, .deuda-btn-icon:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .deudores-btn-primary, .deudores-search-input, .deudores-filter-select { transition: none; } }

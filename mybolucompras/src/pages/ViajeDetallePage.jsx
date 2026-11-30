@@ -23,7 +23,7 @@ import ImagenGaleriaModal from '../components/viajes/ImagenGaleriaModal';
 import '../styles/modal.css';
 import '../styles/viajes.css';
 
-const PARTICIPANT_COLORS = ['#6366F1', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+const PARTICIPANT_COLORS = ['#0E7C86', '#10B981', '#F59E0B', '#EF4444', '#C4FFA0', '#EC4899'];
 const MAX_AVATARS = 4;
 const TABS = [[LuWallet, 'Gastos'], [LuScale, 'Balance'], [LuCalendar, 'Calendario'], [LuSquareCheck, 'Notas']];
 

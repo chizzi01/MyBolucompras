@@ -9,7 +9,7 @@
 
 .config-page-title {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--color-text-primary);
   margin-bottom: var(--space-1);
 }
@@ -74,13 +74,14 @@
 
 .config-save-btn {
   width: 100%;
+  min-height: 44px;
   padding: 12px;
   background: var(--color-primary);
   color: var(--color-on-primary);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
   margin-top: var(--space-2);
@@ -118,3 +119,6 @@
     padding: var(--space-5) var(--space-4);
   }
 }
+
+.config-save-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .config-save-btn { transition: none; } }
