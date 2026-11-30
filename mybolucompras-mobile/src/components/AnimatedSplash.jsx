@@ -96,7 +96,7 @@ export default function AnimatedSplash({ still = false, leave = false, onDone })
             style={[s.ring, { opacity: lerp(v, 0.55, 0), transform: [{ scale: lerp(v, 0.4, 1.5) }] }]}
           />
         ))}
-        <Animated.View style={{ opacity: logo, transform: [{ translateY: lerp(logo, 14, 0) }, { scale: lerp(logo, 0.72, 1) }] }}>
+        <Animated.View style={{ width: LOGO, height: LOGO, borderRadius: LOGO / 2, overflow: 'hidden', opacity: logo, transform: [{ translateY: lerp(logo, 14, 0) }, { scale: lerp(logo, 0.72, 1) }] }}>
           <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" />
           <View style={[s.cover, { left: COVER.x * K, top: COVER.y * K, width: COVER.w * K, height: COVER.h * K }]} />
           {BARS.map((b, i) => (

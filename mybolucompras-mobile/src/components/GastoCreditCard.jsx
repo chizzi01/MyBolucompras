@@ -8,7 +8,6 @@ import { formatAmountShort } from '../utils/proyeccion';
 
 const CHART_HEIGHT = 62;
 const FLIP_DURATION = 800;
-const TEXTURE_STRIPES = Array.from({ length: 9 });
 
 // Fondo de la tarjeta: degradé base + textura de líneas diagonales finas +
 // brillo de esquina + viñeta + el ícono de la app en grande como marca de
@@ -17,8 +16,8 @@ const TEXTURE_STRIPES = Array.from({ length: 9 });
 export const fgOf = (dark, a) => (dark ? `rgba(15,59,39,${a})` : `rgba(247,249,247,${a})`);
 
 // Fondo del hero según el mockup: color plano + dos círculos.
-const heroBg = (dark) => (dark ? '#92FF5F' : '#0F3B27');
-const heroSec = (dark) => (dark ? '#2F5642' : '#B7D3C2');
+export const heroBg = (dark) => (dark ? '#92FF5F' : '#0F3B27');
+export const heroSec = (dark) => (dark ? '#2F5642' : '#B7D3C2');
 // Cada círculo deriva en loop (ida y vuelta) con fases distintas; native driver.
 function useDrift(duration, delay = 0, enabled = true) {
   const v = useRef(new Animated.Value(0)).current;
@@ -35,7 +34,7 @@ function useDrift(duration, delay = 0, enabled = true) {
   }, [v, duration, delay, enabled]);
   return v;
 }
-function HeroBackdrop({ dark, still }) {
+export function HeroBackdrop({ dark, still }) {
   const c1 = dark ? 'rgba(196,255,160,0.55)' : 'rgba(146,255,95,0.16)';
   const c2 = dark ? 'rgba(15,59,39,0.07)' : 'rgba(146,255,95,0.10)';
   const a = useDrift(5200, 0, !still);
@@ -60,7 +59,7 @@ function HeroBackdrop({ dark, still }) {
   );
 }
 
-const useReduceMotion = () => {
+export const useReduceMotion = () => {
   const [r, setR] = useState(false);
   useEffect(() => {
     let live = true;
@@ -95,7 +94,7 @@ function CountUp({ value, moneda, style, enabled }) {
 }
 
 // Anillos concéntricos con filo + brillo superior + destello diagonal periódico.
-function Relieve({ dark, still, rings }) {
+export function Relieve({ dark, still, rings }) {
   const sweep = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (still) return undefined;
@@ -150,7 +149,7 @@ function Relieve({ dark, still, rings }) {
   );
 }
 
-function EqBars({ dark, still }) {
+export function EqBars({ dark, still }) {
   const v = useDrift(1600, 0, !still); // ida y vuelta = ciclo de 3.2s
   const cfg = [[8, 0.55, 1], [12, 0.8, 0.45], [16, 1, 0.6]];
   return (
@@ -170,58 +169,6 @@ function EqBars({ dark, still }) {
     </View>
   );
 }
-
-export function CardBackdrop({ colors: gradientColors, start, end, dark = true }) {
-  return (
-    <>
-      <LinearGradient colors={gradientColors} start={start} end={end} style={StyleSheet.absoluteFill} />
-      <View style={cardBgStyles.stripesLayer} pointerEvents="none">
-        {TEXTURE_STRIPES.map((_, i) => (
-          <View key={i} style={[cardBgStyles.stripe, { left: `${i * 13 - 15}%` }]} />
-        ))}
-      </View>
-      <LinearGradient
-        colors={[fgOf(dark, 0.28), fgOf(dark, 0)]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0.7, y: 0.7 }}
-        style={cardBgStyles.sheen}
-        pointerEvents="none"
-      />
-      <LinearGradient
-        colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.22)']}
-        start={{ x: 0.4, y: 0.4 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-      <Ionicons
-        name="wallet"
-        size={172}
-        color={fgOf(dark, 0.1)}
-        style={cardBgStyles.watermark}
-      />
-    </>
-  );
-}
-
-const cardBgStyles = StyleSheet.create({
-  stripesLayer: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
-  stripe: {
-    position: 'absolute',
-    top: '-60%',
-    width: 2,
-    height: '220%',
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    transform: [{ rotate: '-18deg' }],
-  },
-  sheen: {
-    position: 'absolute', top: 0, left: 0, right: 0, height: '65%',
-  },
-  watermark: {
-    position: 'absolute', right: -34, bottom: -30,
-    transform: [{ rotate: '-14deg' }],
-  },
-});
 
 // Tarjeta de crédito animada que resume el mes: de un lado el total gastado
 // y la comparación contra el mes anterior, del otro la tendencia de los
