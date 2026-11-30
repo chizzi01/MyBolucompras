@@ -218,14 +218,6 @@ export default function DashboardScreen({ navigation }) {
     return out;
   }, [monedaEtiq, stats.porEtiquetaMon, cotizacionDolar, mydata.presupuestos]);
 
-  // Mes siguiente: sólo cuotas y fijos (lo "ya comprometido").
-  const comprometidoProx = useMemo(() => {
-    const proxMesSel = mesSel.mes === 11 ? { mes: 0, anio: mesSel.anio + 1 } : { mes: mesSel.mes + 1, anio: mesSel.anio };
-    return getGastosMes(gastos, proxMesSel, mydata)
-      .filter(g => (g.moneda || 'ARS') === 'ARS' && (g.isFijo || Number(g.cuotas) > 1))
-      .reduce((a, g) => a + getCostoMes(g, mydata, proxMesSel), 0);
-  }, [gastos, mydata, mesSel]);
-
   // Deudas con amigos: una fila por persona y moneda, neto (+ te debe / − le debés).
   const deudasPersona = useMemo(() => {
     const grupos = {};
@@ -365,8 +357,8 @@ export default function DashboardScreen({ navigation }) {
           {!esMesLimite && (
             <TouchableOpacity style={[card, s.tile]} onPress={nextMes} activeOpacity={0.7} accessibilityRole="button">
               <Text style={s.hintTxt}>{prox}, ya comprometido</Text>
-              <Text style={[s.tileNum, { color: dark ? colors.warn.dark : colors.warn.light }]} numberOfLines={1} adjustsFontSizeToFit>{fmt0(comprometidoProx, 'ARS')}</Text>
-              <Text style={s.hintTxt}>Cuotas y fijos</Text>
+              <Text style={[s.tileNum, { color: dark ? colors.warn.dark : colors.warn.light }]} numberOfLines={1} adjustsFontSizeToFit>{fmt0(statsProxMes.totalesPorMoneda.ARS || 0, 'ARS')}</Text>
+              <Text style={s.hintTxt}>Igual que el proyectado</Text>
             </TouchableOpacity>
           )}
         </View>
