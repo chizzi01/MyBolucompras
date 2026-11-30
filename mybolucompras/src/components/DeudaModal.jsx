@@ -179,7 +179,7 @@ export default function DeudaModal({ deuda, onClose, onSave }) {
                 flex: 1, padding: '8px 0', border: 'none', cursor: 'pointer',
                 borderRadius: 'var(--radius-sm)', fontWeight: 600, fontSize: 13,
                 background: form.esAcreedor === val ? 'var(--color-primary)' : 'transparent',
-                color: form.esAcreedor === val ? 'white' : 'var(--color-text-muted)',
+                color: form.esAcreedor === val ? 'var(--color-on-primary)' : 'var(--color-text-muted)',
                 transition: 'background 0.15s',
               }}
             >
@@ -302,7 +302,7 @@ export default function DeudaModal({ deuda, onClose, onSave }) {
             Cancelar
           </Button>
           <Button onClick={handleSave} variant="contained" size="small" disabled={saving}
-            sx={{ background: 'var(--color-primary)', '&:hover': { background: 'var(--color-primary-hover)' } }}>
+            sx={{ background: 'var(--color-primary)', color: 'var(--color-on-primary)', '&:hover': { background: 'var(--color-primary-hover)' } }}>
             {saving ? 'Guardando...' : (deuda ? 'Guardar cambios' : 'Agregar deuda')}
           </Button>
         </div>

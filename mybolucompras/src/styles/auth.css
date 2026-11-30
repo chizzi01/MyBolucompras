@@ -259,7 +259,7 @@
   width: 100%;
   padding: 12px;
   background: var(--color-primary);
-  color: var(--color-text-inverse);
+  color: var(--color-on-primary);
   border: none;
   border-radius: var(--radius-md);
   font-size: 15px;
