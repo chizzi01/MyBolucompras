@@ -34,9 +34,28 @@ function useDrift(duration, delay = 0, enabled = true) {
   }, [v, duration, delay, enabled]);
   return v;
 }
-export function HeroBackdrop({ dark, still }) {
-  const c1 = dark ? 'rgba(196,255,160,0.55)' : 'rgba(146,255,95,0.16)';
-  const c2 = dark ? 'rgba(15,59,39,0.07)' : 'rgba(146,255,95,0.10)';
+// tone 'orange' = tarjeta de gasto proyectado (meses futuros); 'lime' = tarjeta del mes.
+const TONES = {
+  lime: {
+    grad: (d) => (d ? ['#C4FFA0', '#92FF5F', '#6FE23F'] : ['#1F6A46', '#0F3B27', '#0A2A1B']),
+    hi: (d) => (d ? '196,255,160' : '146,255,95'),
+    edge: (d) => (d ? 'rgba(220,255,200,0.85)' : 'rgba(146,255,95,0.45)'),
+    ring: (d) => (d ? 'rgba(15,59,39,0.16)' : 'rgba(146,255,95,0.28)'),
+    orb2: (d) => (d ? 'rgba(15,59,39,0.07)' : 'rgba(146,255,95,0.10)'),
+  },
+  orange: {
+    grad: (d) => (d ? ['#FFC7A3', '#FF8A57', '#F2561F'] : ['#8A3510', '#5A2208', '#3A1405']),
+    hi: (d) => (d ? '255,214,190' : '255,138,87'),
+    edge: (d) => (d ? 'rgba(255,230,212,0.85)' : 'rgba(255,138,87,0.45)'),
+    ring: (d) => (d ? 'rgba(58,20,5,0.16)' : 'rgba(255,138,87,0.28)'),
+    orb2: (d) => (d ? 'rgba(58,20,5,0.07)' : 'rgba(255,138,87,0.10)'),
+  },
+};
+
+export function HeroBackdrop({ dark, still, tone = 'lime' }) {
+  const T = TONES[tone];
+  const c1 = `rgba(${T.hi(dark)},${dark ? 0.55 : 0.16})`;
+  const c2 = T.orb2(dark);
   const a = useDrift(5200, 0, !still);
   const b = useDrift(6800, 600, !still);
   const mv = (v, x, y, sc) => ({
@@ -49,7 +68,7 @@ export function HeroBackdrop({ dark, still }) {
   return (
     <>
       <LinearGradient
-        colors={dark ? ['#C4FFA0', '#92FF5F', '#6FE23F'] : ['#1F6A46', '#0F3B27', '#0A2A1B']}
+        colors={T.grad(dark)}
         locations={[0, dark ? 0.42 : 0.48, 1]}
         start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill}
       />
@@ -94,7 +113,9 @@ function CountUp({ value, moneda, style, enabled }) {
 }
 
 // Anillos concéntricos con filo + brillo superior + destello diagonal periódico.
-export function Relieve({ dark, still, rings }) {
+export function Relieve({ dark, still, rings, tone = 'lime' }) {
+  const T = TONES[tone];
+  const H = T.hi(dark);
   const sweep = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (still) return undefined;
@@ -106,13 +127,13 @@ export function Relieve({ dark, still, rings }) {
     loop.start();
     return () => loop.stop();
   }, [still, sweep]);
-  const ringHi = dark ? 'rgba(15,59,39,0.16)' : 'rgba(146,255,95,0.28)';
-  const hi = dark ? 'rgba(220,255,200,0.85)' : 'rgba(146,255,95,0.45)';
+  const ringHi = T.ring(dark);
+  const hi = T.edge(dark);
   const lo = dark ? 'rgba(15,59,39,0.28)' : 'rgba(0,0,0,0.45)';
   return (
     <>
       <LinearGradient
-        colors={dark ? ['rgba(196,255,160,0.6)', 'rgba(196,255,160,0)'] : ['rgba(146,255,95,0.16)', 'rgba(146,255,95,0)']}
+        colors={[`rgba(${H},${dark ? 0.6 : 0.16})`, `rgba(${H},0)`]}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '55%' }}
         pointerEvents="none"
       />
@@ -134,7 +155,7 @@ export function Relieve({ dark, still, rings }) {
         }}
       >
         <LinearGradient
-          colors={dark ? ['rgba(196,255,160,0)', 'rgba(196,255,160,0.7)', 'rgba(196,255,160,0)'] : ['rgba(146,255,95,0)', 'rgba(146,255,95,0.32)', 'rgba(146,255,95,0)']}
+          colors={[`rgba(${H},0)`, `rgba(${H},${dark ? 0.7 : 0.32})`, `rgba(${H},0)`]}
           start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }}
         />
       </Animated.View>
@@ -149,7 +170,7 @@ export function Relieve({ dark, still, rings }) {
   );
 }
 
-export function EqBars({ dark, still }) {
+export function EqBars({ dark, still, color }) {
   const v = useDrift(1600, 0, !still); // ida y vuelta = ciclo de 3.2s
   const cfg = [[8, 0.55, 1], [12, 0.8, 0.45], [16, 1, 0.6]];
   return (
@@ -158,7 +179,7 @@ export function EqBars({ dark, still }) {
         <Animated.View
           key={i}
           style={{
-            width: 4, height: h, borderRadius: 2, backgroundColor: dark ? '#0F3B27' : '#F7F9F7', opacity: 0.85,
+            width: 4, height: h, borderRadius: 2, backgroundColor: color || (dark ? '#0F3B27' : '#F7F9F7'), opacity: 0.85,
             transform: [
               { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [((1 - a) * h) / 2, ((1 - b) * h) / 2] }) },
               { scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [a, b] }) },
