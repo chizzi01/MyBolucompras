@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, View, Text, ScrollView, TouchableOpacity, StyleSheet, TouchableWithoutFeedback } from 'react-native';
+import { useWindowDimensions, Modal, View, Text, ScrollView, TouchableOpacity, StyleSheet, TouchableWithoutFeedback } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { formatPrecioEuropeo } from '../utils/formatters';
@@ -16,6 +16,7 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata 
   const { dark } = useTheme();
   const s = styles(dark);
   const insets = useSafeAreaInsets();
+  const { height: winH } = useWindowDimensions();
 
   const monedas = [...new Set(gastos.map(g => g.moneda || 'ARS'))].sort();
 
@@ -32,7 +33,7 @@ export default function ProyeccionModal({ visible, onClose, gastos, mes, mydata 
           </Text>
 
           <ScrollView
-            style={{ flexGrow: 0, flexShrink: 1 }}
+            style={{ maxHeight: winH * 0.8 - 90 }}
             nestedScrollEnabled
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[s.scrollContent, { paddingBottom: spacing.lg + insets.bottom }]}
