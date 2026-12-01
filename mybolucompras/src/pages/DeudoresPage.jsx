@@ -2,7 +2,6 @@
 import { LuCheck, LuClock, LuHandshake, LuArrowDownLeft, LuArrowUpRight } from 'react-icons/lu';
 import React, { useState, useMemo } from 'react';
 import Header from '../components/Navbar';
-import Footer from '../components/Footer';
 import DeudoresSkeleton from '../components/DeudoresSkeleton';
 import { useToast } from '../components/Toast';
 import { useDeudores } from '../context/DeudoresContext';
@@ -271,7 +270,6 @@ export default function DeudoresPage() {
           )}
         </div>
       </main>
-      <Footer />
 
       {modalOpen && (
         <DeudaModal

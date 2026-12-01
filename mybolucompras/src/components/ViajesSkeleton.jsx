@@ -1,6 +1,6 @@
 import React from 'react';
 import Header from './Navbar';
-import Skeleton, { BUSY, SkFooter } from './Skeleton';
+import Skeleton, { BUSY } from './Skeleton';
 import '../styles/viajes.css';
 import '../styles/dashboard.css';
 
@@ -48,7 +48,6 @@ function ViajesSkeleton() {
           </div>
         </div>
       </main>
-      <SkFooter />
     </div>
   );
 }

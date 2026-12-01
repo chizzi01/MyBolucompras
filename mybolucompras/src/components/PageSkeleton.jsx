@@ -1,6 +1,6 @@
 import React from 'react';
 import Header from './Navbar';
-import Skeleton, { BUSY, SkTableRows, SkFooter } from './Skeleton';
+import Skeleton, { BUSY, SkTableRows } from './Skeleton';
 import '../styles/table.css';
 import '../styles/dashboard.css';
 
@@ -72,7 +72,6 @@ function PageSkeleton() {
           </div>
         </section>
 
-        <SkFooter />
       </div>
     </div>
   );

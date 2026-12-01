@@ -6,7 +6,6 @@ import { useCalculations } from '../hooks/useCalculations';
 import Table from '../components/Table';
 import Modal from '../components/Modal';
 import Header from '../components/Navbar';
-import Footer from '../components/Footer';
 import { useToast } from '../components/Toast';
 import { FaCalculator } from "react-icons/fa6";
 import PageSkeleton from '../components/PageSkeleton';
@@ -32,7 +31,7 @@ function MainPage() {
   const { filteredData, filters, uniqueBanks, uniqueMedios, uniqueEtiquetas, uniqueMonedas } =
     useFilters(gastos, mydata);
 
-  const { totalGastado, bancoMasUsado, tarjetaMasUsada } =
+  const { totalGastado, bancoMasUsado } =
     useCalculations(gastos, mydata, filteredData);
 
   const handleSubmit = async (sharedWith = null) => {
@@ -220,7 +219,6 @@ function MainPage() {
           saveItem={saveItem}
           filters={filters}
         />
-        <Footer totalGastado={totalGastado} bancoUsado={bancoMasUsado} tarjetaUsada={tarjetaMasUsada} />
 
         {modalVisible && (
           <>

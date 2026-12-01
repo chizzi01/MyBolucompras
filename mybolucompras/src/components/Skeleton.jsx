@@ -44,17 +44,4 @@ export function SkTableRows({ rows = 8 }) {
   ));
 }
 
-// Barra inferior (misma altura que .footer-compact).
-export function SkFooter() {
-  return (
-    <div className="footer-compact">
-      <div className="footer-compact-stats">
-        <Skeleton w={140} h={12} />
-        <Skeleton w={110} h={12} />
-        <Skeleton w={110} h={12} />
-      </div>
-    </div>
-  );
-}
-
 export default Skeleton;

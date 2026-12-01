@@ -3,7 +3,6 @@ import { LuCalendar, LuCalendarClock, LuCircleCheck, LuPlane, LuPlus, LuSquareCh
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Navbar';
-import Footer from '../components/Footer';
 import ViajesSkeleton from '../components/ViajesSkeleton';
 import { useToast } from '../components/Toast';
 import { useViajes } from '../context/ViajesContext';
@@ -164,7 +163,6 @@ export default function ViajesPage() {
           )}
         </div>
       </main>
-      <Footer />
 
       {modalOpen && (
         <CrearViajeModal

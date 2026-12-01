@@ -3,7 +3,6 @@ import { LuArrowLeft, LuArrowRight, LuEllipsisVertical, LuPlus, LuCalendar, LuCi
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Header from '../components/Navbar';
-import Footer from '../components/Footer';
 import ViajeDetalleSkeleton from '../components/ViajeDetalleSkeleton';
 import { useToast } from '../components/Toast';
 import { useAuth } from '../context/AuthContext';
@@ -859,7 +858,6 @@ export default function ViajeDetallePage() {
 
         </div>
       </main>
-      <Footer />
 
       {editModal && (
         <CrearViajeModal
