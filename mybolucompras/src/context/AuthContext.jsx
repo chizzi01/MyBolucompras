@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { isDemoMode, DEMO_CREDENTIALS, DEMO_USER } from '../lib/demoMode';
+import { clearPersistedCache } from '../lib/queryClient';
 
 const AuthContext = createContext(null);
 
@@ -33,7 +34,7 @@ export function AuthProvider({ children }) {
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT') clearDataCache();
+      if (event === 'SIGNED_OUT') { clearDataCache(); clearPersistedCache(); }
       setSession(session);
       setUser(prev => {
         const next = session?.user ?? null;
@@ -84,6 +85,7 @@ export function AuthProvider({ children }) {
 
   const signOut = async () => {
     clearDataCache();
+    clearPersistedCache();
     if (demo) {
       sessionStorage.removeItem('demo_session');
       setUser(null);
@@ -94,8 +96,17 @@ export function AuthProvider({ children }) {
     if (error) throw error;
   };
 
+  // Las funciones se recrean por render pero solo cierran sobre `demo` (constante),
+  // así que memoizar por estado es seguro.
+  /* eslint-disable react-hooks/exhaustive-deps */
+  const value = useMemo(
+    () => ({ user, session, loading, signIn, signUp, signOut, verifyEmail, demo }),
+    [user, session, loading, demo],
+  );
+  /* eslint-enable react-hooks/exhaustive-deps */
+
   return (
-    <AuthContext.Provider value={{ user, session, loading, signIn, signUp, signOut, verifyEmail, demo }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );
