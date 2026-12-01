@@ -1,6 +1,6 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { LuHouse, LuHandshake, LuPlane, LuChartPie, LuCircleHelp, LuSettings, LuLogOut } from 'react-icons/lu';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { LuTarget, LuHouse, LuHandshake, LuPlane, LuChartPie, LuCircleHelp, LuSettings, LuLogOut } from 'react-icons/lu';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useTheme } from '../context/ThemeContext';
@@ -12,6 +12,7 @@ const fmt = (n) => Math.round(n).toLocaleString('es-AR');
 function Header({ totalGastado, onPresupuestoClick }) {
   const { user, signOut } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const { mydata } = useData();
   const { theme } = useTheme();
   const { usdToArs } = useExchangeRate();
@@ -27,14 +28,19 @@ function Header({ totalGastado, onPresupuestoClick }) {
     { to: '/reporte', label: 'Reporte', icon: LuChartPie, active: path === '/reporte' },
   ];
 
+  // Fuera de Mis gastos el modal no existe: navegamos a / y MainPage lo abre.
+  const abrirPresupuesto = onPresupuestoClick || (() => navigate('/', { state: { openModal: 'presupuesto' } }));
+  const sinTope = !(mydata?.presupuestoMensualMax > 0);
+
   let presupuesto = null;
   if (mydata?.presupuestoMensualMax > 0 && totalGastado && onPresupuestoClick) {
     const gastadoUSD = parseFloat(totalGastado.USD || 0);
     const gastado = parseFloat(totalGastado.ARS || 0) + (usdToArs && gastadoUSD ? gastadoUSD * usdToArs : 0);
     const limite = mydata.presupuestoMensualMax;
-    const pct = Math.min((gastado / limite) * 100, 100);
+    const pctReal = Math.round((gastado / limite) * 100);
+    const pct = Math.min(pctReal, 100);
     const estado = gastado > limite ? 'over' : pct >= 80 ? 'warn' : 'ok';
-    presupuesto = { gastado, limite, pct, estado };
+    presupuesto = { gastado, limite, pct, pctReal, estado };
   }
 
   return (
@@ -57,13 +63,33 @@ function Header({ totalGastado, onPresupuestoClick }) {
         </nav>
 
         <div className="sidebar-bottom">
-          {presupuesto && (
-            <button className={`sidebar-budget ${presupuesto.estado}`} onClick={onPresupuestoClick} title="Ver presupuesto" aria-label="Ver presupuesto">
+          {sinTope && (
+            <button type="button" className="sidebar-budget sidebar-budget-empty" onClick={abrirPresupuesto} title="Definir presupuesto" aria-label="Definir presupuesto mensual">
               <div className="sidebar-budget-top">
-                <span>Presupuesto</span><b>{Math.round(presupuesto.pct)}%</b>
+                <span className="sidebar-budget-ic" aria-hidden="true"><LuTarget size={15} /></span>
+                <span className="sidebar-budget-title">Presupuesto</span>
               </div>
-              <div className="sidebar-budget-bar"><i style={{ width: `${presupuesto.pct}%` }} /></div>
-              <small>${fmt(presupuesto.gastado)} de ${fmt(presupuesto.limite)}</small>
+              <span className="sidebar-budget-cta">+ Definir tope mensual</span>
+            </button>
+          )}
+          {presupuesto && (
+            <button type="button" className={`sidebar-budget ${presupuesto.estado}`} onClick={abrirPresupuesto} title="Ver presupuestos"
+              aria-label={`Presupuesto: ${presupuesto.pctReal}% usado, $${fmt(presupuesto.gastado)} de $${fmt(presupuesto.limite)}`}>
+              <div className="sidebar-budget-top">
+                <span className="sidebar-budget-ic" aria-hidden="true"><LuTarget size={15} /></span>
+                <span className="sidebar-budget-title">Presupuesto</span>
+                <b className="sidebar-budget-pct">{presupuesto.pctReal}%</b>
+              </div>
+              <dl className="sidebar-budget-stats">
+                <div><dt>Gastado</dt><dd>${fmt(presupuesto.gastado)}</dd></div>
+                <div><dt>Tope</dt><dd>${fmt(presupuesto.limite)}</dd></div>
+              </dl>
+              <div className="sidebar-budget-bar" aria-hidden="true"><i style={{ width: `${presupuesto.pct}%` }} /></div>
+              <span className="sidebar-budget-foot">
+                {presupuesto.estado === 'over'
+                  ? `Te pasaste $${fmt(presupuesto.gastado - presupuesto.limite)}`
+                  : `Quedan $${fmt(presupuesto.limite - presupuesto.gastado)}`}
+              </span>
             </button>
           )}
           <Link to="/configuracion" className={`sidebar-item${path === '/configuracion' ? ' active' : ''}`} title="Configuración" aria-label="Configuración">

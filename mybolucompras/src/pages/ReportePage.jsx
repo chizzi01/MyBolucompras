@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { LuChevronLeft, LuChevronRight, LuSun, LuMoon, LuChartPie, LuPlus, LuTriangleAlert } from 'react-icons/lu';
 import Header from '../components/Navbar';
 import { useData } from '../context/DataContext';
@@ -14,6 +14,8 @@ import Insights from '../components/reporte/Insights';
 import ReporteSkeleton from '../components/reporte/ReporteSkeleton';
 import '../styles/dashboard.css';
 import '../styles/reporte.css';
+
+const NAV_NOMBRE = { sem: 'Semana', mes: 'Mes', tri: 'Trimestre', anio: 'Año' };
 
 const KEY = 'reporte.prefs';
 function leerPrefs() {
@@ -32,6 +34,8 @@ export default function ReportePage() {
   const [prefs, setPrefs] = useState(leerPrefs);
   const [ref, setRef] = useState(() => new Date());
   const [etiqueta, setEtiqueta] = useState('');
+  const navigate = useNavigate();
+  const editarPresupuesto = useCallback(() => navigate('/', { state: { openModal: 'presupuesto' } }), [navigate]);
   const { per, cmp } = prefs;
 
   useEffect(() => {
@@ -65,7 +69,7 @@ export default function ReportePage() {
             <header className="rep-head">
               <div className="rep-title">
                 <h1>Reporte</h1>
-                <p>{data.periodo.label} · {etiqueta || 'Todas las etiquetas'}</p>
+                <p>{etiqueta || 'Todas las etiquetas'}</p>
               </div>
 
               <div className="rep-seg" role="group" aria-label="Período">
@@ -76,8 +80,17 @@ export default function ReportePage() {
               </div>
 
               <div className="rep-nav" role="group" aria-label="Navegar período">
-                <button type="button" className="page-icon-btn" onClick={() => setRef((r) => moverRef(per, r, -1))} aria-label="Período anterior"><LuChevronLeft size={18} /></button>
-                <button type="button" className="page-icon-btn" onClick={() => setRef((r) => moverRef(per, r, 1))} aria-label="Período siguiente"><LuChevronRight size={18} /></button>
+                <div className="rep-nav-pill">
+                  <button type="button" className="rep-nav-btn" onClick={() => setRef((r) => moverRef(per, r, -1))}
+                    aria-label={`${NAV_NOMBRE[per] || 'Período'} anterior`} title={`${NAV_NOMBRE[per] || 'Período'} anterior`}>
+                    <LuChevronLeft size={18} />
+                  </button>
+                  <span className="rep-nav-label" aria-live="polite">{data.periodo.label}</span>
+                  <button type="button" className="rep-nav-btn" onClick={() => setRef((r) => moverRef(per, r, 1))}
+                    aria-label={`${NAV_NOMBRE[per] || 'Período'} siguiente`} title={`${NAV_NOMBRE[per] || 'Período'} siguiente`}>
+                    <LuChevronRight size={18} />
+                  </button>
+                </div>
                 {!esActual && <button type="button" className="rep-today" onClick={() => setRef(new Date())}>Hoy</button>}
               </div>
 
@@ -102,7 +115,7 @@ export default function ReportePage() {
               </div>
             ) : (
               <>
-                <KpiReporte data={data} />
+                <KpiReporte data={data} onPresupuestoClick={editarPresupuesto} />
                 <div className="rep-row">
                   <EvolucionChart data={data} comparar={cmp} etiqueta={etiqueta} etiquetaColor={colorSel} onClear={clear} />
                   <DonaEtiquetas etiquetas={data.etiquetas} totalTodo={data.totalTodo} etiqueta={etiqueta} onPick={pick} />

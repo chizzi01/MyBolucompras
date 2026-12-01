@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { LuChartColumn, LuCircleCheck, LuLandmark, LuRefreshCw, LuTarget, LuTriangleAlert, LuWallet, LuZap } from 'react-icons/lu';
-import { IoArrowBackCircle, IoSaveOutline, IoAddCircleOutline, IoEyeOffOutline, IoPeopleOutline, IoCloseCircle, IoSearchOutline } from "react-icons/io5";
+import { LuRefreshCw, LuZap } from 'react-icons/lu';
+import { IoArrowBackCircle, IoSaveOutline, IoPeopleOutline, IoCloseCircle, IoSearchOutline } from "react-icons/io5";
 import { userService } from '../services/userService';
 import { contactService } from '../services/contactService';
 import { TextField, Select, MenuItem, InputLabel, FormControl, Button, InputAdornment, FormHelperText } from '@mui/material';
@@ -12,11 +12,9 @@ import { BsCreditCard2Front } from "react-icons/bs";
 import { CiBank } from "react-icons/ci";
 import { SiAmericanexpress, SiMastercard, SiVisa } from "react-icons/si";
 import { CirclePicker } from 'react-color';
-import { getGastosMes, getCostoMes } from '../utils/proyeccion';
 import { parsePrecio, formatARS, parseFecha, getCurrencySymbol } from '../utils/formatters';
 import { BANCOS, MEDIOS_DE_PAGO, MONEDAS } from '../constants/catalogos';
 import { useTheme } from '../context/ThemeContext';
-import { useExchangeRate } from '../hooks/useExchangeRate';
 
 /* Estilos MUI — usan CSS variables para respetar dark/light mode */
 const _fieldBase = {
@@ -54,7 +52,6 @@ const fieldSx = (hasValue) => hasValue ? fieldSxFilled : fieldSxEmpty;
 
 function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, saveMyData, handleSubmit, handleDelete, handleDeleteEtiqueta, handleEdit, setModalVisible, handleCloseModal, handleChangeCierre, handleAgregarFondos, handleCreateEtiqueta, modalType }) {
   const { theme } = useTheme();
-  const { usdToArs } = useExchangeRate();
   const iconColor = theme === 'dark' ? '#ffffff' : '#575757';
   const [showSumInput, setShowSumInput] = useState(false);
   const [additionalFunds, setAdditionalFunds] = useState('');
@@ -119,113 +116,11 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
     handleCloseModal();
   };
 
-  const getEstadoPresupuesto = (gastado, presupuesto) => {
-    if (!presupuesto || presupuesto <= 0) {
-      return {
-        porcentaje: 0,
-        color: 'var(--color-text-muted)',
-        mensaje: 'Sin presupuesto definido'
-      };
-    }
-
-    const porcentajeReal = (gastado / presupuesto) * 100;
-    const porcentaje = Math.min(porcentajeReal, 100);
-
-    // 🔴 EXCEDIDO
-    if (gastado > presupuesto) {
-      return {
-        porcentaje,
-        color: 'var(--color-error)',
-        mensaje: 'Presupuesto excedido',
-        warn: true
-      };
-    }
-
-    // 🟡 CERCA DEL LÍMITE
-    if (porcentaje >= 80 && porcentaje < 100) {
-      return {
-        porcentaje,
-        color: 'var(--color-warning)',
-        mensaje: 'Cerca del límite',
-        warn: true
-      };
-    }
-
-    // 🟢 OK
-    return {
-      porcentaje,
-      color: 'var(--color-success)',
-      mensaje: 'En presupuesto'
-    };
-  };
-
-  // guarda la etiqueta que se quiere borrar
-  // Monto que el gasto aporta al mes actual (misma regla que el total y que mobile).
-  const calcularMontoMensual = (item) => {
-    const hoy = new Date();
-    const mesSel = { mes: hoy.getMonth(), anio: hoy.getFullYear() };
-    if (!getGastosMes([item], mesSel, mydata).length) return null;
-    const monto = getCostoMes(item, mydata, mesSel);
-    if (!monto) return null;
-    return { moneda: item.moneda?.trim() || 'ARS', monto };
-  };
-
-
-
   const handleColorChange = (color) => {
     setSelectedColor(color.hex);
     setFormData({ ...formData, color: color.hex });
   };
 
-  const ocultarEtiqueta = (etiqueta) => {
-    const updated = {
-      ...mydata,
-      presupuestos: {
-        ...mydata.presupuestos,
-        [etiqueta]: {
-          ...(mydata.presupuestos?.[etiqueta] || {}),
-          visible: false
-        }
-      }
-    };
-
-    setMyData(updated);
-    saveMyData(updated);
-  };
-
-  const etiquetasOcultas = mydata.etiquetas.filter(
-    e => mydata.presupuestos?.[e.nombre]?.visible === false
-  );
-  const mostrarEtiqueta = (etiqueta) => {
-    const updated = {
-      ...mydata,
-      presupuestos: {
-        ...mydata.presupuestos,
-        [etiqueta]: {
-          ...(mydata.presupuestos?.[etiqueta] || {}),
-          visible: true
-        }
-      }
-    };
-
-    setMyData(updated);
-    saveMyData(updated);
-  };
-  const actualizarPresupuesto = (nombre, cambios) => {
-    const nuevoMyData = {
-      ...mydata,
-      presupuestos: {
-        ...mydata.presupuestos,
-        [nombre]: {
-          ...(mydata.presupuestos?.[nombre] || {}),
-          ...cambios
-        }
-      }
-    };
-
-    setMyData(nuevoMyData);
-    saveMyData(nuevoMyData);
-  };
   const validateForm = () => {
     if (modalType === 'nuevo' || modalType === 'editar') {
       return formData.objeto && formData.fecha && formData.medio && formData.precio;
@@ -240,27 +135,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
   };
   // console.log('DATA EN MODAL:', data);
 
-  const gastosPorEtiqueta = useMemo(() => {
-    const totales = {};
-    if (!Array.isArray(data)) return totales;
 
-    data.forEach(item => {
-      if (!item.etiqueta) return;
-
-      const resultado = calcularMontoMensual(item);
-      if (!resultado) return;
-
-      const { moneda, monto } = resultado;
-      const etiqueta = item.etiqueta;
-
-      if (!totales[etiqueta]) totales[etiqueta] = {};
-      if (!totales[etiqueta][moneda]) totales[etiqueta][moneda] = 0;
-
-      totales[etiqueta][moneda] += monto;
-    });
-
-    return totales;
-  }, [data, mydata.cierre, mydata.cierreAnterior, mydata.vencimiento, mydata.vencimientoAnterior]);
 
 
 
@@ -308,21 +183,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
     setShowSumInput(false);
   };
 
-  const handlePresupuestoChange = (etiqueta, campo, valor) => {
-    const updatedMyData = {
-      ...mydata,
-      presupuestos: {
-        ...mydata.presupuestos,
-        [etiqueta]: {
-          ...mydata.presupuestos?.[etiqueta],
-          [campo]: valor
-        }
-      }
-    };
 
-    setMyData(updatedMyData);
-    saveMyData(updatedMyData);
-  };
 
 
 
@@ -797,303 +658,6 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                 />
               </div>
             )}
-            {modalType === 'presupuesto' && (
-              <div className="presupuesto-container">
-                {/* ================================================= */}
-                {/* 📊 RESUMEN + PRESUPUESTO MENSUAL (FULL WIDTH) */}
-                {/* ================================================= */}
-
-                {(() => {
-                  const totalPresupuestado = Object.entries(mydata.presupuestos || {}).reduce(
-                    (acc, [_, data]) => {
-                      if (data?.visible === false) return acc;
-                      return acc + Number(data?.monto || 0);
-                    },
-                    0
-                  );
-
-                  const presupuestoMax = Number(mydata.presupuestoMensualMax || 0);
-
-                  const totalGastadoUSD = parseFloat(totalGastado?.USD || 0);
-                  const totalGastadoConvertido = parseFloat(totalGastado?.ARS || 0) +
-                    (usdToArs && totalGastadoUSD ? totalGastadoUSD * usdToArs : 0);
-
-                  const { porcentaje, color, mensaje, warn } =
-                    getEstadoPresupuesto(totalGastadoConvertido, presupuestoMax);
-
-                  const excedido =
-                    presupuestoMax > 0 && totalGastadoConvertido > presupuestoMax;
-
-                  return (
-                    <div
-                      className="presupuesto-card"
-                      style={{
-                        borderLeft: '6px solid var(--color-primary)',
-                        flexBasis: '100%',
-                        marginBottom: 10,
-                        padding: 15
-                      }}
-                    >
-                      {/* 🧠 HEADER */}
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          gap: 12,
-                          flexWrap: 'wrap'
-                        }}
-                      >
-                        <h1 style={{ fontSize: '1.5rem', margin: 0 }}>
-                          <LuChartColumn className="ui-ic" size="1.1em" /> Presupuesto mensual
-                        </h1>
-
-                        <TextField
-                          label="Máximo mensual"
-                          type="number"
-                          size="small"
-                          value={presupuestoMax || ''}
-                          onChange={(e) => {
-                            const updated = {
-                              ...mydata,
-                              presupuestoMensualMax: Number(e.target.value)
-                            };
-                            setMyData(updated);
-                            saveMyData(updated);
-                          }}
-                        />
-                      </div>
-
-                      {/* 🚦 ESTADO */}
-                      <p
-                        className="text-sm font-medium"
-                        style={{ color, marginTop: 6 }}
-                      >
-                        {warn && <LuTriangleAlert className="ui-ic" size="1em" />}{mensaje}
-                      </p>
-
-                      {/* 💸 RESUMEN */}
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          gap: 12,
-                          flexWrap: 'wrap',
-                          marginTop: 6
-                        }}
-                      >
-                        <p style={{ margin: 0 }}>
-                          <LuWallet className="ui-ic" size="1.1em" /> Gastado: <strong>$ {formatARS(totalGastadoConvertido.toFixed(2))}</strong>
-                          {totalGastadoUSD > 0 && usdToArs && (
-                            <small style={{ color: 'var(--color-text-muted)', marginLeft: 6 }}>
-                              (incl. US${formatARS(totalGastadoUSD.toFixed(2))} × ${formatARS(usdToArs)})
-                            </small>
-                          )}
-                        </p>
-
-                        <p style={{ margin: 0 }}>
-                          <LuLandmark className="ui-ic" size="1.1em" /> Presupuesto Máximo:{' '}
-                          <strong>
-                            $ {formatARS(presupuestoMax > 0 ? presupuestoMax : totalPresupuestado)}
-                          </strong>
-                        </p>
-
-                        <p style={{ margin: 0 }}>
-                          <LuTarget className="ui-ic" size="1.1em" /> Presupuestado: <strong>$ {formatARS(totalPresupuestado)}</strong>
-                        </p>
-
-                        <p style={{ margin: 0 }}>
-                          <LuCircleCheck className="ui-ic" size="1.1em" /> Disponible:{' '}
-                          <strong>
-                            $ {formatARS(
-                              presupuestoMax > 0
-                                ? (presupuestoMax - totalGastadoConvertido).toFixed(2)
-                                : (totalPresupuestado - totalGastadoConvertido).toFixed(2)
-                            )}
-                          </strong>
-                        </p>
-
-                      </div>
-
-                      {/* 📊 BARRA */}
-                      <div className="barra" style={{ marginTop: 8 }}>
-                        <div
-                          className="barra-progreso"
-                          style={{
-                            width: `${porcentaje}%`,
-                            background: excedido
-                              ? 'var(--color-error)'
-                              : color
-                          }}
-                        />
-                      </div>
-
-                      {presupuestoMax > 0 && (
-                        <small>{porcentaje.toFixed(0)}%</small>
-                      )}
-
-                      {/* 👁️ ETIQUETAS OCULTAS (EN FILA) */}
-                      {etiquetasOcultas.length > 0 && (
-                        <div
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'row',
-                            gap: 8,
-                            marginTop: 10,
-                            alignItems: 'center'
-                          }}
-                        >
-                          {etiquetasOcultas.map(e => (
-                            <Button
-                              key={e.nombre}
-                              size="small"
-                              startIcon={<IoAddCircleOutline />}
-                              onClick={() => mostrarEtiqueta(e.nombre)}
-                              color="#ffffff"
-                              sx={{
-                                whiteSpace: 'nowrap',
-                                minWidth: 'auto'
-                              }}
-                            >
-                              {e.nombre}
-                            </Button>
-                          ))}
-                        </div>
-                      )}
-
-                    </div>
-                  );
-                })()}
-
-                {/* ================================================= */}
-                {/* 📌 PRESUPUESTOS POR ETIQUETA */}
-                {/* ================================================= */}
-
-                {mydata.etiquetas.map(et => {
-                  const nombre = et.nombre;
-                  const colorEtiqueta = et.color || '#ffffff';
-
-                  const presupuestoData = mydata.presupuestos?.[nombre] || {};
-                  const visible = presupuestoData.visible !== false;
-                  if (!visible) return null;
-
-                  const gastadoARS = Number(gastosPorEtiqueta?.[nombre]?.ARS || 0);
-                  const gastadoUSD = Number(gastosPorEtiqueta?.[nombre]?.USD || 0);
-                  const gastado = gastadoARS + (usdToArs && gastadoUSD ? gastadoUSD * usdToArs : 0);
-                  const presupuesto = Number(presupuestoData.monto || 0);
-
-                  const excedido = presupuesto > 0 && gastado > presupuesto;
-
-                  const { porcentaje, color, mensaje, warn } =
-                    getEstadoPresupuesto(gastado, presupuesto);
-
-                  return (
-                    <div
-                      key={nombre}
-                      className={`presupuesto-card ${excedido ? 'excedido' : ''}`}
-                      style={{ borderLeft: `5px solid ${colorEtiqueta}` }}
-                    >
-                      {/* 🏷️ NOMBRE */}
-                      <h3
-                        style={{
-                          color: colorEtiqueta,
-                          fontSize: '1.05rem',
-                          marginBottom: 2
-                        }}
-                      >
-                        {nombre}
-                      </h3>
-
-                      {/* 🚦 ESTADO */}
-                      <p
-                        style={{
-                          color,
-                          fontSize: '0.75rem',
-                          margin: '2px 0 6px',
-                          fontWeight: 600
-                        }}
-                      >
-                        {warn && <LuTriangleAlert className="ui-ic" size="1em" />}{mensaje}
-                      </p>
-
-                      {/* 💸 DATOS */}
-
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          gap: 12,
-                          flexWrap: 'wrap',
-                          marginTop: 6
-
-                        }}
-                      >
-                        <p style={{ margin: 0, fontSize: '1rem' }}>
-                          <LuWallet className="ui-ic" size="1.1em" /> Gastado: <strong>$ {formatARS(gastado.toFixed(2))}</strong>
-                          {gastadoUSD > 0 && usdToArs && (
-                            <small style={{ color: 'var(--color-text-muted)', marginLeft: 6 }}>
-                              (incl. US${formatARS(gastadoUSD.toFixed(2))} × ${formatARS(usdToArs)})
-                            </small>
-                          )}
-                        </p>
-
-                        <p style={{ margin: 0, fontSize: '1rem' }}>
-                          <LuTarget className="ui-ic" size="1.1em" /> Presupuestado: <strong>$ {formatARS(presupuesto || 0)}</strong>
-                        </p>
-                      </div>
-                      {/* 📊 BARRA */}
-                      <div className="barra" style={{ height: 6, marginBottom: 6 }}>
-                        <div
-                          className="barra-progreso"
-                          style={{
-                            width: `${porcentaje}%`,
-                            background: excedido
-                              ? 'var(--color-error)'
-                              : color
-                          }}
-                        />
-                      </div>
-
-                      {/* % */}
-                      {presupuesto > 0 && (
-                        <small style={{ fontSize: '0.7rem' }}>
-                          {porcentaje.toFixed(0)}%
-                        </small>
-                      )}
-
-                      {/* ✏️ INPUT */}
-                      <TextField
-                        label="Presupuesto"
-                        type="number"
-                        size="small"
-                        value={presupuesto || ''}
-                        onChange={(e) =>
-                          actualizarPresupuesto(nombre, {
-                            monto: Number(e.target.value),
-                            visible: true
-                          })
-                        }
-                        fullWidth
-                        margin="dense"
-                      />
-
-                      {/* 👁️ OCULTAR */}
-                      <Button
-                        size="small"
-                        color="#ffffff"
-                        onClick={() => ocultarEtiqueta(nombre)}
-                        startIcon={<IoEyeOffOutline />}
-                      >
-                        Ocultar
-                      </Button>
-                    </div>
-                  );
-                })}
-
-              </div>
-            )}
-
-
           </form>
           {modalType !== 'eliminar' && modalType !== 'presupuesto' && modalType !== 'eliminarEtiqueta' && (
             <div className="alignBottom">

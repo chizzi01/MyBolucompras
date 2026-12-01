@@ -137,6 +137,21 @@
 .rep-seg button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
 .rep-seg button:focus-visible, .rep-switch:focus-visible, .rep-today:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .rep-nav { display: flex; align-items: center; gap: var(--space-2); }
+.rep-nav-pill {
+  display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: var(--radius-full);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+}
+.rep-nav-btn {
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 0; background: transparent; color: var(--color-primary); transition: background .15s, transform .15s;
+}
+.rep-nav-btn:hover { background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
+.rep-nav-btn:active { transform: scale(.92); }
+.rep-nav-btn:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+.rep-nav-label {
+  min-width: 150px; padding: 0 var(--space-2); text-align: center; white-space: nowrap;
+  font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--color-text-primary);
+}
 .rep-today {
   height: 44px; padding: 0 16px; border-radius: var(--radius-full); cursor: pointer; background: var(--color-surface);
   border: 1px solid var(--color-border); color: var(--color-text-primary); font: 800 13px 'Manrope', system-ui, sans-serif;

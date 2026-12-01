@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { configuracionService } from '../services/configuracionService';
 import { useFilters } from '../hooks/useFilters';
@@ -12,6 +13,7 @@ import PageSkeleton from '../components/PageSkeleton';
 import PageHeader from '../components/PageHeader';
 import KpiRow from '../components/KpiRow';
 import CierreChecker from '../components/CierreChecker';
+import PresupuestosModal from '../components/PresupuestosModal';
 
 function MainPage() {
   const addToast = useToast();
@@ -187,6 +189,16 @@ function MainPage() {
     }
   }, [loading, mydata.cierre]);
 
+  // Abrir un modal pedido desde otra pantalla (ej. Reporte o barra lateral: { openModal: 'presupuesto' }).
+  const location = useLocation();
+  const navigate = useNavigate();
+  const modalPedido = location.state?.openModal;
+  useEffect(() => {
+    if (loading || !modalPedido) return;
+    openModal(modalPedido);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [loading, modalPedido, openModal, navigate, location.pathname]);
+
   if (loading) return <PageSkeleton />;
 
   return (
@@ -205,6 +217,9 @@ function MainPage() {
           cierre={mydata.cierre}
           filterObject={filters.filterObject}
           setFilterObject={filters.setFilterObject}
+          presupuestoMax={Number(mydata.presupuestoMensualMax || 0)}
+          totalGastado={totalGastado}
+          onPresupuestosClick={() => openModal('presupuesto')}
         />
         <KpiRow mydata={mydata} totalGastado={totalGastado} onFondosClick={() => openModal('fondos')} />
         <Table
@@ -220,7 +235,16 @@ function MainPage() {
           filters={filters}
         />
 
-        {modalVisible && (
+        {modalVisible && modalType === 'presupuesto' && (
+          <PresupuestosModal
+            mydata={mydata}
+            gastos={gastos}
+            totalGastado={totalGastado}
+            saveMyData={saveMyData}
+            onClose={handleCloseModal}
+          />
+        )}
+        {modalVisible && modalType !== 'presupuesto' && (
           <>
             <Modal
               formData={formData}

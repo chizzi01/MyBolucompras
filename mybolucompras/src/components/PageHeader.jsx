@@ -1,5 +1,7 @@
 import React, { useRef, useEffect } from 'react';
-import { LuSearch, LuCalculator, LuSun, LuMoon } from 'react-icons/lu';
+import { LuSearch, LuCalculator, LuSun, LuMoon, LuTarget } from 'react-icons/lu';
+import { useExchangeRate } from '../hooks/useExchangeRate';
+import '../styles/presupuestos.css';
 import { useTheme } from '../context/ThemeContext';
 
 function formatCierre(iso) {
@@ -7,8 +9,12 @@ function formatCierre(iso) {
   return iso.split('-').reverse().join('/');
 }
 
-function PageHeader({ cierre, filterObject, setFilterObject }) {
+function PageHeader({ cierre, filterObject, setFilterObject, presupuestoMax = 0, totalGastado, onPresupuestosClick }) {
   const { theme, toggleTheme } = useTheme();
+  const { usdToArs } = useExchangeRate();
+  const gastado = Number(totalGastado?.ARS || 0) + (usdToArs ? Number(totalGastado?.USD || 0) * usdToArs : 0);
+  const pct = presupuestoMax > 0 ? Math.round((gastado / presupuestoMax) * 100) : null;
+  const estado = pct === null ? 'none' : pct > 100 ? 'over' : pct >= 80 ? 'warn' : 'ok';
   const searchRef = useRef(null);
 
   useEffect(() => {
@@ -41,6 +47,14 @@ function PageHeader({ cierre, filterObject, setFilterObject }) {
           />
           <kbd>Ctrl K</kbd>
         </label>
+        {onPresupuestosClick && (
+          <button type="button" className={`page-pill-btn is-${estado}`} onClick={onPresupuestosClick}
+            aria-label={pct === null ? 'Presupuestos: definir tope mensual' : `Presupuestos: ${pct}% usado`} title="Presupuestos">
+            <LuTarget size={17} aria-hidden="true" />
+            Presupuestos
+            {pct !== null && <span className="page-pill-pct">{pct}%</span>}
+          </button>
+        )}
         {window.electron?.openCalculator && (
           <button className="page-icon-btn" onClick={() => window.electron.openCalculator()} aria-label="Abrir calculadora" title="Calculadora">
             <LuCalculator size={18} />
