@@ -140,6 +140,8 @@ function mapFromDB(row) {
     precio: `$ ${Number(row.precio).toFixed(2)}`,
     etiqueta: row.etiqueta || '',
     compartidoConNombre: row.compartido_con_nombre || null,
+    compartidoConUserId: row.compartido_con_user_id || null,
+    primeraCuota: row.primera_cuota || null,
   };
 }
 

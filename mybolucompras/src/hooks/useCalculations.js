@@ -1,56 +1,18 @@
 import { useMemo } from 'react';
-import { getCuotasRestantes, gastoEntraEsteMes, getSingleCuotaBillingIndex } from '../utils/cuotas';
-import { parsePrecio, parseFecha } from '../utils/formatters';
+import { getGastosMes, getCostoMes } from '../utils/proyeccion';
 
 export function useCalculations(gastos, mydata, filteredData) {
+  // Misma regla que el dashboard mobile (utils/proyeccion.getGastosMes + getCostoMes).
   const totalGastado = useMemo(() => {
     const totalesPorMoneda = {};
     const hoy = new Date();
-    const hoyIndex = hoy.getFullYear() * 12 + hoy.getMonth();
+    const mesSel = { mes: hoy.getMonth(), anio: hoy.getFullYear() };
 
-    (filteredData || []).forEach((g) => {
+    getGastosMes(filteredData || [], mesSel, mydata).forEach((g) => {
       const moneda = g.moneda?.trim() || 'ARS';
-      const precioNumerico = parsePrecio(g.precio);
-      if (!precioNumerico) return;
-
-      let sumar = false;
-      let precioMensual = precioNumerico;
-
-      if (g.isFijo) {
-        const remaining = getCuotasRestantes(g, mydata);
-        if (remaining === '∞' || remaining > 0) sumar = true;
-      } else if (g.tipo === 'credito') {
-        const cuotas = parseInt(g.cuotas, 10) || 1;
-        if (cuotas > 1) {
-          // Multi-installment: active in its purchase month range
-          const [, m, y] = (g.fecha || '').split('/');
-          const compraIndex = Number(y) * 12 + (Number(m) - 1);
-          if (hoyIndex >= compraIndex && hoyIndex < compraIndex + cuotas) {
-            const remaining = getCuotasRestantes(g, mydata);
-            if (remaining === 'N/A' || remaining > 0) {
-              sumar = true;
-              precioMensual = precioNumerico / cuotas;
-            }
-          }
-        } else {
-          // Single-charge credit: show in billing month only
-          const billingIndex = getSingleCuotaBillingIndex(g, mydata);
-          if (billingIndex === hoyIndex && gastoEntraEsteMes(g, mydata)) {
-            sumar = true;
-          }
-        }
-      } else {
-        // Débito / Efectivo / Transferencia: only in purchase month
-        const fechaCompra = parseFecha(g.fecha);
-        if (fechaCompra && !isNaN(fechaCompra)) {
-          const compraIndex = fechaCompra.getFullYear() * 12 + fechaCompra.getMonth();
-          if (compraIndex === hoyIndex) sumar = true;
-        }
-      }
-
-      if (sumar) {
-        totalesPorMoneda[moneda] = (totalesPorMoneda[moneda] || 0) + precioMensual;
-      }
+      const monto = getCostoMes(g, mydata, mesSel);
+      if (!monto) return;
+      totalesPorMoneda[moneda] = (totalesPorMoneda[moneda] || 0) + monto;
     });
 
     Object.keys(totalesPorMoneda).forEach(m => {

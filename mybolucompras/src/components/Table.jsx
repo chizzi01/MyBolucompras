@@ -10,7 +10,7 @@ import {
     LuPencil, LuPiggyBank, LuPlus, LuReceipt, LuRepeat, LuSearch, LuTrash2, LuUsers, LuX,
 } from 'react-icons/lu';
 
-import { calcularCuotasRestantesCredito, calcularCuotasRestantes } from '../utils/cuotas';
+import { calcularCuotasRestantesCredito, calcularCuotasRestantes, getCuotasRestantes } from '../utils/cuotas';
 export { calcularCuotasRestantesCredito, calcularCuotasRestantes };
 
 const SIMBOLOS = { USD: 'US$', EUR: '€', BRL: 'R$', ARS: '$', GBP: '£', CLP: 'CLP$', UYU: 'UY$', JPY: '¥' };
@@ -200,9 +200,8 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
 
 
     const calcularCuotas = (item) => {
-        return item.tipo === 'debito'
-            ? calcularCuotasRestantes(item.fecha, item.cuotas)
-            : calcularCuotasRestantesCredito(item.fecha, item.cuotas, mydata.vencimiento, mydata.cierre, mydata.vencimientoAnterior, mydata.cierreAnterior);
+        const r = getCuotasRestantes(item, mydata);
+        return r === '∞' ? Infinity : r;
     };
 
     const [quick, setQuick] = useState('todos');
@@ -236,7 +235,7 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                 Medio: item.medio,
                 Banco: item.banco || '',
                 Cuotas: item.cuotas,
-                'Cuotas restantes': isNaN(cr) ? 'N/A' : cr,
+                'Cuotas restantes': cr === Infinity ? '∞' : isNaN(cr) ? 'N/A' : cr,
                 Cantidad: item.cantidad,
                 Precio: parsePrecio(item.precio).toFixed(2),
                 Moneda: item.moneda || 'ARS',
@@ -463,7 +462,7 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                             </td>
                                             <td className="num">{item.fecha}</td>
                                             <td>{item.medio}</td>
-                                            <td className="num c-c">{isNaN(cuotasRest) ? 'N/A' : cuotasRest}</td>
+                                            <td className="num c-c">{cuotasRest === Infinity ? '∞' : isNaN(cuotasRest) ? 'N/A' : cuotasRest}</td>
                                             <td>{item.banco}</td>
                                             <td className="num c-c">{item.cantidad}</td>
                                             <td className={`num c-r bbt-precio${item.isFijo ? ' is-fijo' : ''}`}>{renderPrecio(item)}</td>

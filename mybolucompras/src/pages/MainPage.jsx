@@ -42,14 +42,14 @@ function MainPage() {
       objeto: formData.objeto.charAt(0).toUpperCase() + formData.objeto.slice(1),
       fecha: formData.fecha,
       medio: formData.medio,
-      cuotas: esFijo ? Number(formData.cuotas) : (formData.tipo === 'debito' ? 1 : Number(formData.cuotas)),
+      // Fijo: 0 = indefinido (mismo criterio que mobile, C-01).
+      cuotas: esFijo ? (parseInt(formData.cuotas, 10) || 0) : (formData.tipo === 'debito' ? 1 : Number(formData.cuotas)),
       tipo: formData.medio === 'Efectivo' ? 'debito' : (esFijo ? 'debito' : formData.tipo),
       moneda: formData.moneda,
       banco: formData.banco,
       cantidad: Number(formData.cantidad),
-      precio: esFijo
-        ? String(Number(formData.precio) * Number(formData.cantidad))
-        : formData.precio,
+      // Precio unitario: el costo mensual del fijo es precio × cantidad (igual que mobile).
+      precio: formData.precio,
     };
     try {
       await agregarGasto(gasto, sharedWith);
@@ -167,10 +167,8 @@ function MainPage() {
       setFormData({
         ...item,
         fecha: item.fecha ? item.fecha.split('/').reverse().join('-') : '',
-        precio: item.isFijo
-          ? (parseFloat(item.precio?.replace('$', '').trim()) / (item.cantidad || 1)).toFixed(2)
-          : item.precio?.replace('$', '').trim() || '',
-        cuotas: item.isFijo ? Number(item.cuotas) : (item.tipo === 'debito' ? 1 : Number(item.cuotas)),
+        precio: item.precio?.replace('$', '').trim() || '',
+        cuotas: item.isFijo ? (Number(item.cuotas) || '') : (item.tipo === 'debito' ? 1 : Number(item.cuotas)),
         etiqueta: etiqueta || item.etiqueta || ''
       });
     }

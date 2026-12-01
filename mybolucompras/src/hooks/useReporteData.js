@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { getCuotasRestantes, gastoEntraEsteMes, getSingleCuotaBillingIndex } from '../utils/cuotas';
-import { parsePrecio, parseFecha } from '../utils/formatters';
+import { getGastosMes, getCostoMes } from '../utils/proyeccion';
+
 
 export const PERIODOS = [
   { id: 'sem', label: 'Semana' },
@@ -70,43 +70,17 @@ function prevPeriodo(per, ref) {
 
 /**
  * Monto (moneda original) que `g` aporta al mes `m` (índice año*12+mes).
- * Replica useCalculations (tabla): fijos, cuotas de crédito, crédito de un pago (mes de facturación) y débito/efectivo.
- * Para el mes actual los chequeos "restantes" son idénticos; otros meses usan el rango de cuotas.
+ * Misma regla que el total de la tabla y el dashboard mobile (utils/proyeccion).
  */
-function montoEnMes(g, mydata, m, hoyIdx) {
-  const precio = parsePrecio(g.precio);
-  if (!precio) return 0;
-  const [, fm, fy] = (g.fecha || '').split('/');
-  const compraIdx = Number(fy) * 12 + (Number(fm) - 1);
-  if (Number.isNaN(compraIdx)) return 0;
-  const cuotas = parseInt(g.cuotas, 10) || 1;
-
-  if (g.isFijo) {
-    if (m < compraIdx) return 0;
-    if (cuotas > 1 && m >= compraIdx + cuotas) return 0;
-    return precio;
-  }
-  if (g.tipo === 'credito') {
-    if (cuotas > 1) {
-      if (m < compraIdx || m >= compraIdx + cuotas) return 0;
-      if (m === hoyIdx) {
-        const r = getCuotasRestantes(g, mydata);
-        if (!(r === 'N/A' || r > 0)) return 0;
-      }
-      return precio / cuotas;
-    }
-    if (getSingleCuotaBillingIndex(g, mydata) !== m) return 0;
-    if (m === hoyIdx && !gastoEntraEsteMes(g, mydata)) return 0;
-    return precio;
-  }
-  const f = parseFecha(g.fecha);
-  return f && !Number.isNaN(f.getTime()) && mIdx(f) === m ? precio : 0;
+function montoEnMes(g, mydata, m) {
+  const mesSel = { mes: m % 12, anio: Math.floor(m / 12) };
+  if (!getGastosMes([g], mesSel, mydata).length) return 0;
+  return getCostoMes(g, mydata, mesSel) || 0;
 }
 
 /** Aportes (en ARS) de todos los gastos entre las ventanas [desde, hasta), con fecha de imputación. */
 export function calcularEntradas(gastos, mydata, usdToArs, desde, hasta) {
   const out = [];
-  const hoyIdx = mIdx(new Date());
   const a = mIdx(desde);
   const b = mIdx(new Date(hasta.getTime() - 1));
   for (const g of gastos || []) {
@@ -115,7 +89,7 @@ export function calcularEntradas(gastos, mydata, usdToArs, desde, hasta) {
     if (!k) continue;
     const dia = Number((g.fecha || '').split('/')[0]) || 1;
     for (let m = a; m <= b; m++) {
-      const v = montoEnMes(g, mydata, m, hoyIdx);
+      const v = montoEnMes(g, mydata, m);
       if (!v) continue;
       const y = Math.floor(m / 12);
       const mo = m % 12;

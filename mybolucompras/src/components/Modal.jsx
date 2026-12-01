@@ -12,7 +12,7 @@ import { BsCreditCard2Front } from "react-icons/bs";
 import { CiBank } from "react-icons/ci";
 import { SiAmericanexpress, SiMastercard, SiVisa } from "react-icons/si";
 import { CirclePicker } from 'react-color';
-import { calcularCuotasRestantesCredito } from '../utils/cuotas';
+import { getGastosMes, getCostoMes } from '../utils/proyeccion';
 import { parsePrecio, formatARS, parseFecha, getCurrencySymbol } from '../utils/formatters';
 import { BANCOS, MEDIOS_DE_PAGO, MONEDAS } from '../constants/catalogos';
 import { useTheme } from '../context/ThemeContext';
@@ -160,51 +160,14 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
   };
 
   // guarda la etiqueta que se quiere borrar
+  // Monto que el gasto aporta al mes actual (misma regla que el total y que mobile).
   const calcularMontoMensual = (item) => {
     const hoy = new Date();
-    const mesActual = hoy.getMonth();
-    const anioActual = hoy.getFullYear();
-
-    const moneda = item.moneda?.trim() || 'ARS';
-    const precio = parsePrecio(item.precio);
-    if (isNaN(precio)) return null;
-
-    // 🟢 CUOTAS RESTANTES
-    const cuotasRestantes = calcularCuotasRestantesCredito(
-      item.fecha,
-      item.cuotas,
-      mydata?.vencimiento,
-      mydata?.cierre,
-      mydata?.vencimientoAnterior,
-      mydata?.cierreAnterior
-    );
-
-    // 🟢 GASTOS FIJOS (NO se dividen)
-    if (item.isFijo) {
-      if (cuotasRestantes > 0) {
-        return { moneda, monto: precio };
-      }
-      return null;
-    }
-
-    // 🟢 CRÉDITO
-    if (item.tipo === 'credito' && item.cuotas > 0) {
-      if (cuotasRestantes > 0) {
-        return { moneda, monto: precio / item.cuotas };
-      }
-      return null;
-    }
-
-    // 🟢 DÉBITO / EFECTIVO / TRANSFERENCIA
-    const fechaCompra = parseFecha(item.fecha);
-    if (
-      fechaCompra.getMonth() === mesActual &&
-      fechaCompra.getFullYear() === anioActual
-    ) {
-      return { moneda, monto: precio };
-    }
-
-    return null;
+    const mesSel = { mes: hoy.getMonth(), anio: hoy.getFullYear() };
+    if (!getGastosMes([item], mesSel, mydata).length) return null;
+    const monto = getCostoMes(item, mydata, mesSel);
+    if (!monto) return null;
+    return { moneda: item.moneda?.trim() || 'ARS', monto };
   };
 
 
@@ -473,7 +436,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                         const active = !!formData.isFijo === op.key;
                         return (
                           <button key={String(op.key)} type="button" className={`mf-tipo-btn${active ? ' active' : ''}`}
-                            onClick={() => setFormData(prev => ({ ...prev, isFijo: op.key, cuotas: 1, tipo: op.key ? 'debito' : prev.tipo }))}>
+                            onClick={() => setFormData(prev => ({ ...prev, isFijo: op.key, cuotas: op.key ? '' : 1, tipo: op.key ? 'debito' : prev.tipo }))}>
                             <span className="mf-tipo-icon">{op.icon}</span>
                             <span className="mf-tipo-label">{op.label}</span>
                             <span className="mf-tipo-desc">{op.desc}</span>
@@ -544,8 +507,8 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                     </div>
                     <div className="mf-field">
                       <div className="mf-label">Periodo en meses</div>
-                      <input className="mf-input" type="number" min="1" placeholder="12"
-                        value={formData.cuotas} onChange={e => setFormData({ ...formData, cuotas: e.target.value })} />
+                      <input className="mf-input" type="number" min="0" placeholder="Indefinido"
+                        value={formData.cuotas || ''} onChange={e => setFormData({ ...formData, cuotas: e.target.value })} />
                     </div>
                   </div>
                 )}
