@@ -34,11 +34,13 @@ function EvolucionChart({ data, comparar, etiqueta, etiquetaColor, onClear }) {
       </div>
 
       <div className="rep-plot">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className="rep-grid" style={{ bottom: `${i * 25}%` }} aria-hidden="true">
-            <span>{i === 0 ? '0' : fmtCorto(step * i).replace('$ ', '')}</span><i />
-          </div>
-        ))}
+        <div className="rep-gridwrap" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="rep-grid" style={{ bottom: `${i * 25}%` }}>
+              <span>{i === 0 ? '0' : fmtCorto(step * i).replace('$ ', '')}</span><i />
+            </div>
+          ))}
+        </div>
         <div className="rep-bars">
           {buckets.map((b) => (
             <div key={b.label} className="rep-bw" tabIndex={0} role="img"

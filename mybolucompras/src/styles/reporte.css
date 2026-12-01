@@ -52,7 +52,8 @@
 .rep-sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 .rep-sw-ghost { border: 1.5px dashed var(--color-text-secondary); }
 .rep-plot { position: relative; height: 268px; padding-left: 46px; }
-.rep-grid { position: absolute; left: 0; right: 0; margin-bottom: 30px; display: flex; align-items: center; gap: 8px; transform: translateY(50%); pointer-events: none; }
+.rep-gridwrap { position: absolute; left: 0; right: 0; top: 0; height: 238px; }
+.rep-grid { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 8px; transform: translateY(50%); pointer-events: none; }
 .rep-grid span { width: 38px; text-align: right; font-size: 11px; font-weight: 700; color: var(--color-text-secondary); }
 .rep-grid i { flex: 1; height: 1px; background: var(--color-border); opacity: .8; }
 .rep-bars { position: relative; height: 238px; display: flex; align-items: flex-end; justify-content: space-around; gap: 10px; padding: 0 6px; }
