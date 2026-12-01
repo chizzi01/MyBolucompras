@@ -1,97 +1,79 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { gastosService } from '../services/gastosService';
 import { configuracionService } from '../services/configuracionService';
 import { etiquetasService } from '../services/etiquetasService';
 import { presupuestosService } from '../services/presupuestosService';
 import { useAuth } from './AuthContext';
-import { supabase } from '../lib/supabase';
 import { isDemoMode, DEMO_GASTOS, DEMO_MYDATA } from '../lib/demoMode';
+import { qk } from '../lib/queryKeys';
 
 const DataContext = createContext(null);
 
-// Cache local (stale-while-revalidate): pinta al instante y revalida en segundo plano.
-const cacheKey = (uid) => `bb_cache_v1_${uid}`;
-const readCache = (uid) => {
-  try { return uid ? JSON.parse(localStorage.getItem(cacheKey(uid))) : null; } catch { return null; }
+const DEFAULT_MYDATA = {
+  cierre: '', vencimiento: '', cierreAnterior: '', vencimientoAnterior: '',
+  fondos: 0, etiquetas: [], presupuestos: {},
+  bancosHabilitados: [], mediosHabilitados: [], monedaPreferida: 'ARS',
+  modoViajeActivo: false, modoViajeViajeId: null, modoViajePromptedIds: [],
 };
-const REVALIDATE_MS = 60 * 1000;
 
 export function DataProvider({ children }) {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const demo = isDemoMode();
+  const uid = user?.id;
+  const gastosKey = qk.gastos(uid);
+  const configKey = qk.config(uid);
 
-  const cached = useRef(demo ? null : readCache(user?.id)).current;
-  const lastFetch = useRef(0);
-  const [gastos, setGastos] = useState(demo ? DEMO_GASTOS : (cached?.gastos || []));
-  const [mydata, setMydata] = useState(demo ? DEMO_MYDATA : cached?.mydata || {
-    cierre: '', vencimiento: '', cierreAnterior: '', vencimientoAnterior: '',
-    fondos: 0, etiquetas: [], presupuestos: {},
-    bancosHabilitados: [], mediosHabilitados: [], monedaPreferida: 'ARS',
-    modoViajeActivo: false, modoViajeViajeId: null, modoViajePromptedIds: [],
-  });
-  const [loading, setLoading] = useState(!demo && !cached);
-  const [error, setError] = useState(null);
-
-  const cargarDatos = useCallback(async (silent = false) => {
-    if (demo || !user) return;
-    if (!silent && !cached) setLoading(true);
-    lastFetch.current = Date.now();
-    try {
-      const [gastosData, configData] = await Promise.all([
-        gastosService.getAll(),
-        configuracionService.get(),
-      ]);
-      setGastos(gastosData);
-      if (configData) {
-        const pendingKey = `pendingConfig_${user.email}`;
-        const pending = localStorage.getItem(pendingKey);
-        if (pending) {
-          try {
-            const pendingConfig = JSON.parse(pending);
-            const merged = { ...configData, ...pendingConfig };
-            await configuracionService.actualizar(merged);
-            setMydata(merged);
-            localStorage.removeItem(pendingKey);
-          } catch {
-            setMydata(configData);
-          }
-        } else {
-          setMydata(configData);
-        }
-      }
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+  // Demo: siembra una sola vez; las queries quedan deshabilitadas
+  useState(() => {
+    if (demo) {
+      queryClient.setQueryData(qk.gastos(uid), DEMO_GASTOS);
+      queryClient.setQueryData(qk.config(uid), DEMO_MYDATA);
     }
-  }, [user?.id, demo]);
+    return null;
+  });
 
-  useEffect(() => {
-    cargarDatos(true);
-  }, [cargarDatos]);
+  const fetchConfig = async () => {
+    const configData = await configuracionService.get();
+    if (!configData) return DEFAULT_MYDATA;
+    const pendingKey = `pendingConfig_${user.email}`;
+    const pending = localStorage.getItem(pendingKey);
+    if (!pending) return configData;
+    try {
+      const merged = { ...configData, ...JSON.parse(pending) };
+      await configuracionService.actualizar(merged);
+      localStorage.removeItem(pendingKey);
+      return merged;
+    } catch {
+      return configData;
+    }
+  };
 
-  // Persistir cache cuando cambian los datos (ya cargados)
-  useEffect(() => {
-    if (demo || !user || loading) return;
-    const id = setTimeout(() => {
-      try { localStorage.setItem(cacheKey(user.id), JSON.stringify({ gastos, mydata })); } catch { /* cuota llena */ }
-    }, 500);
-    return () => clearTimeout(id);
-  }, [gastos, mydata, loading, user?.id, demo]);
+  const enabled = !!uid && !demo;
+  const gastosQ = useQuery({ queryKey: gastosKey, queryFn: gastosService.getAll, enabled });
+  const configQ = useQuery({ queryKey: configKey, queryFn: fetchConfig, enabled });
 
-  // Actualizar solo si hay cambios en la base (realtime) + revalidar al volver a la ventana
-  useEffect(() => {
-    if (demo || !user) return;
-    let timer;
-    const refetch = () => { clearTimeout(timer); timer = setTimeout(() => cargarDatos(true), 600); };
-    const channel = supabase.channel(`bb-data-${user.id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'gastos', filter: `user_id=eq.${user.id}` }, refetch)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'configuracion_usuario', filter: `user_id=eq.${user.id}` }, refetch)
-      .subscribe();
-    const onFocus = () => { if (Date.now() - lastFetch.current > REVALIDATE_MS) cargarDatos(true); };
-    window.addEventListener('focus', onFocus);
-    return () => { clearTimeout(timer); window.removeEventListener('focus', onFocus); supabase.removeChannel(channel); };
-  }, [cargarDatos, user?.id, demo]);
+  const gastos = gastosQ.data ?? [];
+  const mydata = configQ.data ?? DEFAULT_MYDATA;
+  const loading = !demo && (gastosQ.isPending || configQ.isPending);
+  const error = (gastosQ.error || configQ.error)?.message ?? null;
+
+  const setGastos = useCallback((fn) => queryClient.setQueryData(gastosKey, (prev) => fn(prev ?? [])), [queryClient, uid]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setMydata = useCallback((v) => queryClient.setQueryData(
+    configKey,
+    (prev) => (typeof v === 'function' ? v(prev ?? DEFAULT_MYDATA) : v),
+  ), [queryClient, uid]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Lectura fresca de config para que las mutaciones no dependan de un closure viejo
+  const getMydata = () => queryClient.getQueryData(configKey) ?? DEFAULT_MYDATA;
+
+  const cargarDatos = useCallback(() => {
+    if (demo || !uid) return Promise.resolve();
+    return Promise.all([
+      queryClient.invalidateQueries({ queryKey: gastosKey }),
+      queryClient.invalidateQueries({ queryKey: configKey }),
+    ]);
+  }, [queryClient, uid, demo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // --- GASTOS ---
   const agregarGasto = async (gasto, sharedWith = null) => {
@@ -128,19 +110,19 @@ export function DataProvider({ children }) {
 
   // --- CONFIGURACION ---
   const actualizarConfig = async (nuevaConfig) => {
-    const merged = { ...mydata, ...nuevaConfig };
+    const merged = { ...getMydata(), ...nuevaConfig };
     if (!demo) await configuracionService.actualizar(merged);
     setMydata(merged);
   };
 
   const actualizarCierre = async (cierre, vencimiento, cierreAnterior, vencimientoAnterior) => {
-    const nuevaConfig = { ...mydata, cierre, vencimiento, cierreAnterior, vencimientoAnterior };
+    const nuevaConfig = { ...getMydata(), cierre, vencimiento, cierreAnterior, vencimientoAnterior };
     if (!demo) await configuracionService.actualizar(nuevaConfig);
     setMydata(nuevaConfig);
   };
 
   const actualizarFondos = async (fondos) => {
-    const nuevaConfig = { ...mydata, fondos: Number(fondos) };
+    const nuevaConfig = { ...getMydata(), fondos: Number(fondos) };
     if (!demo) await configuracionService.actualizar(nuevaConfig);
     setMydata(nuevaConfig);
   };
@@ -151,7 +133,7 @@ export function DataProvider({ children }) {
       setMydata(prev => ({ ...prev, etiquetas: [...(prev.etiquetas || []), { nombre, color }] }));
       return;
     }
-    const etiquetasActualizadas = await etiquetasService.agregar(mydata, { nombre, color });
+    const etiquetasActualizadas = await etiquetasService.agregar(getMydata(), { nombre, color });
     setMydata(prev => ({ ...prev, etiquetas: etiquetasActualizadas }));
   };
 
@@ -166,7 +148,7 @@ export function DataProvider({ children }) {
       return;
     }
     const [{ etiquetas, presupuestos }] = await Promise.all([
-      etiquetasService.eliminar(mydata, nombre),
+      etiquetasService.eliminar(getMydata(), nombre),
       gastosService.quitarEtiquetaDeTodos(nombre),
     ]);
     setGastos(prev => prev.map(g => g.etiqueta === nombre ? { ...g, etiqueta: '' } : g));
@@ -179,7 +161,7 @@ export function DataProvider({ children }) {
       setMydata(prev => ({ ...prev, presupuestos: { ...prev.presupuestos, [etiqueta]: { monto: Number(monto), visible } } }));
       return;
     }
-    const presupuestosActualizados = await presupuestosService.actualizar(mydata, etiqueta, monto, visible);
+    const presupuestosActualizados = await presupuestosService.actualizar(getMydata(), etiqueta, monto, visible);
     setMydata(prev => ({ ...prev, presupuestos: presupuestosActualizados }));
   };
 
@@ -191,11 +173,11 @@ export function DataProvider({ children }) {
       });
       return;
     }
-    const presupuestosActualizados = await presupuestosService.toggleVisibilidad(mydata, etiqueta);
+    const presupuestosActualizados = await presupuestosService.toggleVisibilidad(getMydata(), etiqueta);
     setMydata(prev => ({ ...prev, presupuestos: presupuestosActualizados }));
   };
 
-  // Funciones solo dependen de mydata/demo; estado cubre el resto
+  // Las funciones leen la config fresca del cache; el estado cubre el resto
   const value = useMemo(() => ({
       gastos, mydata, loading, error, demo, cargarDatos,
       agregarGasto, editarGasto, eliminarGasto, actualizarEtiquetaGasto,

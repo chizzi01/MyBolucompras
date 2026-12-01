@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useMemo } from 'react';
 import { HashRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
 import { createTheme, ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 import { DataProvider } from './context/DataContext';
+import { useRealtimeSync } from './hooks/useRealtimeSync';
 import { DeudoresProvider } from './context/DeudoresContext';
 import { ViajesProvider } from './context/ViajesContext';
 import { useTheme } from './context/ThemeContext';
@@ -42,6 +43,28 @@ function AppFallback() {
   );
 }
 
+function RealtimeSync() {
+  useRealtimeSync();
+  return null;
+}
+
+// Layout protegido único: auth + datos + realtime una sola vez.
+// DeudoresProvider/ViajesProvider son interinos hasta migrarlos a TanStack.
+function ProtectedLayout() {
+  return (
+    <ProtectedRoute>
+      <DataProvider>
+        <RealtimeSync />
+        <DeudoresProvider>
+          <ViajesProvider>
+            <Outlet />
+          </ViajesProvider>
+        </DeudoresProvider>
+      </DataProvider>
+    </ProtectedRoute>
+  );
+}
+
 function App() {
   const { theme } = useTheme();
 
@@ -69,18 +92,14 @@ function App() {
             <Route path="/login"            element={<LoginPage />} />
             <Route path="/register"         element={<RegisterPage />} />
             <Route path="/forgot-password"  element={<ForgotPasswordPage />} />
-            <Route element={<ProtectedRoute><DataProvider><Outlet /></DataProvider></ProtectedRoute>}>
+            <Route element={<ProtectedLayout />}>
               <Route path="/preguntas" element={<Preguntas />} />
               <Route path="/" element={<MainPage />} />
               <Route path="/reporte" element={<ReportePage />} />
               <Route path="/configuracion" element={<ConfiguracionPage />} />
               <Route path="/viajes/:id" element={<ViajeDetallePage />} />
-              <Route element={<DeudoresProvider><Outlet /></DeudoresProvider>}>
-                <Route path="/deudores" element={<DeudoresPage />} />
-              </Route>
-              <Route element={<ViajesProvider><Outlet /></ViajesProvider>}>
-                <Route path="/viajes" element={<ViajesPage />} />
-              </Route>
+              <Route path="/deudores" element={<DeudoresPage />} />
+              <Route path="/viajes" element={<ViajesPage />} />
             </Route>
           </Routes>
         </Suspense>
