@@ -902,6 +902,7 @@ table.modern-table {
 .bbt-root table.bbt thead tr { height: 48px; }
 .bbt-root table.bbt tbody tr:last-child td { border-bottom: none; }
 .bbt-root table.bbt tbody tr.bbt-row { position: relative; top: auto; transition: background-color .12s; }
+.bbt-root table.bbt tbody tr.bbt-row:nth-child(even) td { background: color-mix(in srgb, var(--color-text-primary) 4%, transparent); }
 .bbt-root table.bbt tbody tr.bbt-row:hover td,
 .bbt-root table.bbt tbody tr.bbt-row:focus-within td { background: var(--color-row-hover); transform: none; cursor: default; }
 .bbt-root table.bbt .c-r { text-align: right; }

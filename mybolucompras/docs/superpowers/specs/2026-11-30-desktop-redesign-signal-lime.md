@@ -6,6 +6,8 @@ Mockup: https://claude.ai/artifact/7b8gWA7Ne6WFRnvtozt8wA — board `V2 · Escri
 
 **Restricciones:** sin dependencias nuevas (`react-icons` ya está: usar set `Lu*` o `Fi*`, uno solo, trazo 2 como mobile). Sin cambios de lógica, datos, rutas ni contexto. Mantener la **vista de tabla** (mismas 9 columnas, orden, filtros por columna, paginación/virtualización actual). Colores solo vía tokens (`var(--color-*)`); nada hardcodeado. Claro y oscuro deben verse bien (mockup solo oscuro: derivar el claro con los tokens de claro).
 
+**Estado (2026-11-30, según git de `feat/desktop-redesign`):** HECHO Tareas 1, 2, 3, 4 y solo el pase de tokens en modales/pantallas (commit `ab6cfac`). PENDIENTE: rediseño estructural de las pantallas de la Tarea 5 (5a–5f). Antes de cada subtarea, comparar la pantalla actual con el mockup y hacer solo lo que falte.
+
 ## Tokens (oscuro, referencia)
 Fondo `#0F3B27`, sidebar/encabezado de tabla/pie `#0A2A1B`, superficie `#15472F`, borde `#2B6148`, divisor de fila `#1F5239`, hover de fila `#1A5036`, texto `#F7F9F7`, texto suave `#A9C9B6`, lima `#92FF5F` (degradé `#C4FFA0 → #92FF5F → #6FE23F`, texto sobre lima `#0F3B27`), naranja `#FF7036` (alertas/badges). Si falta un token (`--color-nav`, `--color-border-soft`, `--color-row-hover`), agregarlo en `base.css` para ambos temas.
 Tipografía: Manrope (cuerpo) + Archivo Black (marca y cifras grandes) en lugar de Inter. Importar en `base.css`.
@@ -32,10 +34,17 @@ Fila de 4 tarjetas (`grid 1.25fr 1fr 1fr 1fr`, gap 16, radio 20): **Gasto del me
 8. Skeleton de carga con las mismas alturas (60px). Estado vacío con icono + texto + CTA agregar gasto.
 
 ## Tarea 4 — Emojis fuera, iconos en su lugar
-Reemplazar emojis por iconos `react-icons` (mismo set) en: `Modal.jsx` (32), `CrearViajeModal.jsx` (21), `ViajeDetallePage.jsx` (13), `RegisterPage.jsx` (9), `ViajesPage.jsx` (6), `DeudoresPage.jsx` (5), `LoginPage.jsx` (4), `DeudaModal.jsx`, `ForgotPasswordPage.jsx`, `ErrorBoundary.jsx`, `Table.jsx`, y los demás con 1 (`AgregarActividadModal`, `RegistrarPagoModal`, `ViajeGastoModal`, `ConfiguracionPage`). Encontrarlos con una búsqueda de rangos Unicode de emoji (`\u{1F300}-\u{1FAFF}`, `☀-➿`). Ojo: los emojis de categorías/etiquetas elegidos por el usuario y los datos guardados NO se tocan; solo textos de UI. Si un emoji sirve de dato (p. ej. icono de categoría de viaje guardado), dejarlo y listarlo en el reporte.
+Reemplazar emojis por iconos `react-icons` (mismo set) en: `CrearViajeModal.jsx` (21), `ViajeDetallePage.jsx` (13), `RegisterPage.jsx` (9), `ViajesPage.jsx` (6), `DeudoresPage.jsx` (5), `LoginPage.jsx` (4), `DeudaModal.jsx`, `ForgotPasswordPage.jsx`, `ErrorBoundary.jsx`, `Table.jsx`, y los demás con 1 (`AgregarActividadModal`, `RegistrarPagoModal`, `ViajeGastoModal`, `ConfiguracionPage`). Encontrarlos con una búsqueda de rangos Unicode de emoji (`\u{1F300}-\u{1FAFF}`, `☀-➿`). Ojo: los emojis de categorías/etiquetas elegidos por el usuario y los datos guardados NO se tocan; solo textos de UI. Si un emoji sirve de dato (p. ej. icono de categoría de viaje guardado), dejarlo y listarlo en el reporte.
 
-## Tarea 5 — Modales y resto de pantallas (pasada de consistencia)
-Modales (`Modal.jsx`, `modal.css`): overlay oscuro, panel superficie radio 20, título 20px/800, campos 44px radio 12 borde `--color-border`, foco lima, botón primario lima (texto on-primary), secundario borde. Agregar gasto: pasos/etiquetas con chips como en mobile. Deudores, Viajes, Configuración, Login y Registro: mismos tokens, radios y botones; sin cambios de estructura. Quitar degradés de texto y violetas/azules residuales.
+## Tarea 5 — Resto de pantallas
+Mockups (mismo artefacto, fila bajo el board de Mis gastos): `V2 · Escritorio · Deudores | Viajes | Detalle de viaje | Configuración | Ayuda | Login` (`project/V2Esc*.dc.html`). Mismo sidebar, tokens, radios, botones y foco que Tarea 1. Sin cambios de lógica/datos; si un elemento del mockup no tiene funcionalidad hoy, omitirlo y listarlo en el reporte. Una subtarea por pantalla (paralelizables, archivos distintos):
+- **5a Deudores** (`DeudoresPage.jsx`, `deudores.css`): 2 KPIs (A cobrar lima, A pagar naranja), filtros en píldoras (rol, moneda, activas/pagadas), grupos por persona en tarjetas 2 columnas con avatar, subtotal Archivo Black, filas 64px con acciones (pagar/editar/eliminar) y badges Pagado / Próximo mes con icono (sin ⏳).
+- **5b Viajes** (`ViajesPage.jsx`, `viajes.css`): grilla 3 columnas de tarjetas con portada degradé según estado, chip de estado, fechas, avatares apilados, total, barra de progreso; filtros Todos/En curso/Próximos/Finalizados; tarjeta "Planear otro viaje".
+- **5c Detalle de viaje** (`ViajeDetallePage.jsx`, `viajes.css`): header con volver + estado + Agregar gasto (el FAB pasa a botón del header), 3 KPIs (total, por persona, tu balance), gastos agrupados por día con avatar y "c/u", columna derecha con "Cuánto puso cada uno" (barras) y "Transferencias pendientes" con Registrar pago.
+- **5d Configuración** (`ConfiguracionPage.jsx`, `configuracion.css`): tarjetas por tema (Perfil, Presupuesto, Tarjetas y cierre, Apariencia y moneda), campos 46px, selector segmentado para tema/moneda, switches, barra de uso; zona sensible al final. Solo lo que existe hoy (omitir cambiar foto, avisos, exportar, eliminar si no hay lógica).
+- **5e Ayuda** (`Preguntas.jsx`, `App.css`): acordeón accesible (`<button aria-expanded>`), buscador, filtros por tema si hay categorías (si no, omitir), bloque de contacto solo si existe canal.
+- **5f Login / Registro / Olvidé contraseña** (`LoginPage.jsx`, `RegisterPage.jsx`, `ForgotPasswordPage.jsx`, `auth.css`): pantalla dividida (panel lima con marca, titular "Tus gastos, claros." y 3 beneficios; formulario a la derecha con iconos en campos, mostrar/ocultar contraseña, "Recordarme" si existe). Omitir "Continuar con Google" si no hay OAuth.
+**Excluido:** el modal de Nuevo gasto (`Modal.jsx`, `modal.css`) NO se rediseña ni se toca en esta spec (tampoco sus emojis; quitar `Modal.jsx` de la Tarea 4). Los demás modales (Deuda, Viaje, etc.) solo heredan tokens, sin cambios de estructura.
 
 ## Aceptación
 - Claro y oscuro; contraste texto ≥ 4.5:1 (probar `--color-text-muted` sobre superficie).
@@ -43,4 +52,4 @@ Modales (`Modal.jsx`, `modal.css`): overlay oscuro, panel superficie radio 20, t
 - Navegación por teclado completa (Tab, foco visible, `Ctrl K`), `aria-label` en botones solo-icono, respetar `prefers-reduced-motion` (hover/transition off).
 - Tabla con 500+ filas igual de fluida que hoy (no romper virtualización/paginación).
 - Sin cambios de lógica; `npm run lint` y `npm run build` sin errores nuevos; correr tests si existen. Build Electron (`dist_electron`) abre y navega bien.
-- Paralelizable: Tarea 1 (shell) → luego 2 y 3 (archivos distintos) y 4 en paralelo; 5 al final.
+- Paralelizable: Tarea 1 (shell) primero → luego 2, 3, 4 y 5a–5f en paralelo con subagentes (un subagente por tarea/pantalla; archivos distintos; `viajes.css` compartido por 5b/5c: secuenciar o coordinar).

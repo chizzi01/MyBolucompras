@@ -148,7 +148,8 @@ function mapViaje(row) {
     id: row.id,
     titulo: row.titulo,
     emoji: row.emoji || '✈️',
-    imagenUrl: row.imagen_url || null,
+    // DB guarda la URL con ?w&q; los consumers appendean sus propios params → base sola
+    imagenUrl: row.imagen_url ? row.imagen_url.split('?')[0] : null,
     estado: row.estado,
     createdBy: row.created_by,
     fechaCierre: row.fecha_cierre,

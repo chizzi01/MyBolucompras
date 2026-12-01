@@ -744,6 +744,9 @@ export default function ViajeDetallePage() {
 
         {/* ── Header ── */}
         <div className="viaje-detalle-container">
+          {viaje.imagenUrl && (
+            <div className="viaje-cover" style={{ backgroundImage: `url(${viaje.imagenUrl}?w=1200&q=70)` }} />
+          )}
           <div className="viaje-head">
             <Link to="/viajes" className="viaje-head-btn" aria-label="Volver a viajes" title="Volver">
               <LuArrowLeft size={18} />

@@ -30,11 +30,13 @@ function ViajeCard({ v, onClick }) {
   const extra = v.participantes.length - MAX_AVATARS;
 
   return (
-    <button type="button" className={`viaje-tcard ${est}`} onClick={onClick}>
-      <div
-        className="viaje-tcard-cover"
-        style={v.imagenUrl ? { backgroundImage: `url(${v.imagenUrl}?w=480&q=60)` } : undefined}
-      >
+    <button
+      type="button"
+      className={`viaje-tcard ${est}${v.imagenUrl ? ' has-img' : ''}`}
+      style={v.imagenUrl ? { backgroundImage: `url(${v.imagenUrl}?w=640&q=70)` } : undefined}
+      onClick={onClick}
+    >
+      <div className="viaje-tcard-cover">
         <span className="viaje-tcard-chip">{ESTADO_LABEL[est]}</span>
         {!v.imagenUrl && <span className="viaje-tcard-emoji">{v.emoji}</span>}
       </div>
