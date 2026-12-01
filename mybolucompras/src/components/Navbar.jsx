@@ -9,7 +9,7 @@ import '../styles/navbar.css';
 
 const fmt = (n) => Math.round(n).toLocaleString('es-AR');
 
-function Header({ totalGastado, onPresupuestoClick, onReporteClick }) {
+function Header({ totalGastado, onPresupuestoClick }) {
   const { user, signOut } = useAuth();
   const location = useLocation();
   const { mydata } = useData();
@@ -24,6 +24,7 @@ function Header({ totalGastado, onPresupuestoClick, onReporteClick }) {
     { to: '/', label: 'Mis gastos', icon: LuHouse, active: path === '/' },
     { to: '/deudores', label: 'Deudores', icon: LuHandshake, active: path === '/deudores' },
     { to: '/viajes', label: 'Viajes', icon: LuPlane, active: path.startsWith('/viajes') },
+    { to: '/reporte', label: 'Reporte', icon: LuChartPie, active: path === '/reporte' },
   ];
 
   let presupuesto = null;
@@ -50,11 +51,6 @@ function Header({ totalGastado, onPresupuestoClick, onReporteClick }) {
               <Icon size={20} /><span>{label}</span>
             </Link>
           ))}
-          {onReporteClick && (
-            <button className="sidebar-item" onClick={onReporteClick} title="Reporte" aria-label="Reporte">
-              <LuChartPie size={20} /><span>Reporte</span>
-            </button>
-          )}
           <Link to="/preguntas" className={`sidebar-item${path === '/preguntas' ? ' active' : ''}`} title="Ayuda" aria-label="Ayuda">
             <LuCircleHelp size={20} /><span>Ayuda</span>
           </Link>

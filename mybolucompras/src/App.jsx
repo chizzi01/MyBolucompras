@@ -21,6 +21,7 @@ const ConfiguracionPage  = lazy(() => import('./pages/ConfiguracionPage'));
 const DeudoresPage = lazy(() => import('./pages/DeudoresPage'));
 const ViajesPage = lazy(() => import('./pages/ViajesPage'));
 const ViajeDetallePage = lazy(() => import('./pages/ViajeDetallePage'));
+const ReportePage = lazy(() => import('./pages/ReportePage'));
 
 function AppFallback() {
   return (
@@ -71,6 +72,7 @@ function App() {
             <Route element={<ProtectedRoute><DataProvider><Outlet /></DataProvider></ProtectedRoute>}>
               <Route path="/preguntas" element={<Preguntas />} />
               <Route path="/" element={<MainPage />} />
+              <Route path="/reporte" element={<ReportePage />} />
               <Route path="/configuracion" element={<ConfiguracionPage />} />
               <Route path="/viajes/:id" element={<ViajeDetallePage />} />
               <Route element={<DeudoresProvider><Outlet /></DeudoresProvider>}>

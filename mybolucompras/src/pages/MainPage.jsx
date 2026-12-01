@@ -199,7 +199,6 @@ function MainPage() {
           totalGastado={totalGastado}
           onPresupuestoClick={() => openModal('presupuesto')}
           onFondosClick={() => openModal('fondos')}
-          onReporteClick={() => openModal('reporte')}
         />
       <div
         className="main-content"
@@ -246,7 +245,7 @@ function MainPage() {
               totalGastado={totalGastado}
               modalType={modalType}
             />
-            {!['vencimiento', 'fondos', 'crearEtiqueta', 'reporte', 'eliminarEtiqueta', 'eliminar'].includes(modalType) && (
+            {!['vencimiento', 'fondos', 'crearEtiqueta', 'eliminarEtiqueta', 'eliminar'].includes(modalType) && (
               <div className="calculadora-align" onClick={() => window.location.href = 'ms-calculator://'}>
                 <FaCalculator size={30} />
               </div>

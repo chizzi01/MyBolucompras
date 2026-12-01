@@ -5,7 +5,6 @@ import { userService } from '../services/userService';
 import { contactService } from '../services/contactService';
 import { TextField, Select, MenuItem, InputLabel, FormControl, Button, InputAdornment, FormHelperText } from '@mui/material';
 import "../App.css";
-import Dashboard from './Dashboard';
 import { FaCreditCard } from "react-icons/fa6";
 import { FaMoneyBill1Wave } from "react-icons/fa6";
 import { FaMoneyBillTransfer } from "react-icons/fa6";
@@ -396,7 +395,6 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
           : modalType === 'editar' ? 'Editar Registro'
           : modalType === 'crearEtiqueta' ? 'Crear Grupo'
           : modalType === 'presupuesto' ? 'Presupuestos'
-          : modalType === 'reporte' ? 'Reporte'
           : 'Modal'
         }
         tabIndex={-1}
@@ -408,9 +406,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                 ? "420px"
                 : modalType === "eliminar"
                   ? "300px"
-                  : modalType === "reporte"
-                    ? "90%"
-                    : modalType === "presupuesto"
+                  : modalType === "presupuesto"
                       ? "90%"
                       : modalType === "crearEtiqueta"
                           ? "500px"
@@ -418,7 +414,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                             ? "auto"
                             : "500px",
           maxHeight: (modalType === "nuevo" || modalType === "editar") ? "90vh" : undefined,
-          width: modalType === "reporte" || modalType === "presupuesto" ? "90%" : "560px",
+          width: modalType === "presupuesto" ? "90%" : "560px",
 
           background: "var(--color-surface)",
           color: "var(--color-text-primary)",
@@ -445,9 +441,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
         <div
           className="modal-align"
           style={
-            modalType === 'reporte'
-              ? { flex: 1, overflowY: 'auto', justifyContent: 'flex-start', alignItems: 'center', paddingBottom: 16 }
-              : modalType === 'presupuesto'
+            modalType === 'presupuesto'
               ? { flex: 1, overflowY: 'auto', justifyContent: 'flex-start', alignItems: 'flex-start', paddingBottom: 16 }
               : (modalType === 'nuevo' || modalType === 'editar')
               ? { flex: 1, overflowY: 'auto', justifyContent: 'flex-start', alignItems: 'center', paddingBottom: 16 }
@@ -1138,7 +1132,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
 
 
           </form>
-          {modalType !== 'eliminar' && modalType !== 'reporte' && modalType !== 'presupuesto' && modalType !== 'eliminarEtiqueta' && (
+          {modalType !== 'eliminar' && modalType !== 'presupuesto' && modalType !== 'eliminarEtiqueta' && (
             <div className="alignBottom">
               <Button
                 variant="contained"
@@ -1169,13 +1163,6 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
               </div>
             </>
           )}
-          {
-            modalType === 'reporte' && (
-              <div>
-                <Dashboard data={data} mydata={mydata} />
-              </div>
-            )
-          }
         </div>
       </div>
     </div>
