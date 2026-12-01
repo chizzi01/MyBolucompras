@@ -472,7 +472,7 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                             </td>
                                             <td className="num">{item.fecha}</td>
                                             <td>{item.medio}</td>
-                                            <td className="num c-c">{cuotasRest === Infinity ? '∞' : isNaN(cuotasRest) ? 'N/A' : cuotasRest}</td>
+                                            <td className="num c-c">{item.isFijo || cuotasRest === Infinity ? '∞' : typeof cuotasRest === 'number' && !isNaN(cuotasRest) ? `${Math.min(Number(item.cuotas), Number(item.cuotas) - cuotasRest + 1)}/${item.cuotas}` : 'N/A'}</td>
                                             <td>{item.banco}</td>
                                             <td className="num c-c">{item.cantidad}</td>
                                             <td className={`num c-r bbt-precio${item.isFijo ? ' is-fijo' : ''}`}>{renderPrecio(item)}</td>
