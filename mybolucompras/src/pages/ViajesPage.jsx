@@ -5,7 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../components/Navbar';
 import ViajesSkeleton from '../components/ViajesSkeleton';
 import { useToast } from '../components/Toast';
-import { useViajes } from '../context/ViajesContext';
+import { useQueryClient } from '@tanstack/react-query';
+import { useViajes, prefetchViaje } from '../context/ViajesContext';
 import { useAuth } from '../context/AuthContext';
 import CrearViajeModal from '../components/viajes/CrearViajeModal';
 import { formatRangoFechas } from '../utils/formatters';
@@ -45,7 +46,7 @@ function EstadoChip({ est, v }) {
   return <span className="viaje-tcard-chip"><LuCircleCheck size={12} aria-hidden="true" />Finalizado</span>;
 }
 
-function ViajeCard({ v, onClick }) {
+function ViajeCard({ v, onClick, onPrefetch }) {
   const est = getEstado(v);
   const rango = formatRangoFechas(v.fechaDesde, v.fechaHasta);
   const extra = v.participantes.length - MAX_AVATARS;
@@ -56,6 +57,8 @@ function ViajeCard({ v, onClick }) {
       className={`viaje-tcard ${est}${v.imagenUrl ? ' has-img' : ''}`}
       style={v.imagenUrl ? { backgroundImage: `url(${v.imagenUrl}?w=640&q=70)` } : undefined}
       onClick={onClick}
+      onMouseEnter={onPrefetch}
+      onFocus={onPrefetch}
       aria-label={`${v.titulo}, ${ESTADO_LABEL[est]}`}
     >
       <div className="viaje-tcard-cover">
@@ -91,6 +94,7 @@ function ViajeCard({ v, onClick }) {
 
 export default function ViajesPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const addToast = useToast();
   const { viajes, loading, crear } = useViajes();
   const { user } = useAuth();
@@ -152,7 +156,7 @@ export default function ViajesPage() {
               </div>
               <div className="viajes-grid">
                 {visibles.map(v => (
-                  <ViajeCard key={v.id} v={v} onClick={() => navigate(`/viajes/${v.id}`)} />
+                  <ViajeCard key={v.id} v={v} onClick={() => navigate(`/viajes/${v.id}`)} onPrefetch={() => prefetchViaje(queryClient, v.id)} />
                 ))}
                 <button type="button" className="viaje-tcard-nuevo" onClick={() => setModalOpen(true)}>
                   <LuPlus size={28} aria-hidden="true" />

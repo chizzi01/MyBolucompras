@@ -3,7 +3,6 @@ import { HashRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
 import { createTheme, ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 import { DataProvider } from './context/DataContext';
 import { useRealtimeSync } from './hooks/useRealtimeSync';
-import { ViajesProvider } from './context/ViajesContext';
 import { useTheme } from './context/ThemeContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import UpdateNotification from './components/UpdateNotification';
@@ -48,15 +47,13 @@ function RealtimeSync() {
 }
 
 // Layout protegido único: auth + datos + realtime una sola vez.
-// ViajesProvider es interino hasta migrarlos a TanStack.
 function ProtectedLayout() {
   return (
     <ProtectedRoute>
       <DataProvider>
         <RealtimeSync />
-        <ViajesProvider>
-          <Outlet />
-        </ViajesProvider>
+        <ModoViajeChecker />
+        <Outlet />
       </DataProvider>
     </ProtectedRoute>
   );
@@ -82,7 +79,6 @@ function App() {
       <AnimatedBackground />
       <Router>
         <UpdateNotification />
-        <ModoViajeChecker />
         <ErrorBoundary>
         <Suspense fallback={<AppFallback />}>
           <Routes>

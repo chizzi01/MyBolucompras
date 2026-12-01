@@ -3,7 +3,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { configuracionService } from '../services/configuracionService';
-import { viajesService } from '../services/viajesService';
+import { useData } from '../context/DataContext';
+import { useViajes } from '../context/ViajesContext';
 import ModoViajeModal from './ModoViajeModal';
 import { useToast } from './Toast';
 
@@ -13,24 +14,22 @@ function toISODate(date) {
 
 export default function ModoViajeChecker() {
   const { user } = useAuth();
+  const { mydata, setMydata, loading: dataLoading } = useData();
+  const { viajes, loading: viajesLoading } = useViajes();
   const navigate = useNavigate();
   const addToast = useToast();
   const [candidato, setCandidato] = useState(null);
   const redirectedRef = useRef(false);
+  const checkedUidRef = useRef(null);
+  const uid = user?.id;
 
   useEffect(() => {
-    if (!user) { redirectedRef.current = false; return; }
-
-    let cancelled = false;
+    if (!uid) { redirectedRef.current = false; checkedUidRef.current = null; return; }
+    if (dataLoading || viajesLoading || checkedUidRef.current === uid) return;
+    checkedUidRef.current = uid;
 
     (async () => {
       try {
-        const [mydata, viajes] = await Promise.all([
-          configuracionService.get(),
-          viajesService.getAll(),
-        ]);
-        if (cancelled || !mydata) return;
-
         const viajesActivos = viajes.filter(v => v.estado === 'activo');
         const today = toISODate(new Date());
 
@@ -44,11 +43,13 @@ export default function ModoViajeChecker() {
           }
 
           if (!viaje || vencido) {
-            await configuracionService.actualizarModoViaje({
+            const cambios = {
               modoViajeActivo: false,
               modoViajeViajeId: null,
               modoViajePromptedIds: mydata.modoViajePromptedIds,
-            });
+            };
+            await configuracionService.actualizarModoViaje(cambios);
+            setMydata(prev => ({ ...prev, ...cambios }));
             return;
           }
 
@@ -69,28 +70,26 @@ export default function ModoViajeChecker() {
             (max, v) => (v.fechaDesde > max.fechaDesde ? v : max),
             candidatos[0]
           );
-          if (!cancelled) setCandidato(elegido);
+          setCandidato(elegido);
         }
       } catch (err) {
         console.error('[ModoViajeChecker]', err);
       }
     })();
-
-    return () => { cancelled = true; };
-  }, [user?.id]);
+  }, [uid, dataLoading, viajesLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleConfirmar = async (activar) => {
     const viaje = candidato;
     setCandidato(null);
     try {
-      const mydata = await configuracionService.get();
-      if (!mydata) return;
       const promptedIds = [...new Set([...(mydata.modoViajePromptedIds || []), viaje.id])];
-      await configuracionService.actualizarModoViaje({
+      const cambios = {
         modoViajeActivo: activar ? true : mydata.modoViajeActivo,
         modoViajeViajeId: activar ? viaje.id : mydata.modoViajeViajeId,
         modoViajePromptedIds: promptedIds,
-      });
+      };
+      await configuracionService.actualizarModoViaje(cambios);
+      setMydata(prev => ({ ...prev, ...cambios }));
       if (activar) {
         redirectedRef.current = true;
         navigate(`/viajes/${viaje.id}`);
