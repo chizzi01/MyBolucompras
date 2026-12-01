@@ -82,3 +82,44 @@
 @media (prefers-reduced-motion: reduce) {
   .rep-bar-stack, .rep-bar-stack i, .rep-ghost, .rep-tt { transition: none; }
 }
+
+/* Dona + leyenda */
+.rep-dona-body { display: flex; align-items: center; gap: 20px; }
+.rep-dona { position: relative; width: 176px; height: 176px; flex: none; border-radius: 50%; }
+.rep-dona-c {
+  position: absolute; inset: 22px; border-radius: 50%; background: var(--color-surface);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; padding: 0 6px;
+}
+.rep-dona-l { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-secondary); }
+.rep-dona-c b { font-family: var(--font-display); font-size: 19px; font-weight: 400; line-height: 1.1; color: var(--color-text-primary); }
+.rep-dona-s { font-size: 12px; font-weight: 800; color: var(--color-primary); }
+.rep-legend-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rep-lg {
+  display: flex; flex-direction: column; gap: 5px; padding: 7px 10px; min-height: 44px; border: 0; border-radius: 12px; cursor: pointer; text-align: left;
+  background: transparent; font-family: inherit; color: var(--color-text-primary); transition: background .15s, opacity .2s;
+}
+.rep-lg:hover { background: var(--color-row-hover); }
+.rep-lg[aria-pressed="true"] { background: var(--color-surface-hover); }
+.rep-lg:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+.rep-lg-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.rep-lg-row b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.rep-lg-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rep-lg-p { width: 40px; text-align: right; font-size: 12px; color: var(--color-text-secondary); }
+.rep-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.rep-lg-bar { height: 4px; border-radius: var(--radius-full); background: var(--color-border-soft); overflow: hidden; }
+.rep-lg-bar i { display: block; height: 100%; border-radius: var(--radius-full); transition: width .55s cubic-bezier(.2, .8, .2, 1); }
+
+/* Mayores gastos */
+.rep-top { padding: 0; gap: 0; overflow: hidden; }
+.rep-top-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; }
+.rep-top-head span { font-size: 12px; font-weight: 700; color: var(--color-text-secondary); }
+.rep-top ul { list-style: none; }
+.rep-top li { display: flex; align-items: center; gap: 14px; padding: 0 22px; height: 56px; border-top: 1px solid var(--color-border-soft); }
+.rep-top li:hover { background: var(--color-row-hover); }
+.rep-top-ico { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--color-bg); border: 1px solid var(--color-border); }
+.rep-top-ico .rep-dot { width: 10px; height: 10px; }
+.rep-top-n { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rep-top-n b { font-size: 14px; font-weight: 700; color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rep-top-n small { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
+.rep-top-m { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+@media (prefers-reduced-motion: reduce) { .rep-lg, .rep-lg-bar i { transition: none; } }
