@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { pagadoDelMes } from '../utils/cuotas';
 
 export const deudoresService = {
   async getAll() {
@@ -184,11 +185,12 @@ function mapFromDB(row) {
     tipo: row.tipo || 'transferencia',
     cuotas: row.cuotas ?? 1,
     cantidad: row.cantidad ?? 1,
-    pagado: row.pagado ?? false,
+    pagado: pagadoDelMes(row),
     fechaDeuda: row.fecha_deuda ? row.fecha_deuda.split('-').reverse().join('/') : '',
     fechaPago: row.fecha_pago ? row.fecha_pago.split('-').reverse().join('/') : null,
     compartidoConNombre: row.compartido_con_nombre || null,
     compartidoConUserId: row.compartido_con_user_id || null,
+    primeraCuota: row.primera_cuota || null,
     createdAt: row.created_at,
   };
 }
