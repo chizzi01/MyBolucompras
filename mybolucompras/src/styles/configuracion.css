@@ -1,5 +1,5 @@
 .config-page {
-  max-width: 680px;
+  max-width: 760px;
   margin: 0 auto;
   padding: var(--space-8) var(--space-6);
   display: flex;
@@ -29,6 +29,9 @@
 }
 
 .config-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: 15px;
   font-weight: 700;
   color: var(--color-text-primary);
@@ -48,7 +51,8 @@
 }
 
 .config-chip {
-  padding: 6px 14px;
+  min-height: 36px;
+  padding: 6px 16px;
   border-radius: var(--radius-full);
   border: 1.5px solid var(--color-border);
   background: var(--color-surface);
@@ -60,7 +64,7 @@
   line-height: 1.4;
 }
 
-.config-chip:hover {
+.config-chip:hover:not(.active) {
   border-color: var(--color-primary);
   color: var(--color-primary);
   background: var(--color-primary-light);
@@ -99,6 +103,14 @@
   opacity: 0.65;
   cursor: not-allowed;
 }
+
+/* Modo Viaje: switch (desactivar solo si está activo) */
+.config-switch-row { display: flex; align-items: center; justify-content: space-between; }
+.config-switch-label { font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+.config-switch { width: 48px; height: 26px; cursor: not-allowed; opacity: 0.5; }
+.config-switch.on { cursor: pointer; opacity: 1; }
+.config-switch .config-switch-thumb { width: 18px; height: 18px; top: 4px; left: 4px; }
+.config-switch.on .config-switch-thumb { left: 26px; }
 
 /* Step 2 in registration */
 .setup-section {

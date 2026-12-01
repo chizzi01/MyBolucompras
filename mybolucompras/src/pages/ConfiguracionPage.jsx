@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LuPlane } from 'react-icons/lu';
+import { LuPlane, LuLandmark, LuCreditCard, LuCoins } from 'react-icons/lu';
 import Header from '../components/Navbar';
 import { useData } from '../context/DataContext';
 import { useToast } from '../components/Toast';
@@ -82,7 +82,7 @@ export default function ConfiguracionPage() {
           </div>
 
           <div className="config-card">
-            <div className="config-card-title">Bancos habilitados</div>
+            <div className="config-card-title"><LuLandmark className="ui-ic" size="1.1em" /> Bancos habilitados</div>
             <div className="config-card-desc">
               Solo estos bancos aparecerán en el selector. Si no seleccionás ninguno, aparecen todos.
             </div>
@@ -101,7 +101,7 @@ export default function ConfiguracionPage() {
           </div>
 
           <div className="config-card">
-            <div className="config-card-title">Medios de pago</div>
+            <div className="config-card-title"><LuCreditCard className="ui-ic" size="1.1em" /> Medios de pago</div>
             <div className="config-card-desc">
               Solo estos medios aparecerán en el selector. Si no seleccionás ninguno, aparecen todos.
             </div>
@@ -120,7 +120,7 @@ export default function ConfiguracionPage() {
           </div>
 
           <div className="config-card">
-            <div className="config-card-title">Moneda preferida</div>
+            <div className="config-card-title"><LuCoins className="ui-ic" size="1.1em" /> Moneda preferida</div>
             <div className="config-card-desc">
               Esta moneda se seleccionará por defecto al agregar un nuevo gasto.
             </div>
@@ -143,24 +143,18 @@ export default function ConfiguracionPage() {
             <p className="config-card-desc">
               Cuando está activo, la app te lleva directo al viaje seleccionado al abrirla. Solo puede activarse desde el aviso automático al detectar un viaje en curso; acá podés desactivarlo.
             </p>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 14, fontWeight: 600 }}>
+            <div className="config-switch-row">
+              <span className="config-switch-label">
                 {mydata.modoViajeActivo ? 'Activado' : 'Desactivado'}
               </span>
               <div
-                className={`switch-track${mydata.modoViajeActivo ? ' on' : ''}`}
-                style={{
-                  width: 48,
-                  height: 26,
-                  cursor: mydata.modoViajeActivo ? 'pointer' : 'not-allowed',
-                  opacity: mydata.modoViajeActivo ? 1 : 0.5,
-                }}
+                className={`switch-track config-switch${mydata.modoViajeActivo ? ' on' : ''}`}
                 onClick={handleToggleModoViaje}
                 role="switch"
                 aria-checked={!!mydata.modoViajeActivo}
                 aria-disabled={!mydata.modoViajeActivo}
               >
-                <div className="switch-thumb" style={{ width: 18, height: 18, top: 4, left: mydata.modoViajeActivo ? 26 : 4 }} />
+                <div className="switch-thumb config-switch-thumb" />
               </div>
             </div>
           </div>
