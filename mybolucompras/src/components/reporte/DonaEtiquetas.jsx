@@ -1,5 +1,6 @@
 import React from 'react';
 import { fmt, fmtCorto, tint } from './format';
+import CountUp from '../CountUp';
 
 function DonaEtiquetas({ etiquetas, totalTodo, etiqueta, onPick }) {
   let acc = 0;
@@ -19,7 +20,7 @@ function DonaEtiquetas({ etiquetas, totalTodo, etiqueta, onPick }) {
           style={{ background: segs.length ? `conic-gradient(${segs.join(', ')})` : 'var(--color-border-soft)' }}>
           <div className="rep-dona-c">
             <span className="rep-dona-l">{sel ? sel.nombre : 'Total'}</span>
-            <b>{fmtCorto(sel ? sel.total : totalTodo)}</b>
+            <b><CountUp value={sel ? sel.total : totalTodo} format={fmtCorto} duration={700} delay={900} /></b>
             <span className="rep-dona-s" style={sel ? undefined : { color: 'var(--color-text-secondary)' }}>
               {sel ? `${sel.pct}% del total` : `${etiquetas.length} etiqueta${etiquetas.length === 1 ? '' : 's'}`}
             </span>

@@ -8,12 +8,16 @@ import Table from '../components/Table';
 import Modal from '../components/Modal';
 import Header from '../components/Navbar';
 import { useToast } from '../components/Toast';
-import { FaCalculator } from "react-icons/fa6";
+import { LuCalculator } from "react-icons/lu";
+import { useCalculator } from '../components/Calculator';
 import PageSkeleton from '../components/PageSkeleton';
 import PageHeader from '../components/PageHeader';
 import KpiRow from '../components/KpiRow';
 import CierreChecker from '../components/CierreChecker';
+import FondosModal from '../components/FondosModal';
+import CierreModal from '../components/CierreModal';
 import PresupuestosModal from '../components/PresupuestosModal';
+import { calcVencimiento, calcCierreAnterior } from '../utils/cierre';
 
 function MainPage() {
   const addToast = useToast();
@@ -25,6 +29,8 @@ function MainPage() {
 
   const [modalVisible, setModalVisible] = useState(false);
   const [modalType, setModalType] = useState('');
+  const calc = useCalculator();
+  const closeCalc = calc.close;
   const [formData, setFormData] = useState({
     objeto: '', fecha: '', medio: '', cuotas: 1, tipo: 'debito',
     moneda: '', banco: '', cantidad: 1, precio: '', etiqueta: '', color: ''
@@ -119,19 +125,8 @@ function MainPage() {
 
   const handleChangeCierre = async (event) => {
     const { value } = event.target;
-    const cierreDate = new Date(value);
-    let vencimientoDate = new Date(cierreDate);
-    vencimientoDate.setDate(vencimientoDate.getDate() + 10);
-    while (vencimientoDate.getDay() === 0 || vencimientoDate.getDay() === 5) {
-      vencimientoDate.setDate(vencimientoDate.getDate() + 1);
-    }
-    const vencimientoFormatted = vencimientoDate.toISOString().split('T')[0];
-    const cierreAnterior = new Date(cierreDate);
-    cierreAnterior.setMonth(cierreAnterior.getMonth() - 1);
-    while (cierreAnterior.getDay() === 0 || cierreAnterior.getDay() === 5) {
-      cierreAnterior.setDate(cierreAnterior.getDate() - 1);
-    }
-    const cierreAnteriorFormatted = cierreAnterior.toISOString().split('T')[0];
+    const vencimientoFormatted = calcVencimiento(value);
+    const cierreAnteriorFormatted = calcCierreAnterior(value);
     try {
       await actualizarCierre(value, vencimientoFormatted, cierreAnteriorFormatted, mydata.vencimiento || vencimientoFormatted);
       setModalVisible(false);
@@ -178,8 +173,9 @@ function MainPage() {
 
   const handleCloseModal = useCallback(() => {
     setModalVisible(false);
+    closeCalc();
     setFormData({ objeto: '', fecha: '', medio: '', cuotas: 1, tipo: '', banco: '', cantidad: 1, precio: '', moneda: mydata?.monedaPreferida || 'ARS' });
-  }, [mydata?.monedaPreferida]);
+  }, [mydata?.monedaPreferida, closeCalc]);
 
   useEffect(() => {
     const cierreVencido = !mydata.cierre || mydata.cierre < new Date().toISOString().split('T')[0];
@@ -221,7 +217,7 @@ function MainPage() {
           totalGastado={totalGastado}
           onPresupuestosClick={() => openModal('presupuesto')}
         />
-        <KpiRow mydata={mydata} totalGastado={totalGastado} onFondosClick={() => openModal('fondos')} />
+        <KpiRow mydata={mydata} totalGastado={totalGastado} onFondosClick={() => openModal('fondos')} onCierreClick={() => openModal('vencimiento')} />
         <Table
           data={filteredData}
           mydata={mydata}
@@ -244,7 +240,22 @@ function MainPage() {
             onClose={handleCloseModal}
           />
         )}
-        {modalVisible && modalType !== 'presupuesto' && (
+        {modalVisible && modalType === 'fondos' && (
+          <FondosModal
+            mydata={mydata}
+            totalGastado={totalGastado}
+            onSave={(total) => handleAgregarFondos({ target: { value: total } })}
+            onClose={handleCloseModal}
+          />
+        )}
+        {modalVisible && modalType === 'vencimiento' && (
+          <CierreModal
+            cierre={mydata.cierre}
+            onSave={(fecha) => handleChangeCierre({ target: { value: fecha } })}
+            onClose={handleCloseModal}
+          />
+        )}
+        {modalVisible && !['presupuesto', 'fondos', 'vencimiento'].includes(modalType) && (
           <>
             <Modal
               formData={formData}
@@ -266,9 +277,15 @@ function MainPage() {
               modalType={modalType}
             />
             {!['vencimiento', 'fondos', 'crearEtiqueta', 'eliminarEtiqueta', 'eliminar'].includes(modalType) && (
-              <div className="calculadora-align" onClick={() => window.location.href = 'ms-calculator://'}>
-                <FaCalculator size={30} />
-              </div>
+              <button
+                type="button"
+                className="calc-fab"
+                aria-label="Abrir calculadora"
+                title="Calculadora"
+                onClick={() => calc.toggle({ label: 'Usar como precio', onUse: (n) => setFormData((f) => ({ ...f, precio: String(n) })) })}
+              >
+                <LuCalculator size={26} />
+              </button>
             )}
           </>
         )}

@@ -1,0 +1,119 @@
+/* ==================== Calculadora flotante (calc-) ==================== */
+.calc-panel {
+  position: fixed; right: 28px; bottom: 28px; z-index: 1200; width: 300px;
+  display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px;
+  border-radius: 26px; color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 24px 60px -18px color-mix(in srgb, #000 45%, transparent), 0 2px 6px color-mix(in srgb, #000 8%, transparent);
+  animation: calc-in .42s cubic-bezier(.32, .72, 0, 1);
+  user-select: none;
+}
+@keyframes calc-in { from { opacity: 0; transform: translateY(20px) scale(.94); } }
+
+.calc-head { display: flex; align-items: center; gap: 6px; padding: 2px 2px 0 6px; cursor: grab; touch-action: none; }
+.calc-head:active { cursor: grabbing; }
+.calc-grip { color: var(--color-text-muted); }
+.calc-title { flex: 1; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-secondary); }
+.calc-icon {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 0; background: transparent; color: var(--color-text-secondary);
+  transition: background-color .2s, color .2s, transform .4s cubic-bezier(.34, 1.36, .64, 1);
+}
+.calc-icon:hover { background: var(--color-surface-hover); color: var(--color-text-primary); transform: scale(1.08); }
+.calc-icon.is-on { color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 14%, transparent); }
+
+/* --- Pantalla --- */
+.calc-screen {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 12px 14px 10px;
+  border-radius: 18px; background: var(--color-bg); border: 1px solid var(--color-border-soft);
+}
+.calc-expr {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: right;
+  font-family: var(--font-display); font-size: 38px; line-height: 1.15; font-variant-numeric: tabular-nums;
+  transition: font-size .2s cubic-bezier(.22, 1, .36, 1);
+}
+.calc-expr.is-sm { font-size: 30px; }
+.calc-expr.is-xs { font-size: 22px; }
+.calc-expr.is-shake { animation: calc-shake .4s cubic-bezier(.36, .07, .19, .97); }
+@keyframes calc-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.calc-preview { min-height: 20px; font-size: 15px; font-weight: 700; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+.calc-screen-actions { display: flex; gap: 6px; margin-top: 4px; }
+.calc-chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: var(--radius-full);
+  border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-secondary);
+  font: 700 12px inherit; font-family: inherit; cursor: pointer; transition: color .2s, border-color .2s, transform .35s cubic-bezier(.34, 1.36, .64, 1);
+}
+.calc-chip:hover:not(:disabled) { color: var(--color-primary); border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border)); }
+.calc-chip:active:not(:disabled) { transform: scale(.93); }
+.calc-chip:disabled { opacity: .4; cursor: default; }
+
+/* --- Teclado --- */
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.calc-key {
+  height: 52px; border-radius: 16px; border: 0; cursor: pointer;
+  font-family: var(--font-display); font-size: 22px; font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary); background: var(--color-bg);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, #000 6%, transparent);
+  transition: background-color .15s, transform .35s cubic-bezier(.34, 1.36, .64, 1), box-shadow .2s, color .15s;
+}
+.calc-key:hover { background: var(--color-surface-hover); }
+.calc-key:active { transform: scale(.9); transition-duration: .08s; }
+.calc-key:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+.calc-key.k-op { color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 12%, var(--color-bg)); font-size: 24px; }
+.calc-key.k-op:hover { background: color-mix(in srgb, var(--color-primary) 20%, var(--color-bg)); }
+.calc-key.k-ac, .calc-key.k-par, .calc-key.k-neg { font-family: inherit; font-size: 17px; font-weight: 700; color: var(--color-text-secondary); }
+.calc-key.k-ac { color: var(--color-error); }
+.calc-key.k-eq {
+  color: var(--color-on-primary); background: var(--color-primary); font-size: 26px;
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--color-primary) 70%, transparent);
+}
+.calc-key.k-eq:hover { background: var(--color-primary-hover, var(--color-primary)); filter: brightness(1.05); }
+
+/* --- Historial --- */
+.calc-hist { height: 292px; display: flex; flex-direction: column; animation: mo-fade .25s ease-out; }
+.calc-hist ul { flex: 1; margin: 0; padding: 0; list-style: none; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.calc-hist li button {
+  width: 100%; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 8px 12px;
+  border: 0; border-radius: 12px; background: transparent; cursor: pointer; color: var(--color-text-primary); font-family: inherit;
+  transition: background-color .15s;
+}
+.calc-hist li button:hover { background: var(--color-surface-hover); }
+.calc-hist li span { font-size: 13px; color: var(--color-text-secondary); }
+.calc-hist li b { font-family: var(--font-display); font-size: 19px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.calc-hist-empty { margin: auto; font-size: 14px; color: var(--color-text-muted); }
+.calc-hist-clear {
+  margin-top: 6px; height: 34px; border-radius: 12px; border: 1px solid var(--color-border); background: transparent;
+  color: var(--color-error); font: 700 13px inherit; font-family: inherit; cursor: pointer;
+}
+
+/* --- Usar resultado --- */
+.calc-use {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 16px;
+  border: 1.5px solid var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-primary); font: 800 14px inherit; font-family: inherit; cursor: pointer;
+  transition: background-color .2s, color .2s, transform .4s cubic-bezier(.34, 1.36, .64, 1), opacity .2s;
+}
+.calc-use:hover:not(:disabled) { background: var(--color-primary); color: var(--color-on-primary); transform: translateY(-1px); }
+.calc-use:active:not(:disabled) { transform: scale(.97); }
+.calc-use:disabled { opacity: .45; cursor: default; }
+
+/* --- Botón flotante dentro del modal de gasto --- */
+.calc-fab {
+  position: fixed; right: 32px; bottom: 32px; z-index: 1100; width: 56px; height: 56px; border-radius: 18px;
+  display: grid; place-items: center; cursor: pointer; border: 0;
+  color: var(--color-on-primary); background: var(--color-primary);
+  box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--color-primary) 75%, transparent);
+  animation: calc-in .45s cubic-bezier(.32, .72, 0, 1) .1s backwards;
+  transition: transform .45s cubic-bezier(.34, 1.36, .64, 1), box-shadow .3s;
+}
+.calc-fab:hover { transform: translateY(-3px) rotate(-6deg); box-shadow: 0 16px 32px -10px color-mix(in srgb, var(--color-primary) 85%, transparent); }
+.calc-fab:active { transform: scale(.92); }
+
+@media (max-width: 480px) {
+  .calc-panel { right: 12px; left: 12px; bottom: 12px; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .calc-panel, .calc-fab, .calc-expr.is-shake { animation: none; }
+}

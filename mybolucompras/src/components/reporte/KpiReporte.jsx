@@ -1,6 +1,7 @@
 import React from 'react';
 import { LuArrowUp, LuTrendingUp, LuActivity, LuFlame, LuTarget } from 'react-icons/lu';
 import { fmt, fmtCorto } from './format';
+import CountUp from '../CountUp';
 
 function KpiReporte({ data, onPresupuestoClick }) {
   const { total, deltaPct, prevLabel, promedio, dias, mayor, presupuesto } = data;
@@ -13,7 +14,7 @@ function KpiReporte({ data, onPresupuestoClick }) {
           <span className="kpi-title">Total gastado</span>
           <LuTrendingUp size={18} aria-hidden="true" />
         </div>
-        <div className="kpi-value kpi-value-lg">{fmt(total)}</div>
+        <div className="kpi-value kpi-value-lg"><CountUp value={total} format={fmt} /></div>
         {deltaPct !== null ? (
           <div className="kpi-sub rep-delta">
             <span className="rep-delta-chip">
@@ -32,7 +33,7 @@ function KpiReporte({ data, onPresupuestoClick }) {
           <span className="kpi-title">Promedio por día</span>
           <span className="kpi-icon"><LuActivity size={17} aria-hidden="true" /></span>
         </div>
-        <div className="kpi-value kpi-value-lg">{fmt(promedio)}</div>
+        <div className="kpi-value kpi-value-lg"><CountUp value={promedio} format={fmt} /></div>
         <div className="kpi-sub">{dias} {dias === 1 ? 'día' : 'días'}</div>
       </div>
 
@@ -41,7 +42,7 @@ function KpiReporte({ data, onPresupuestoClick }) {
           <span className="kpi-title">Mayor gasto</span>
           <span className="kpi-icon"><LuFlame size={17} aria-hidden="true" /></span>
         </div>
-        <div className="kpi-value kpi-value-lg">{mayor ? fmtCorto(mayor.monto) : '—'}</div>
+        <div className="kpi-value kpi-value-lg">{mayor ? <CountUp value={mayor.monto} format={fmtCorto} /> : '—'}</div>
         <div className="kpi-sub rep-ellipsis" title={mayor?.nombre}>{mayor ? mayor.nombre : 'Sin gastos'}</div>
       </div>
 
@@ -59,7 +60,7 @@ function KpiReporte({ data, onPresupuestoClick }) {
         ) : (
           <div className="kpi-tint-body">
             <div className="kpi-tint-info">
-              <div className={`kpi-value kpi-value-lg rep-tone-${estado}`}>{pct}%</div>
+              <div className={`kpi-value kpi-value-lg rep-tone-${estado}`}><CountUp value={pct} />%</div>
               <div className="kpi-sub">{pct > 100 ? 'Excedido' : pct >= 80 ? 'Cerca del límite' : 'Dentro del límite'}</div>
             </div>
             <div

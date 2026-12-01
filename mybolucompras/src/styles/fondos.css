@@ -1,0 +1,184 @@
+/* ==================== Modales compactos: Fondos (fz-) y Cierre (cz-) ====================
+   Reusan el shell de presupuestos.css (pz-overlay, pz-dialog, pz-head, pz-close). */
+.fz-dialog { width: min(500px, 100%); }
+.fz-body { gap: 16px; }
+.fz-dialog .is-ok, .fz-dialog.is-ok { --st: var(--color-primary); }
+.fz-dialog .is-warn { --st: var(--color-warning); }
+.fz-dialog .is-over { --st: var(--color-error); }
+
+/* --- Hero --- */
+.fz-hero {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px;
+  padding: 18px 20px; border-radius: 20px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--st) 18%, transparent), transparent 60%),
+    color-mix(in srgb, var(--st) 6%, var(--color-surface));
+  border: 1px solid color-mix(in srgb, var(--st) 30%, var(--color-border));
+}
+.fz-hero-top { display: flex; align-items: center; gap: 10px; }
+.fz-hero-top .pz-chip { margin-left: auto; }
+.fz-hero-ic {
+  width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none;
+  color: var(--st); background: color-mix(in srgb, var(--st) 16%, transparent);
+}
+.fz-hero-value {
+  font-family: var(--font-display); font-size: 38px; line-height: 1.05; font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+.fz-hero.is-over .fz-hero-value { color: var(--color-error); }
+.fz-meter { height: 6px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--st) 14%, var(--color-border-soft)); overflow: hidden; }
+.fz-meter i {
+  display: block; height: 100%; border-radius: inherit; background: var(--st);
+  transform-origin: left; animation: mo-bar-x .9s cubic-bezier(.22, 1, .36, 1) .2s backwards;
+  transition: width .5s cubic-bezier(.22, 1, .36, 1);
+}
+.fz-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 2px 0 0; }
+.fz-stats div {
+  display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  border: 1px solid var(--color-border-soft);
+}
+.fz-stats dt { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--color-text-secondary); }
+.fz-stats dd { margin: 0; font-family: var(--font-display); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* --- Segmented control con thumb deslizante --- */
+.fz-seg {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px;
+  background: var(--color-bg); border: 1px solid var(--color-border);
+}
+.fz-seg-thumb {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px;
+  background: var(--color-surface); box-shadow: 0 2px 8px -2px color-mix(in srgb, #000 22%, transparent);
+  transition: transform .45s cubic-bezier(.34, 1.36, .64, 1);
+}
+.fz-seg button {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; border: 0; background: transparent; cursor: pointer; border-radius: 10px;
+  font: 700 14px var(--font-body, inherit); font-family: inherit; color: var(--color-text-secondary);
+  transition: color .2s;
+}
+.fz-seg button[aria-selected="true"] { color: var(--color-text-primary); }
+.fz-seg button[aria-selected="true"] svg { color: var(--color-primary); }
+.fz-seg button:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+
+/* --- Campo de monto grande --- */
+.fz-amount { display: flex; flex-direction: column; gap: 6px; cursor: text; }
+.fz-amount-label { font-size: 13px; font-weight: 700; color: var(--color-text-secondary); }
+.fz-amount-field {
+  display: flex; align-items: baseline; gap: 6px; padding: 12px 16px; border-radius: 16px;
+  background: var(--color-bg); border: 1.5px solid var(--color-border);
+  transition: border-color .2s, box-shadow .25s, background-color .2s;
+}
+.fz-amount-field:focus-within {
+  border-color: var(--color-primary); background: var(--color-surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+.fz-amount-prefix { font-family: var(--font-display); font-size: 26px; color: var(--color-text-muted); transition: color .2s; }
+.fz-amount.has-value .fz-amount-prefix { color: var(--color-primary); }
+.fz-amount-field input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0;
+  font-family: var(--font-display); font-size: 32px; color: var(--color-text-primary); font-variant-numeric: tabular-nums;
+}
+.fz-amount-field input::placeholder { color: var(--color-text-muted); opacity: .6; }
+.fz-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px; }
+
+/* --- Vista previa --- */
+.fz-preview {
+  min-height: 64px; display: flex; align-items: center; justify-content: space-around; gap: 12px;
+  padding: 10px 16px; border-radius: 16px; border: 1px dashed var(--color-border);
+  transition: background-color .3s, border-color .3s;
+}
+.fz-preview.is-ready {
+  border-style: solid; border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+}
+.fz-preview > div { display: flex; flex-direction: column; align-items: center; gap: 2px; animation: mo-rise .35s cubic-bezier(.22, 1, .36, 1) backwards; }
+.fz-preview > div:last-child { animation-delay: 60ms; }
+.fz-preview span { font-size: 12px; font-weight: 700; color: var(--color-text-secondary); }
+.fz-preview b { font-family: var(--font-display); font-size: 20px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.fz-preview b.is-pos { color: var(--color-primary); }
+.fz-preview b.is-neg { color: var(--color-error); }
+.fz-preview-arrow { color: var(--color-primary); animation: fz-nudge 1.6s ease-in-out infinite; }
+.fz-preview-hint { font-size: 13px !important; font-weight: 500 !important; color: var(--color-text-muted) !important; text-align: center; }
+@keyframes fz-nudge { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(3px); } }
+
+/* --- Acciones --- */
+.fz-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 4px; }
+.fz-btn {
+  height: 44px; padding: 0 20px; border-radius: 14px; cursor: pointer; font: 700 15px inherit; font-family: inherit;
+  transition: transform .45s cubic-bezier(.34, 1.36, .64, 1), box-shadow .3s, background-color .2s, opacity .2s;
+}
+.fz-btn:active:not(:disabled) { transform: scale(.96); transition-duration: .12s; }
+.fz-btn-ghost { background: transparent; border: 1px solid var(--color-border); color: var(--color-text-primary); }
+.fz-btn-ghost:hover { background: var(--color-surface-hover); }
+.fz-btn-primary { border: 0; background: var(--color-primary); color: var(--color-on-primary); min-width: 150px; }
+.fz-btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--color-primary) 60%, transparent); }
+.fz-btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+.fz-btn:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+
+/* ==================== Cierre de tarjeta (cz-) ==================== */
+.cz-alert {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px;
+  font-size: 14px; font-weight: 600; color: var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 35%, transparent);
+}
+.cz-cal { border: 1px solid var(--color-border); border-radius: 18px; padding: 12px 14px 14px; }
+.cz-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cz-cal-head b { font-family: var(--font-display); font-size: 17px; font-weight: 400; text-transform: capitalize; }
+.cz-cal-nav {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--color-border); background: transparent; color: var(--color-text-primary);
+  transition: transform .45s cubic-bezier(.34, 1.36, .64, 1), background-color .2s;
+}
+.cz-cal-nav:hover { background: var(--color-surface-hover); transform: scale(1.08); }
+.cz-cal-nav:active { transform: scale(.94); }
+.cz-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cz-grid.is-anim { animation: mo-fade .3s ease-out; }
+.cz-dow { text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .05em; color: var(--color-text-muted); padding: 4px 0; }
+.cz-day {
+  position: relative; aspect-ratio: 1; max-height: 42px; border-radius: 12px; border: 0; cursor: pointer;
+  background: transparent; color: var(--color-text-primary); font: 600 14px inherit; font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  transition: background-color .2s, color .2s, transform .4s cubic-bezier(.34, 1.36, .64, 1), box-shadow .25s;
+}
+.cz-day:hover:not(:disabled):not(.is-sel) { background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
+.cz-day:active:not(:disabled) { transform: scale(.9); }
+.cz-day:disabled { color: var(--color-text-muted); opacity: .35; cursor: default; }
+.cz-day.is-out { visibility: hidden; }
+.cz-day.is-today::after {
+  content: ''; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px;
+  border-radius: 50%; background: var(--color-primary);
+}
+.cz-day.is-sel {
+  background: var(--color-primary); color: var(--color-on-primary);
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--color-primary) 70%, transparent);
+  animation: mo-pop .35s cubic-bezier(.34, 1.36, .64, 1);
+}
+.cz-day.is-sel::after { background: var(--color-on-primary); }
+.cz-day.is-venc { box-shadow: inset 0 0 0 1.5px var(--color-info); color: var(--color-info); }
+.cz-day:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 1px; }
+
+.cz-legend { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--color-text-secondary); }
+.cz-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cz-legend i { width: 10px; height: 10px; border-radius: 4px; }
+
+.cz-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cz-summary > div {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px;
+  border: 1px solid var(--color-border); background: var(--color-bg);
+}
+.cz-summary > div.is-cierre { border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border)); background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface)); }
+.cz-summary > div.is-venc { border-color: color-mix(in srgb, var(--color-info) 40%, var(--color-border)); background: color-mix(in srgb, var(--color-info) 7%, var(--color-surface)); }
+.cz-summary span { font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--color-text-secondary); }
+.cz-summary b { font-family: var(--font-display); font-size: 19px; font-weight: 400; text-transform: capitalize; }
+.cz-summary small { font-size: 12px; color: var(--color-text-secondary); }
+
+@media (max-width: 480px) {
+  .fz-stats { grid-template-columns: 1fr 1fr; }
+  .fz-hero-value { font-size: 32px; }
+  .cz-summary { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fz-preview-arrow { animation: none; }
+}

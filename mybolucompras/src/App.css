@@ -1435,33 +1435,6 @@ a {
   padding-top: 15px;
 }
 
-.calculadora-align {
-  position: fixed;
-  bottom: 50px;
-  right: 50px;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  padding: 15px;
-  border-radius: 50%;
-  background-color: var(--color-primary);
-  box-shadow: 0 0px 10px 0 rgb(177, 118, 255), 0 0px 0px 0 rgba(0, 0, 0, 0);
-  z-index: 1000;
-  /* Ensure it is above other elements */
-  animation: float 6s ease-in-out infinite;
-  color: var(--color-on-primary);
-  cursor: pointer;
-  border: #f0e4ff solid 3px;
-}
-
-.calculadora-align:hover {
-  background-color: #ffffff;
-  color: var(--color-primary);
-  border: var(--color-primary) solid 3px;
-
-}
-
 .eliminarSize {
   font-size: 25px;
   margin-left: 10px;
@@ -2916,19 +2889,6 @@ a { color: var(--color-primary); }
 input:checked + .slider {
   background: linear-gradient(135deg,var(--color-primary), var(--color-primary-dark)) !important;
   border-color: var(--color-primary) !important;
-}
-
-/* ---- CALCULADORA FAB ---- */
-.calculadora-align {
-  background: linear-gradient(135deg,var(--color-primary), var(--color-primary-dark)) !important;
-  border: 2px solid rgba(255,255,255,0.5) !important;
-  box-shadow: 0 4px 20px color-mix(in srgb, var(--color-primary) 45%, transparent) !important;
-  animation: none !important;
-}
-.calculadora-align:hover {
-  background: linear-gradient(135deg,var(--color-primary-dark), var(--color-primary)) !important;
-  color: var(--color-on-primary) !important;
-  border: 2px solid rgba(255,255,255,0.5) !important;
 }
 
 /* ---- QUITAR SOMBRA GLOBAL EN button:hover ---- */

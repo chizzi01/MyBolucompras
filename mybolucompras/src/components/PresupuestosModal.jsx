@@ -5,6 +5,7 @@ import { formatARS } from '../utils/formatters';
 import { useExchangeRate } from '../hooks/useExchangeRate';
 import { useToast } from './Toast';
 import '../styles/presupuestos.css';
+import CountUp from './CountUp';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const fmt = (n) => formatARS(Math.round(Number(n) || 0));
@@ -73,7 +74,7 @@ function Ring({ pct, estado, size = 132 }) {
         <circle className="pz-ring-fill" cx="60" cy="60" r="52" pathLength="100" style={{ strokeDashoffset: 100 - fill }} />
       </svg>
       <div className="pz-ring-center">
-        {estado === 'none' ? <LuTarget size={30} /> : <><b>{pct}%</b><small>usado</small></>}
+        {estado === 'none' ? <LuTarget size={30} /> : <><b><CountUp value={pct} />%</b><small>usado</small></>}
       </div>
     </div>
   );
@@ -178,8 +179,8 @@ function PresupuestosModal({ mydata, gastos, totalGastado, saveMyData, onClose }
                   <span className="pz-label">Tope mensual</span>
                   <MontoInput value={tope} onCommit={setTope} size="lg" label="Tope mensual en pesos" />
                   <div className="pz-stats">
-                    <div><span>Gastado</span><b>${fmt(gastado)}</b></div>
-                    <div><span>{gastado > tope ? 'Excedido' : 'Disponible'}</span><b className={gastado > tope ? 'is-over' : ''}>${fmt(Math.abs(tope - gastado))}</b></div>
+                    <div><span>Gastado</span><b>$<CountUp value={gastado} format={fmt} /></b></div>
+                    <div><span>{gastado > tope ? 'Excedido' : 'Disponible'}</span><b className={gastado > tope ? 'is-over' : ''}>$<CountUp value={Math.abs(tope - gastado)} format={fmt} /></b></div>
                   </div>
                   <span className={`pz-chip is-${general.estado}`}>
                     {general.estado !== 'ok' && <LuTriangleAlert size={13} aria-hidden="true" />}

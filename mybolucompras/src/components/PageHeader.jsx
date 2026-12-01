@@ -3,6 +3,7 @@ import { LuSearch, LuCalculator, LuSun, LuMoon, LuTarget } from 'react-icons/lu'
 import { useExchangeRate } from '../hooks/useExchangeRate';
 import '../styles/presupuestos.css';
 import { useTheme } from '../context/ThemeContext';
+import { useCalculator } from './Calculator';
 
 function formatCierre(iso) {
   if (!iso) return 'sin definir';
@@ -11,6 +12,7 @@ function formatCierre(iso) {
 
 function PageHeader({ cierre, filterObject, setFilterObject, presupuestoMax = 0, totalGastado, onPresupuestosClick }) {
   const { theme, toggleTheme } = useTheme();
+  const calc = useCalculator();
   const { usdToArs } = useExchangeRate();
   const gastado = Number(totalGastado?.ARS || 0) + (usdToArs ? Number(totalGastado?.USD || 0) * usdToArs : 0);
   const pct = presupuestoMax > 0 ? Math.round((gastado / presupuestoMax) * 100) : null;
@@ -55,11 +57,9 @@ function PageHeader({ cierre, filterObject, setFilterObject, presupuestoMax = 0,
             {pct !== null && <span className="page-pill-pct">{pct}%</span>}
           </button>
         )}
-        {window.electron?.openCalculator && (
-          <button className="page-icon-btn" onClick={() => window.electron.openCalculator()} aria-label="Abrir calculadora" title="Calculadora">
-            <LuCalculator size={18} />
-          </button>
-        )}
+        <button className="page-icon-btn" onClick={() => calc.toggle()} aria-label="Abrir calculadora" aria-pressed={calc.isOpen} title="Calculadora">
+          <LuCalculator size={18} />
+        </button>
         <button
           className="page-icon-btn"
           onClick={toggleTheme}

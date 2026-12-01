@@ -3,7 +3,7 @@ import { LuRefreshCw, LuZap } from 'react-icons/lu';
 import { IoArrowBackCircle, IoSaveOutline, IoPeopleOutline, IoCloseCircle, IoSearchOutline } from "react-icons/io5";
 import { userService } from '../services/userService';
 import { contactService } from '../services/contactService';
-import { TextField, Select, MenuItem, InputLabel, FormControl, Button, InputAdornment, FormHelperText } from '@mui/material';
+import { TextField, Select, MenuItem, InputLabel, FormControl, Button, FormHelperText } from '@mui/material';
 import "../App.css";
 import { FaCreditCard } from "react-icons/fa6";
 import { FaMoneyBill1Wave } from "react-icons/fa6";
@@ -53,9 +53,6 @@ const fieldSx = (hasValue) => hasValue ? fieldSxFilled : fieldSxEmpty;
 function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, saveMyData, handleSubmit, handleDelete, handleDeleteEtiqueta, handleEdit, setModalVisible, handleCloseModal, handleChangeCierre, handleAgregarFondos, handleCreateEtiqueta, modalType }) {
   const { theme } = useTheme();
   const iconColor = theme === 'dark' ? '#ffffff' : '#575757';
-  const [showSumInput, setShowSumInput] = useState(false);
-  const [additionalFunds, setAdditionalFunds] = useState('');
-  const [tempCierre, setTempCierre] = useState(mydata.cierre || '');
   const [showHelperText, setShowHelperText] = useState(false);
   const [selectedColor, setSelectedColor] = useState('#fff');
   const [confirmarBorrado, setConfirmarBorrado] = useState(null);
@@ -125,12 +122,6 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
     if (modalType === 'nuevo' || modalType === 'editar') {
       return formData.objeto && formData.fecha && formData.medio && formData.precio;
     }
-    if (modalType === 'fondos') {
-      return showSumInput ? additionalFunds : mydata.fondos !== '' && mydata.fondos !== null && mydata.fondos !== undefined;
-    }
-    if (modalType === 'vencimiento') {
-      return tempCierre;
-    }
     return true;
   };
   // console.log('DATA EN MODAL:', data);
@@ -159,15 +150,6 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
         handleSubmit(sharedWith);
       } else if (modalType === 'editar') {
         handleEdit(sharedWith);
-      } else if (modalType === 'fondos') {
-        if (showSumInput) {
-          const newFunds = parseFloat(mydata.fondos || 0) + parseFloat(additionalFunds);
-          handleAgregarFondos({ target: { value: newFunds } });
-        } else {
-          handleAgregarFondos({ target: { value: mydata.fondos } });
-        }
-      } else if (modalType === 'vencimiento') {
-        handleChangeCierre({ target: { value: tempCierre } });
       } else if (modalType === 'crearEtiqueta') {
         handleCreateEtiqueta();
       }
@@ -176,12 +158,6 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
     }
   };
 
-  const handleSumFunds = () => {
-    const newFunds = parseFloat(mydata.fondos) + parseFloat(additionalFunds);
-    setMyData({ ...mydata, fondos: newFunds });
-    setAdditionalFunds('');
-    setShowSumInput(false);
-  };
 
 
 
@@ -480,131 +456,6 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                     )}
                   </div>
                 )}
-              </div>
-            )}
-            {modalType === 'fondos' && (
-              <>
-                {/* Saldo actual */}
-                <div style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  backgroundColor: 'var(--color-bg)',
-                  borderRadius: 14,
-                  padding: '10px 20px',
-                  marginBottom: 14,
-                  border: '1px solid var(--color-border)',
-                }}>
-                  <span style={{ fontSize: 11, color: 'var(--color-text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 2 }}>
-                    Saldo actual
-                  </span>
-                  <span style={{ fontSize: 26, fontFamily: 'var(--font-display)', color: parseFloat(mydata.fondos) < 0 ? 'var(--color-error)' : 'var(--color-text-primary)' }}>
-                    {getCurrencySymbol('ARS')}{parseFloat(mydata.fondos || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-
-                {/* Toggle modo */}
-                <div style={{ display: 'flex', gap: 8, width: '100%', marginBottom: 4 }}>
-                  <Button
-                    variant={!showSumInput ? 'contained' : 'outlined'}
-                    onClick={() => setShowSumInput(false)}
-                    fullWidth
-                    size="small"
-                    sx={{ borderRadius: 8, textTransform: 'none', fontWeight: 600, fontSize: 13 }}
-                  >
-                    Establecer total
-                  </Button>
-                  <Button
-                    variant={showSumInput ? 'contained' : 'outlined'}
-                    onClick={() => setShowSumInput(true)}
-                    fullWidth
-                    size="small"
-                    sx={{ borderRadius: 8, textTransform: 'none', fontWeight: 600, fontSize: 13 }}
-                  >
-                    Sumar monto
-                  </Button>
-                </div>
-
-                {!showSumInput ? (
-                  <TextField
-                    label="Nuevo saldo"
-                    type="number"
-                    step="0.01"
-                    variant="outlined"
-                    value={mydata.fondos}
-                    onChange={(e) => setMyData({ ...mydata, fondos: e.target.value })}
-                    min="0"
-                    required
-                    fullWidth
-                    margin="normal"
-                    helperText={showHelperText && (mydata.fondos === '' || mydata.fondos === null || mydata.fondos === undefined) ? "Ingrese el nuevo saldo" : "Reemplaza el saldo actual con este valor"}
-                    InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }}
-                    sx={fieldSx(mydata.fondos)}
-                    autoFocus
-                  />
-                ) : (
-                  <>
-                    <TextField
-                      label="Monto a sumar"
-                      type="number"
-                      step="0.01"
-                      variant="outlined"
-                      value={additionalFunds}
-                      onChange={(e) => setAdditionalFunds(e.target.value)}
-                      min="0"
-                      required
-                      fullWidth
-                      margin="normal"
-                      helperText={showHelperText && !additionalFunds ? "Ingrese el monto a sumar" : ""}
-                      InputProps={{ startAdornment: <InputAdornment position="start">+$</InputAdornment> }}
-                      sx={fieldSx(additionalFunds)}
-                      autoFocus
-                    />
-                    {additionalFunds !== '' && !isNaN(parseFloat(additionalFunds)) && (
-                      <div style={{
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        gap: 6,
-                        backgroundColor: 'var(--color-bg)',
-                        borderRadius: 10,
-                        padding: '7px 14px',
-                        fontSize: 14,
-                        fontWeight: 600,
-                        color: 'var(--color-text-secondary)',
-                      }}>
-                        <span>{getCurrencySymbol('ARS')}{parseFloat(mydata.fondos || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                        <span style={{ color: 'var(--color-success)' }}>+</span>
-                        <span style={{ color: 'var(--color-success)' }}>{getCurrencySymbol('ARS')}{parseFloat(additionalFunds).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                        <span>=</span>
-                        <strong style={{ color: 'var(--color-text-primary)', fontSize: 16 }}>
-                          {getCurrencySymbol('ARS')}{(parseFloat(mydata.fondos || 0) + parseFloat(additionalFunds)).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </strong>
-                      </div>
-                    )}
-                  </>
-                )}
-              </>
-            )}
-            {modalType === 'vencimiento' && (
-              <div className="modal-align">
-                {!mydata.cierre || mydata.cierre === '' || mydata.cierre < new Date().toISOString().split('T')[0] ?
-                  <p style={{ color: "var(--color-warning)" }}>¡Atención! Es necesario agregar la fecha de cierre de tu tarjeta</p>
-                  : null
-                }
-                <TextField
-                  label="Fecha de cierre"
-                  type="date"
-                  variant="outlined"
-                  value={tempCierre || mydata.cierre}
-                  onChange={(e) => setTempCierre(e.target.value)}
-                  required
-                  fullWidth
-                  helperText={showHelperText && !tempCierre ? "Ingrese la fecha de cierre" : ""}
-                  margin="normal"
-                  InputLabelProps={{ shrink: true }}
-                  sx={fieldSx(tempCierre)}
-                />
               </div>
             )}
             {modalType === 'crearEtiqueta' && (

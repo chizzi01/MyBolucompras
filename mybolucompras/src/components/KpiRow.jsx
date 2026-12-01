@@ -1,6 +1,7 @@
 import React from 'react';
 import { LuTrendingUp, LuWallet, LuCalendarClock } from 'react-icons/lu';
 import { formatARS } from '../utils/formatters';
+import CountUp from './CountUp';
 
 function diasHasta(iso) {
   if (!iso) return null;
@@ -9,7 +10,7 @@ function diasHasta(iso) {
   return Math.round((new Date(`${iso}T00:00:00`) - hoy) / 86400000);
 }
 
-function KpiRow({ mydata, totalGastado, onFondosClick }) {
+function KpiRow({ mydata, totalGastado, onFondosClick, onCierreClick }) {
   const total = totalGastado && typeof totalGastado === 'object' ? totalGastado : {};
   const gastadoArs = Number(total.ARS || 0);
   const otras = Object.entries(total).filter(([m]) => m !== 'ARS');
@@ -28,7 +29,7 @@ function KpiRow({ mydata, totalGastado, onFondosClick }) {
           <span className="kpi-title">Gasto del mes</span>
           <LuTrendingUp size={18} aria-hidden="true" />
         </div>
-        <div className="kpi-value kpi-value-lg">${formatARS(gastadoArs)}</div>
+        <div className="kpi-value kpi-value-lg">$<CountUp value={gastadoArs} format={formatARS} /></div>
         {otras.length > 0 && (
           <div className="kpi-sub">{otras.map(([m, v]) => `${m} ${formatARS(v)}`).join(' · ')}</div>
         )}
@@ -40,19 +41,19 @@ function KpiRow({ mydata, totalGastado, onFondosClick }) {
           <span className="kpi-icon"><LuWallet size={17} aria-hidden="true" /></span>
         </div>
         <div className={`kpi-value${fondos < 0 ? ' kpi-negative' : ''}`}>
-          {fondos < 0 ? '-' : ''}${formatARS(Math.abs(fondos))}
+          {fondos < 0 ? '-' : ''}$<CountUp value={Math.abs(fondos)} format={formatARS} />
         </div>
         {usadoPct !== null && (
           <>
             <div className={`kpi-meter${usadoTone}`} role="presentation">
               <span className="kpi-meter-fill" style={{ width: `${Math.min(100, usadoPct)}%` }} />
             </div>
-            <div className="kpi-sub">{usadoPct}% usado de ${formatARS(fondosTotal)}</div>
+            <div className="kpi-sub"><CountUp value={usadoPct} />% usado de ${formatARS(fondosTotal)}</div>
           </>
         )}
       </button>
 
-      <div className={`kpi-card kpi-card-tint${cierreTone}`}>
+      <button type="button" className={`kpi-card kpi-card-tint kpi-card-btn${cierreTone}`} onClick={onCierreClick} aria-label="Próximo cierre, editar fecha">
         <div className="kpi-head">
           <span className="kpi-title">Próximo cierre</span>
           <span className="kpi-icon"><LuCalendarClock size={17} aria-hidden="true" /></span>
@@ -73,11 +74,11 @@ function KpiRow({ mydata, totalGastado, onFondosClick }) {
                   style={{ strokeDashoffset: 100 - (100 - cicloPct) }}
                 />
               </svg>
-              <span className="kpi-ring-num">{Math.max(0, dias)}<small>días</small></span>
+              <span className="kpi-ring-num"><CountUp value={Math.max(0, dias)} /><small>días</small></span>
             </div>
           )}
         </div>
-      </div>
+      </button>
     </div>
   );
 }

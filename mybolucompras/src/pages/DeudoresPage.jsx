@@ -11,6 +11,7 @@ import { getCurrencySymbol } from '../utils/formatters';
 import { getCuotasRestantes, deudaEntraEsteMes, montoMensualDeuda, costoMensual, totalesDeudas } from '../utils/cuotas';
 import { IoAddOutline, IoSearchOutline, IoCheckmarkCircleOutline, IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 import '../styles/deudores.css';
+import CountUp from '../components/CountUp';
 
 export default function DeudoresPage() {
   const addToast = useToast();
@@ -62,7 +63,11 @@ export default function DeudoresPage() {
   const fmtTotales = (porMoneda) => {
     const items = Object.entries(porMoneda);
     if (items.length === 0) return `${getCurrencySymbol(filtroMoneda || 'ARS')} 0,00`;
-    return items.map(([m, v]) => `${getCurrencySymbol(m)} ${v.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`).join(' · ');
+    return items.map(([m, v], i) => (
+      <React.Fragment key={m}>
+        {i > 0 && ' · '}{getCurrencySymbol(m)} <CountUp value={v} format={(n) => n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} />
+      </React.Fragment>
+    ));
   };
 
   const monedas = [...new Set(deudas.map(d => d.moneda))];

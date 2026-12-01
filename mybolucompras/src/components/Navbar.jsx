@@ -6,6 +6,7 @@ import { useData } from '../context/DataContext';
 import { useTheme } from '../context/ThemeContext';
 import { useExchangeRate } from '../hooks/useExchangeRate';
 import '../styles/navbar.css';
+import CountUp from './CountUp';
 
 const fmt = (n) => Math.round(n).toLocaleString('es-AR');
 
@@ -78,11 +79,11 @@ function Header({ totalGastado, onPresupuestoClick }) {
               <div className="sidebar-budget-top">
                 <span className="sidebar-budget-ic" aria-hidden="true"><LuTarget size={15} /></span>
                 <span className="sidebar-budget-title">Presupuesto</span>
-                <b className="sidebar-budget-pct">{presupuesto.pctReal}%</b>
+                <b className="sidebar-budget-pct"><CountUp value={presupuesto.pctReal} />%</b>
               </div>
               <dl className="sidebar-budget-stats">
-                <div><dt>Gastado</dt><dd>${fmt(presupuesto.gastado)}</dd></div>
-                <div><dt>Tope</dt><dd>${fmt(presupuesto.limite)}</dd></div>
+                <div><dt>Gastado</dt><dd>$<CountUp value={presupuesto.gastado} format={fmt} /></dd></div>
+                <div><dt>Tope</dt><dd>$<CountUp value={presupuesto.limite} format={fmt} /></dd></div>
               </dl>
               <div className="sidebar-budget-bar" aria-hidden="true"><i style={{ width: `${presupuesto.pct}%` }} /></div>
               <span className="sidebar-budget-foot">

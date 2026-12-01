@@ -23,6 +23,7 @@ import { FiArrowRight } from 'react-icons/fi';
 import ImagenGaleriaModal from '../components/viajes/ImagenGaleriaModal';
 import '../styles/modal.css';
 import '../styles/viajes.css';
+import CountUp from '../components/CountUp';
 
 const PARTICIPANT_COLORS = ['var(--color-info)', 'var(--color-primary)', 'var(--color-warning)', 'var(--color-error)', 'var(--color-accent)', 'var(--color-primary-dark)'];
 const MAX_AVATARS = 4;
@@ -792,17 +793,17 @@ export default function ViajeDetallePage() {
           <div className="viaje-kpis">
             <div className="viaje-stat-card">
               <div className="viaje-stat-label">Total</div>
-              <div className="viaje-stat-value">${fmtARS(totalGastado)}</div>
+              <div className="viaje-stat-value">$<CountUp value={totalGastado} format={fmtARS} /></div>
               <div className="viaje-stat-sub">{gastos.length} gasto{gastos.length !== 1 ? 's' : ''}</div>
             </div>
             <div className="viaje-stat-card">
               <div className="viaje-stat-label">Por persona</div>
-              <div className="viaje-stat-value">${fmtARS(porPersona)}</div>
+              <div className="viaje-stat-value">$<CountUp value={porPersona} format={fmtARS} /></div>
               <div className="viaje-stat-sub">{viaje.participantes.length} persona{viaje.participantes.length !== 1 ? 's' : ''}</div>
             </div>
             <div className="viaje-stat-card">
               <div className="viaje-stat-label">Tu balance</div>
-              <div className={`viaje-stat-value ${balanceClass}`}>{miBalance > 0.01 ? '+' : miBalance < -0.01 ? '-' : ''}${fmtARS(Math.abs(miBalance))}</div>
+              <div className={`viaje-stat-value ${balanceClass}`}>{miBalance > 0.01 ? '+' : miBalance < -0.01 ? '-' : ''}$<CountUp value={Math.abs(miBalance)} format={fmtARS} /></div>
               <div className="viaje-stat-sub">{miBalance > 0.01 ? 'Te deben' : miBalance < -0.01 ? 'Debés' : 'Estás al día'}</div>
             </div>
           </div>
