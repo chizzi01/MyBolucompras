@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { LuSearch, LuCalculator, LuSun, LuMoon, LuPlus } from 'react-icons/lu';
+import { LuSearch, LuCalculator, LuSun, LuMoon } from 'react-icons/lu';
 import { useTheme } from '../context/ThemeContext';
 
 function formatCierre(iso) {
@@ -7,7 +7,7 @@ function formatCierre(iso) {
   return iso.split('-').reverse().join('/');
 }
 
-function PageHeader({ cierre, filterObject, setFilterObject, onAgregar }) {
+function PageHeader({ cierre, filterObject, setFilterObject }) {
   const { theme, toggleTheme } = useTheme();
   const searchRef = useRef(null);
 
@@ -53,9 +53,6 @@ function PageHeader({ cierre, filterObject, setFilterObject, onAgregar }) {
           title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
         >
           {theme === 'dark' ? <LuSun size={18} /> : <LuMoon size={18} />}
-        </button>
-        <button className="page-cta" onClick={onAgregar}>
-          <LuPlus size={18} /> Agregar gasto
         </button>
       </div>
     </div>

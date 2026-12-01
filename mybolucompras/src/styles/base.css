@@ -23,11 +23,11 @@
   /* Tipografía */
   --color-text-primary: #0F3B27;
   --color-text-secondary: #4F6F5E;
-  --color-text-muted: #6F8F7E;
+  --color-text-muted: #547361;
   --color-text-inverse: #FFFFFF;
 
   /* Status */
-  --color-error: #E5521B;
+  --color-error: #BF3D0D;
   --color-error-light: #FFEDE5;
   --color-warning-text: #92400E;
   --color-warning: #F59E0B;

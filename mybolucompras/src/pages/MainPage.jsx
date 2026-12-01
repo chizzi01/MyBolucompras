@@ -209,7 +209,6 @@ function MainPage() {
           cierre={mydata.cierre}
           filterObject={filters.filterObject}
           setFilterObject={filters.setFilterObject}
-          onAgregar={() => openModal('nuevo')}
         />
         <KpiRow mydata={mydata} totalGastado={totalGastado} onFondosClick={() => openModal('fondos')} />
         <Table

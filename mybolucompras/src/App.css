@@ -2151,16 +2151,16 @@ input:checked+.slider:before {
 }
 
 /* KPI Row */
-.kpi-row {
+.dash-kpi-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
   margin-bottom: 24px;
 }
 
-.kpi-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+.dash-kpi-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   padding: 18px 20px 16px;
   display: flex;
@@ -2169,25 +2169,25 @@ input:checked+.slider:before {
   backdrop-filter: blur(8px);
 }
 
-.kpi-title {
+.dash-kpi-title {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #ffffff;
+  color: var(--color-text-secondary);
   margin: 0;
   font-weight: 600;
 }
 
-.kpi-value {
+.dash-kpi-value {
   font-size: 26px;
   font-weight: 700;
   margin: 2px 0 0;
   line-height: 1.1;
 }
 
-.kpi-sub {
+.dash-kpi-sub {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--color-text-secondary);
   margin: 0;
 }
 

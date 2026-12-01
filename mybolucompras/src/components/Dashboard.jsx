@@ -43,10 +43,10 @@ const CustomTooltipPie = ({ active, payload }) => {
 };
 
 const KpiCard = ({ title, value, sub, color }) => (
-    <div className="kpi-card" style={{ borderTop: `3px solid ${color}` }}>
-        <p className="kpi-title">{title}</p>
-        <p className="kpi-value" style={{ color }}>{value}</p>
-        {sub && <p className="kpi-sub">{sub}</p>}
+    <div className="dash-kpi-card" style={{ borderTop: `3px solid ${color}` }}>
+        <p className="dash-kpi-title">{title}</p>
+        <p className="dash-kpi-value" style={{ color }}>{value}</p>
+        {sub && <p className="dash-kpi-sub">{sub}</p>}
     </div>
 );
 
@@ -231,7 +231,7 @@ const Dashboard = ({ data, mydata }) => {
     return (
         <div className="dashboard">
             {/* KPI Cards */}
-            <div className="kpi-row">
+            <div className="dash-kpi-row">
                 <KpiCard
                     title="Gastado este mes"
                     value={formatARS(kpis.totalMes)}
