@@ -301,178 +301,42 @@
   padding: 0 var(--space-6) var(--space-8);
 }
 
-/* ── Hero header ── */
-.viaje-hero {
-  position: relative;
-  width: 100%;
-  min-height: 340px;
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  align-items: flex-end;
+/* ── Header de detalle ── */
+.viaje-detalle-container { max-width: 1200px; }
+.viaje-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-5) 0 var(--space-4); }
+.viaje-head-btn {
+  width: 44px; height: 44px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--color-surface); color: var(--color-text-primary);
+  border: 1px solid var(--color-border); border-radius: 50%; cursor: pointer;
 }
+.viaje-head-btn:hover { background: var(--color-surface-hover); }
+.viaje-head-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.viaje-head-info { flex: 1; min-width: 0; }
+.viaje-head-titulo { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.viaje-head-titulo h1 { margin: 0; font-size: 24px; font-weight: 800; color: var(--color-text-primary); }
+.viaje-head-emoji { font-size: 26px; line-height: 1; }
+.viaje-head-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: var(--radius-full);
+  background: var(--color-surface-hover); color: var(--color-text-muted); font-size: 11px; font-weight: 700;
+}
+.viaje-head-chip.activo { background: color-mix(in srgb, var(--color-primary) 14%, transparent); color: var(--color-primary); }
+.viaje-head-sub { display: flex; align-items: center; gap: var(--space-4); margin-top: 6px; font-size: 13px; color: var(--color-text-muted); }
+.viaje-head-sub > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
 
-.viaje-hero-gradient {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-primary) 55%, transparent) 0%,
-    color-mix(in srgb, var(--color-primary) 85%, transparent) 100%
-  );
-}
-.viaje-hero-gradient.img {
-  background: linear-gradient(
-    180deg,
-    rgba(0,0,0,0.20) 0%,
-    rgba(0,0,0,0.65) 100%
-  );
-}
-
-.viaje-hero-content {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: var(--space-4) var(--space-6) var(--space-6);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
-/* top bar inside hero */
-.viaje-hero-topbar {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  margin-bottom: var(--space-3);
-}
-
-.viaje-hero-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.18);
-  backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(255,255,255,0.30);
-  color: white;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  transition: background 0.15s;
-  position: relative;
-}
-.viaje-hero-btn:hover { background: rgba(255,255,255,0.28); }
-
-/* emoji box */
-.viaje-hero-emoji-box {
-  font-size: 34px;
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  background: rgba(255,255,255,0.18);
-  backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(255,255,255,0.28);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: var(--space-1);
-}
-
-/* hero title */
-.viaje-hero-titulo {
-  font-size: 28px;
-  font-weight: 800;
-  color: white;
-  line-height: 1.2;
-}
-
-/* hero status badge */
-.viaje-hero-badge {
-  font-size: 12px;
-  font-weight: 700;
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-}
-.viaje-hero-badge.activo {
-  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
-  color: var(--color-accent);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
-}
-.viaje-hero-badge.cerrado {
-  background: rgba(255,255,255,0.15);
-  color: rgba(255,255,255,0.75);
-  border: 1px solid rgba(255,255,255,0.25);
-}
-
-/* avatar row */
-.viaje-hero-avatars {
-  display: flex;
-  margin-bottom: var(--space-1);
-}
-
-.viaje-hero-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: white;
-  border: 2px solid rgba(255,255,255,0.7);
-  margin-left: -7px;
-}
-.viaje-hero-avatar:first-child { margin-left: 0; }
-.viaje-hero-avatar.overflow {
-  background: rgba(255,255,255,0.25);
-  font-size: 10px;
-}
-
-/* stat cards row */
-.viaje-hero-stats {
-  display: flex;
-  gap: var(--space-3);
-  width: 100%;
-  margin-top: var(--space-2);
-}
-
+.viaje-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-2); }
+@media (max-width: 700px) { .viaje-kpis { grid-template-columns: 1fr; } .viaje-head { flex-wrap: wrap; } }
 .viaje-stat-card {
-  flex: 1;
-  background: rgba(255,255,255,0.15);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255,255,255,0.25);
-  border-radius: var(--radius-lg);
-  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl); padding: var(--space-4) var(--space-5);
 }
+.viaje-stat-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--color-text-muted); }
+.viaje-stat-value { margin-top: 6px; font-family: var(--font-display); font-size: 28px; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+.viaje-stat-value.pos { color: var(--color-primary); }
+.viaje-stat-value.neg { color: var(--color-error); }
+.viaje-stat-sub { margin-top: 2px; font-size: 12px; color: var(--color-text-muted); }
 
-.viaje-stat-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.70);
-  margin-bottom: 4px;
-}
-
-.viaje-stat-value {
-  font-size: 20px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  color: white;
-  line-height: 1.1;
-}
-
-.viaje-stat-sub {
-  font-size: 11px;
-  color: rgba(255,255,255,0.65);
-  margin-top: 2px;
-}
+.viaje-gastos-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+@media (max-width: 1000px) { .viaje-gastos-layout { grid-template-columns: 1fr; } }
 
 /* ── Segmented tab selector ── */
 .viaje-seg-tabs {
@@ -610,7 +474,7 @@
   justify-content: center;
   font-size: 13px;
   font-weight: 800;
-  color: white;
+  color: var(--color-on-primary);
   flex-shrink: 0;
 }
 
@@ -1243,11 +1107,6 @@
   margin-top: 2px;
 }
 
-.viaje-hero-fechas {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.85);
-  margin-top: 4px;
-}
 
 .viaje-notas-section-header .viaje-seg-tabs {
   flex: 1;
