@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { LuArrowLeft, LuMail, LuTriangleAlert } from 'react-icons/lu';
+import AuthPanel from '../components/AuthPanel';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../context/ThemeContext';
@@ -47,6 +48,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="auth-page">
+      <AuthPanel />
       <div className="auth-card">
         <div className="auth-logo">
           <img src={theme === 'light' ? "./img/icon-light.png" : "./img/icon-bgremove.png"} alt="Budget Buddy" className="auth-logo-img" />
@@ -75,6 +77,7 @@ export default function ForgotPasswordPage() {
               <div className="auth-field">
                 <label className="auth-label" htmlFor="reset-email">Email</label>
                 <div className="auth-input-wrapper">
+                  <LuMail className="auth-field-icon" size={18} aria-hidden="true" />
                   <input
                     id="reset-email"
                     type="email"

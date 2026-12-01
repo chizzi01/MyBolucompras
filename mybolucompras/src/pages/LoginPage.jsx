@@ -1,24 +1,13 @@
 import React, { useState } from 'react';
-import { LuFlaskConical, LuMail, LuTriangleAlert } from 'react-icons/lu';
+import { LuEye, LuEyeOff, LuFlaskConical, LuLock, LuMail, LuTriangleAlert } from 'react-icons/lu';
+import AuthPanel from '../components/AuthPanel';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { DEMO_CREDENTIALS } from '../lib/demoMode';
 import '../styles/auth.css';
 
-const EyeIcon = ({ open }) =>
-  open ? (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-      <circle cx="12" cy="12" r="3"/>
-    </svg>
-  ) : (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
-      <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
-      <line x1="1" y1="1" x2="23" y2="23"/>
-    </svg>
-  );
+const EyeIcon = ({ open }) => (open ? <LuEye /> : <LuEyeOff />);
 
 function mapAuthError(message) {
   if (!message) return 'Ocurrió un error inesperado. Intentá de nuevo.';
@@ -106,6 +95,7 @@ export default function LoginPage() {
   if (verifyMode) {
     return (
       <div className="auth-page">
+        <AuthPanel />
         <div className="auth-card">
           <div className="auth-logo">
             <img src={theme === 'light' ? "./img/icon-light.png" : "./img/icon-bgremove.png"} alt="Budget Buddy" className="auth-logo-img" />
@@ -161,6 +151,7 @@ export default function LoginPage() {
 
   return (
     <div className="auth-page">
+      <AuthPanel />
       <div className="auth-card">
         <div className="auth-logo">
           <img src={theme === 'light' ? "./img/icon-light.png" : "./img/icon-bgremove.png"} alt="Budget Buddy" className="auth-logo-img" />
@@ -184,6 +175,7 @@ export default function LoginPage() {
           <div className="auth-field">
             <label className="auth-label" htmlFor="login-email">Email</label>
             <div className="auth-input-wrapper">
+              <LuMail className="auth-field-icon" size={18} aria-hidden="true" />
               <input
                 id="login-email"
                 type="email"
@@ -208,6 +200,7 @@ export default function LoginPage() {
               )}
             </div>
             <div className="auth-input-wrapper">
+              <LuLock className="auth-field-icon" size={18} aria-hidden="true" />
               <input
                 id="login-password"
                 type={showPassword ? 'text' : 'password'}

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { LuCheck, LuMail, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { LuCheck, LuEye, LuEyeOff, LuLock, LuMail, LuTriangleAlert, LuUser, LuX } from 'react-icons/lu';
+import AuthPanel from '../components/AuthPanel';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -7,19 +8,7 @@ import { BANCOS, MEDIOS_DE_PAGO, MONEDAS } from '../constants/catalogos';
 import '../styles/auth.css';
 import '../styles/configuracion.css';
 
-const EyeIcon = ({ open }) =>
-  open ? (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-      <circle cx="12" cy="12" r="3"/>
-    </svg>
-  ) : (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
-      <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
-      <line x1="1" y1="1" x2="23" y2="23"/>
-    </svg>
-  );
+const EyeIcon = ({ open }) => (open ? <LuEye /> : <LuEyeOff />);
 
 function getPasswordStrength(password) {
   if (!password) return null;
@@ -168,6 +157,7 @@ export default function RegisterPage() {
   if (step === 2) {
     return (
       <div className="auth-page">
+        <AuthPanel />
         <div className="auth-card">
           <div className="auth-logo">
             <img src="./img/icon-bgremove.png" alt="Budget Buddy" className="auth-logo-img" />
@@ -303,6 +293,7 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-page">
+      <AuthPanel />
       <div className="auth-card">
         <div className="auth-logo">
           <img src="./img/icon-bgremove.png" alt="Budget Buddy" className="auth-logo-img" />
@@ -316,6 +307,7 @@ export default function RegisterPage() {
           <div className="auth-field">
             <label className="auth-label" htmlFor="reg-nombre">Nombre</label>
             <div className="auth-input-wrapper">
+              <LuUser className="auth-field-icon" size={18} aria-hidden="true" />
               <input
                 id="reg-nombre"
                 type="text"
@@ -337,6 +329,7 @@ export default function RegisterPage() {
           <div className="auth-field">
             <label className="auth-label" htmlFor="reg-email">Email</label>
             <div className="auth-input-wrapper">
+              <LuMail className="auth-field-icon" size={18} aria-hidden="true" />
               <input
                 id="reg-email"
                 type="email"
@@ -358,6 +351,7 @@ export default function RegisterPage() {
           <div className="auth-field">
             <label className="auth-label" htmlFor="reg-password">Contraseña</label>
             <div className="auth-input-wrapper">
+              <LuLock className="auth-field-icon" size={18} aria-hidden="true" />
               <input
                 id="reg-password"
                 type={showPassword ? 'text' : 'password'}
@@ -401,6 +395,7 @@ export default function RegisterPage() {
           <div className="auth-field">
             <label className="auth-label" htmlFor="reg-confirm">Confirmar contraseña</label>
             <div className="auth-input-wrapper">
+              <LuLock className="auth-field-icon" size={18} aria-hidden="true" />
               <input
                 id="reg-confirm"
                 type={showConfirm ? 'text' : 'password'}
