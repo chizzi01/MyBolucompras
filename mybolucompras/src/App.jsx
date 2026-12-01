@@ -10,7 +10,7 @@ import UpdateNotification from './components/UpdateNotification';
 import ModoViajeChecker from './components/ModoViajeChecker';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ToastProvider } from './components/Toast';
-import BackgroundIcons from './components/BackgroundIcons';
+import AnimatedBackground from './components/AnimatedBackground';
 
 const LoginPage           = lazy(() => import('./pages/LoginPage'));
 const RegisterPage        = lazy(() => import('./pages/RegisterPage'));
@@ -59,7 +59,7 @@ function App() {
   return (
     <MuiThemeProvider theme={muiTheme}>
       <ToastProvider>
-      <BackgroundIcons />
+      <AnimatedBackground />
       <Router>
         <UpdateNotification />
         <ModoViajeChecker />
