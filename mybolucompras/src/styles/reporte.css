@@ -1,0 +1,39 @@
+/* Reporte interactivo (Signal Lime) */
+.rep-page { padding: 0 var(--space-6) var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }
+.rep-h2 { font-size: 16px; font-weight: 800; color: var(--color-text-primary); }
+.rep-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Tonos: ok = lima/primario, warn = amarillo, bad = naranja/error */
+.rep-tone-ok { color: var(--color-primary); }
+.rep-tone-warn { color: var(--color-warning-text); }
+.rep-tone-over, .rep-tone-bad { color: var(--color-error); }
+.rep-bg-ok { background: var(--color-primary); }
+.rep-bg-warn { background: var(--color-warning); }
+.rep-bg-over { background: var(--color-error); }
+.rep-chip-ok { background: color-mix(in srgb, var(--color-primary) 16%, transparent); color: var(--color-primary); }
+.rep-chip-warn { background: color-mix(in srgb, var(--color-warning) 20%, transparent); color: var(--color-warning-text); }
+.rep-chip-bad { background: color-mix(in srgb, var(--color-error) 16%, transparent); color: var(--color-error); }
+
+/* KPIs */
+.rep-kpis { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: var(--space-4); }
+.rep-delta { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; }
+.rep-delta-chip {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: var(--radius-full);
+  font-size: 12px; font-weight: 800; background: color-mix(in srgb, var(--color-on-primary) 18%, transparent);
+}
+.rep-bar { height: 8px; border-radius: var(--radius-full); background: var(--color-border-soft); overflow: hidden; }
+.rep-fill { display: block; height: 100%; border-radius: var(--radius-full); transition: width .55s cubic-bezier(.2, .8, .2, 1); }
+
+/* Insights */
+.rep-insights { display: flex; flex-direction: column; gap: var(--space-3); }
+.rep-insight {
+  flex: 1; display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  border-radius: 16px; background: var(--color-surface); border: 1px solid var(--color-border);
+}
+.rep-insight-ico { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; }
+.rep-insight-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rep-insight-txt b { font-size: 14px; font-weight: 800; color: var(--color-text-primary); }
+.rep-insight-txt small { font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--color-text-secondary); }
+
+@media (max-width: 1099px) { .rep-kpis { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .rep-fill { transition: none; } }
