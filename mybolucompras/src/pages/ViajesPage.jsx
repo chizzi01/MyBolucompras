@@ -1,5 +1,5 @@
 // src/pages/ViajesPage.jsx
-import { LuCalendar, LuLock, LuPlane, LuSquareCheck, LuWallet } from 'react-icons/lu';
+import { LuCalendar, LuPlane, LuPlus, LuSquareCheck, LuWallet } from 'react-icons/lu';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Navbar';
@@ -10,60 +10,53 @@ import { useViajes } from '../context/ViajesContext';
 import { useAuth } from '../context/AuthContext';
 import CrearViajeModal from '../components/viajes/CrearViajeModal';
 import { formatRangoFechas } from '../utils/formatters';
-import { IoAddOutline } from 'react-icons/io5';
 import '../styles/modal.css';
 import '../styles/viajes.css';
 
+const FILTROS = [['todos', 'Todos'], ['curso', 'En curso'], ['proximo', 'Próximos'], ['finalizado', 'Finalizados']];
+const ESTADO_LABEL = { curso: 'En curso', proximo: 'Próximo', finalizado: 'Finalizado' };
+const MAX_AVATARS = 4;
+
+// Estado derivado: cerrado = finalizado; activo con inicio futuro = próximo; resto en curso.
+function getEstado(v) {
+  if (v.estado === 'cerrado') return 'finalizado';
+  const hoy = new Date().toISOString().slice(0, 10);
+  return v.fechaDesde && v.fechaDesde > hoy ? 'proximo' : 'curso';
+}
+
 function ViajeCard({ v, onClick }) {
-  const activo = v.estado === 'activo';
-  const nombres = v.participantes.map(p => p.nombre.split(' ')[0]).join(', ');
+  const est = getEstado(v);
   const rango = formatRangoFechas(v.fechaDesde, v.fechaHasta);
+  const extra = v.participantes.length - MAX_AVATARS;
 
   return (
-    <div
-      className={`viaje-card-mobile${activo ? '' : ' cerrado'}`}
-      onClick={onClick}
-    >
-      {/* Left accent border */}
-      <div className={`viaje-card-accent${activo ? ' activo' : ''}`} />
-
-      {/* Main content */}
-      <div className="viaje-card-content">
-        {/* Top row: emoji + title + badge */}
-        <div className="viaje-card-top">
-          {v.imagenUrl ? (
-            <div
-              className="viaje-card-img-thumb-sm"
-              style={{ backgroundImage: `url(${v.imagenUrl}?w=120&q=60)` }}
-            />
-          ) : (
-            <span className="viaje-card-emoji-sm">{v.emoji}</span>
-          )}
-          <div className="viaje-card-titulo-block">
-            <div className="viaje-card-titulo-mobile">{v.titulo}</div>
-            <div className={`viaje-card-badge${activo ? ' activo' : ' cerrado'}`}>
-              {activo ? '● Activo' : <><LuLock className="ui-ic" size="1em" />Cerrado</>}
-            </div>
-          </div>
-        </div>
-
-        {/* Participants */}
-        <div className="viaje-card-participantes">{nombres}</div>
-        {rango && <div className="viaje-card-fechas"><LuCalendar className="ui-ic" size="1.1em" /> {rango}</div>}
-
-        {/* Chips */}
-        {(v._gastoCount > 0 || v._checklistTotal > 0) && (
-          <div className="viaje-card-chips">
-            {v._gastoCount > 0 && (
-              <span className="viaje-chip"><LuWallet className="ui-ic" size="1.1em" /> {v._gastoCount} gasto{v._gastoCount !== 1 ? 's' : ''}</span>
-            )}
-            {v._checklistTotal > 0 && (
-              <span className="viaje-chip"><LuSquareCheck className="ui-ic" size="1.1em" /> {v._checklistDone}/{v._checklistTotal}</span>
-            )}
-          </div>
-        )}
+    <button type="button" className={`viaje-tcard ${est}`} onClick={onClick}>
+      <div
+        className="viaje-tcard-cover"
+        style={v.imagenUrl ? { backgroundImage: `url(${v.imagenUrl}?w=480&q=60)` } : undefined}
+      >
+        <span className="viaje-tcard-chip">{ESTADO_LABEL[est]}</span>
+        {!v.imagenUrl && <span className="viaje-tcard-emoji">{v.emoji}</span>}
       </div>
-    </div>
+      <div className="viaje-tcard-body">
+        <div className="viaje-tcard-title">{v.titulo}</div>
+        {rango && <div className="viaje-tcard-dates"><LuCalendar size={14} aria-hidden="true" /> {rango}</div>}
+        <div className="viaje-tcard-foot">
+          <div className="viaje-avatar-stack">
+            {v.participantes.slice(0, MAX_AVATARS).map(p => (
+              <div key={p.userId} className="viaje-avatar" title={p.nombre}>{p.nombre?.[0]?.toUpperCase()}</div>
+            ))}
+            {extra > 0 && <div className="viaje-avatar viaje-avatar-overflow">+{extra}</div>}
+          </div>
+          {(v._gastoCount > 0 || v._checklistTotal > 0) && (
+            <div className="viaje-card-chips">
+              {v._gastoCount > 0 && <span className="viaje-chip"><LuWallet size={12} aria-hidden="true" /> {v._gastoCount}</span>}
+              {v._checklistTotal > 0 && <span className="viaje-chip"><LuSquareCheck size={12} aria-hidden="true" /> {v._checklistDone}/{v._checklistTotal}</span>}
+            </div>
+          )}
+        </div>
+      </div>
+    </button>
   );
 }
 
@@ -74,8 +67,9 @@ export default function ViajesPage() {
   const { user } = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
 
-  const activos = viajes.filter(v => v.estado === 'activo');
-  const archivados = viajes.filter(v => v.estado === 'cerrado');
+  const [filtro, setFiltro] = useState('todos');
+  const conteo = (f) => (f === 'todos' ? viajes.length : viajes.filter(v => getEstado(v) === f).length);
+  const visibles = filtro === 'todos' ? viajes : viajes.filter(v => getEstado(v) === filtro);
 
   const handleCrear = async (titulo, emoji, participanteIds, fechaDesde, fechaHasta) => {
     try {
@@ -100,11 +94,11 @@ export default function ViajesPage() {
             <div>
               <div className="viajes-toolbar-title">Mis Viajes <LuPlane className="ui-ic" size="1.1em" /></div>
               <div className="viajes-toolbar-sub">
-                {activos.length} activo{activos.length !== 1 ? 's' : ''} · {archivados.length} archivado{archivados.length !== 1 ? 's' : ''}
+                {conteo('curso')} en curso · {conteo('proximo')} próximo{conteo('proximo') !== 1 ? 's' : ''} · {conteo('finalizado')} finalizado{conteo('finalizado') !== 1 ? 's' : ''}
               </div>
             </div>
             <button className="viajes-btn-primary" onClick={() => setModalOpen(true)}>
-              <IoAddOutline size={16} /> Nuevo viaje
+              <LuPlus size={16} /> Nuevo viaje
             </button>
           </div>
 
@@ -114,27 +108,28 @@ export default function ViajesPage() {
               <div className="viajes-empty-title">No hay viajes todavía</div>
               <p className="viajes-empty-sub">Creá tu primer viaje y empezá a dividir los gastos</p>
               <button className="viajes-btn-primary" style={{ margin: '0 auto' }} onClick={() => setModalOpen(true)}>
-                <IoAddOutline size={16} /> Crear primer viaje
+                <LuPlus size={16} /> Crear primer viaje
               </button>
             </div>
           ) : (
             <>
-              {activos.length > 0 && (
-                <>
-                  <div className="viajes-section-title">Activos</div>
-                  {activos.map(v => (
-                    <ViajeCard key={v.id} v={v} onClick={() => navigate(`/viajes/${v.id}`)} />
-                  ))}
-                </>
-              )}
-              {archivados.length > 0 && (
-                <>
-                  <div className="viajes-section-title">Archivados</div>
-                  {archivados.map(v => (
-                    <ViajeCard key={v.id} v={v} onClick={() => navigate(`/viajes/${v.id}`)} />
-                  ))}
-                </>
-              )}
+              <div className="viajes-filtros" role="tablist" aria-label="Filtrar viajes">
+                {FILTROS.map(([k, label]) => (
+                  <button key={k} type="button" role="tab" aria-selected={filtro === k}
+                    className={`viajes-filtro${filtro === k ? ' active' : ''}`} onClick={() => setFiltro(k)}>
+                    {label} <span>{conteo(k)}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="viajes-grid">
+                {visibles.map(v => (
+                  <ViajeCard key={v.id} v={v} onClick={() => navigate(`/viajes/${v.id}`)} />
+                ))}
+                <button type="button" className="viaje-tcard-nuevo" onClick={() => setModalOpen(true)}>
+                  <LuPlus size={28} aria-hidden="true" />
+                  <span>Planear otro viaje</span>
+                </button>
+              </div>
             </>
           )}
         </div>

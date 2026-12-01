@@ -2,7 +2,7 @@
 
 /* ── Container ── */
 .viajes-container {
-  max-width: 900px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 var(--space-6) var(--space-8);
 }
@@ -168,6 +168,59 @@
   color: var(--color-text-secondary);
 }
 
+/* ── Grid de viajes (desktop) ── */
+.viajes-filtros { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-5); }
+.viajes-filtro {
+  min-height: 44px; padding: 0 var(--space-4);
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  background: var(--color-surface); color: var(--color-text-secondary);
+  border: 1px solid var(--color-border); border-radius: var(--radius-full);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.viajes-filtro span { font-size: 12px; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.viajes-filtro:hover { background: var(--color-surface-hover); }
+.viajes-filtro.active { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+.viajes-filtro:focus-visible, .viaje-tcard:focus-visible, .viaje-tcard-nuevo:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+.viajes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+@media (max-width: 1100px) { .viajes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .viajes-grid { grid-template-columns: 1fr; } }
+
+.viaje-tcard {
+  display: flex; flex-direction: column; padding: 0; text-align: left; cursor: pointer;
+  background: var(--color-surface); color: var(--color-text-primary);
+  border: 1px solid var(--color-border); border-radius: var(--radius-xl);
+  overflow: hidden; font: inherit; transition: transform 0.15s, box-shadow 0.15s;
+}
+.viaje-tcard:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.viaje-tcard-cover {
+  position: relative; height: 112px; background-size: cover; background-position: center;
+  display: flex; align-items: center; justify-content: center;
+}
+.viaje-tcard.curso .viaje-tcard-cover { background-image: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary) 55%, var(--color-primary-dark)); }
+.viaje-tcard.proximo .viaje-tcard-cover { background-image: linear-gradient(135deg, var(--color-info), var(--color-primary-dark)); }
+.viaje-tcard.finalizado .viaje-tcard-cover { background-image: linear-gradient(135deg, var(--color-nav), var(--color-surface-hover)); }
+.viaje-tcard-cover[style] { background-size: cover; }
+.viaje-tcard-emoji { font-size: 44px; line-height: 1; }
+.viaje-tcard-chip {
+  position: absolute; top: var(--space-3); left: var(--space-3);
+  padding: 4px 10px; border-radius: var(--radius-full);
+  background: var(--color-surface); color: var(--color-text-primary);
+  font-size: 11px; font-weight: 700;
+}
+.viaje-tcard.curso .viaje-tcard-chip { color: var(--color-primary); }
+.viaje-tcard-body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+.viaje-tcard-title { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viaje-tcard-dates { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted); }
+.viaje-tcard-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); }
+.viaje-tcard-nuevo {
+  min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
+  background: transparent; color: var(--color-text-secondary); font-size: 14px; font-weight: 700; cursor: pointer;
+  border: 2px dashed var(--color-border); border-radius: var(--radius-xl);
+}
+.viaje-tcard-nuevo:hover { color: var(--color-primary); border-color: var(--color-primary); background: var(--color-surface-hover); }
+@media (prefers-reduced-motion: reduce) { .viaje-tcard { transition: none; } .viaje-tcard:hover { transform: none; } }
+
 /* ── Avatar stack ── */
 .viaje-avatar-stack {
   display: flex;
@@ -182,7 +235,8 @@
   justify-content: center;
   font-size: 11px;
   font-weight: 700;
-  color: white;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   border: 2px solid var(--color-surface);
   margin-left: -6px;
 }
