@@ -499,5 +499,5 @@
   .auth-page:has(.auth-panel) .auth-btn { min-height: 54px; border-radius: 9999px; font-size: 16px; font-weight: 800; }
   .auth-page:has(.auth-panel) .auth-footer-text { font-size: 14px; font-weight: 600; }
   .auth-page:has(.auth-panel) .auth-link { color: var(--color-accent); font-weight: 800; text-decoration: none; }
-  .auth-page:has(.auth-panel) { grid-template-columns: 1.1fr 1fr; }
+  .auth-page:has(.auth-panel) { grid-template-columns: 1.1fr 1fr; align-items: stretch; }
 }
