@@ -5,6 +5,8 @@ import { useAuth } from './AuthContext';
 import { viajesService } from '../services/viajesService';
 import { viajeGastosService } from '../services/viajeGastosService';
 import { viajePagosService } from '../services/viajePagosService';
+import { viajeActividadesService } from '../services/viajeActividadesService';
+import { viajeNotasService } from '../services/viajeNotasService';
 import { isDemoMode } from '../lib/demoMode';
 import { qk } from '../lib/queryKeys';
 import { upsertFirst } from '../lib/realtimeCache';
@@ -17,6 +19,12 @@ export const viajeQueryOptions = {
   viaje: (id) => ({ queryKey: qk.viaje(id), queryFn: () => viajesService.getById(id) }),
   gastos: (id) => ({ queryKey: qk.viajeGastos(id), queryFn: () => viajeGastosService.getByViaje(id) }),
   pagos: (id) => ({ queryKey: qk.viajePagos(id), queryFn: () => viajePagosService.getByViaje(id) }),
+  actividades: (id) => ({ queryKey: qk.viajeActividades(id), queryFn: () => viajeActividadesService.getByViaje(id) }),
+  notas: (id) => ({
+    queryKey: qk.viajeNotas(id),
+    queryFn: () => Promise.all([viajeNotasService.getChecklist(id), viajeNotasService.getNotas(id)])
+      .then(([checklist, notas]) => ({ checklist, notas })),
+  }),
 };
 
 export function prefetchViaje(queryClient, id) {

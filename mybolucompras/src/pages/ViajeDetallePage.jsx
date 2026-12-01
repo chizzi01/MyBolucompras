@@ -1,14 +1,16 @@
 // src/pages/ViajeDetallePage.jsx
 import { LuArrowLeft, LuArrowRight, LuEllipsisVertical, LuPlus, LuCalendar, LuCircleCheck, LuLock, LuLockOpen, LuMapPin, LuPencil, LuScale, LuSquareCheck, LuWallet } from 'react-icons/lu';
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Header from '../components/Navbar';
 import ViajeDetalleSkeleton from '../components/ViajeDetalleSkeleton';
 import { useToast } from '../components/Toast';
 import { useAuth } from '../context/AuthContext';
+import { viajeQueryOptions } from '../context/ViajesContext';
+import { qk } from '../lib/queryKeys';
 import { viajesService } from '../services/viajesService';
 import { viajeGastosService } from '../services/viajeGastosService';
-import { viajePagosService } from '../services/viajePagosService';
 import { viajeNotasService } from '../services/viajeNotasService';
 import { viajeActividadesService } from '../services/viajeActividadesService';
 import ViajeGastoModal from '../components/viajes/ViajeGastoModal';
@@ -24,6 +26,7 @@ import '../styles/viajes.css';
 
 const PARTICIPANT_COLORS = ['var(--color-info)', 'var(--color-primary)', 'var(--color-warning)', 'var(--color-error)', 'var(--color-accent)', 'var(--color-primary-dark)'];
 const MAX_AVATARS = 4;
+const EMPTY = [];
 const TABS = [[LuWallet, 'Gastos'], [LuScale, 'Balance'], [LuCalendar, 'Calendario'], [LuSquareCheck, 'Notas']];
 
 function getColor(participantes, userId) {
@@ -261,8 +264,8 @@ function TabCalendario({ viaje, currentUserId, activo }) {
   const addToast = useToast();
   const dias = computeDias(viaje.fechaDesde, viaje.fechaHasta);
   const [selectedDia, setSelectedDia] = useState(dias[0] || null);
-  const [actividades, setActividades] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const { data: actividades = [], isPending: loading, error } = useQuery(viajeQueryOptions.actividades(viaje.id));
   const [actividadModal, setActividadModal] = useState(false);
   const stripRef = useRef(null);
 
@@ -273,18 +276,12 @@ function TabCalendario({ viaje, currentUserId, activo }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viaje.fechaDesde, viaje.fechaHasta]);
 
-  const cargar = useCallback(async () => {
-    try {
-      const data = await viajeActividadesService.getByViaje(viaje.id);
-      setActividades(data);
-    } catch {
-      addToast('Error al cargar el calendario', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [viaje.id]);
+  useEffect(() => {
+    if (error) addToast('Error al cargar el calendario', 'error');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [error]);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  const cargar = () => queryClient.invalidateQueries({ queryKey: qk.viajeActividades(viaje.id) });
 
   const handleEliminar = async (act) => {
     if (!window.confirm(`¿Eliminar "${act.titulo}"?`)) return;
@@ -411,46 +408,38 @@ function TabCalendario({ viaje, currentUserId, activo }) {
 function TabNotas({ viaje, currentUserId }) {
   const addToast = useToast();
   const activo = viaje.estado === 'activo';
-  const [checklist, setChecklist] = useState([]);
-  const [notas, setNotas] = useState([]);
+  const queryClient = useQueryClient();
+  const { data, isPending: loadingNotas } = useQuery(viajeQueryOptions.notas(viaje.id));
+  const checklist = data?.checklist ?? [];
+  const notas = data?.notas ?? [];
   const [nuevoItem, setNuevoItem] = useState('');
   const [nuevaNota, setNuevaNota] = useState('');
   const [showItemInput, setShowItemInput] = useState(false);
   const [showNotaInput, setShowNotaInput] = useState(false);
-  const [loadingNotas, setLoadingNotas] = useState(true);
   const [checklistTab, setChecklistTab] = useState('general'); // 'general' | 'personal'
 
-  const cargar = useCallback(async () => {
-    try {
-      const [cl, nt] = await Promise.all([
-        viajeNotasService.getChecklist(viaje.id),
-        viajeNotasService.getNotas(viaje.id),
-      ]);
-      setChecklist(cl);
-      setNotas(nt);
-    } catch {
-      // silently ignore
-    } finally {
-      setLoadingNotas(false);
-    }
-  }, [viaje.id]);
+  const cargar = () => queryClient.invalidateQueries({ queryKey: qk.viajeNotas(viaje.id) });
 
   useEffect(() => {
-    cargar();
-    const channel = viajeNotasService.subscribeChecklist(viaje.id, cargar);
+    const channel = viajeNotasService.subscribeChecklist(viaje.id, () => {
+      queryClient.invalidateQueries({ queryKey: qk.viajeNotas(viaje.id) });
+    });
     return () => { channel.unsubscribe(); };
-  }, [viaje.id, cargar]);
+  }, [viaje.id, queryClient]);
 
   const handleToggle = async (item) => {
     const marcar = !(item.completadosPor ?? []).includes(currentUserId);
     try {
       await viajeNotasService.toggleItem(item.id, currentUserId, marcar);
-      setChecklist(prev => prev.map(i => i.id === item.id ? {
-        ...i,
-        completadosPor: marcar
-          ? [...new Set([...(i.completadosPor || []), currentUserId])]
-          : (i.completadosPor || []).filter(id => id !== currentUserId),
-      } : i));
+      queryClient.setQueryData(qk.viajeNotas(viaje.id), (prev) => prev && ({
+        ...prev,
+        checklist: prev.checklist.map(i => i.id === item.id ? {
+          ...i,
+          completadosPor: marcar
+            ? [...new Set([...(i.completadosPor || []), currentUserId])]
+            : (i.completadosPor || []).filter(id => id !== currentUserId),
+        } : i),
+      }));
     } catch { addToast('Error al actualizar', 'error'); }
   };
 
@@ -619,10 +608,15 @@ export default function ViajeDetallePage() {
   const addToast = useToast();
   const { user } = useAuth();
 
-  const [viaje, setViaje] = useState(null);
-  const [gastos, setGastos] = useState([]);
-  const [pagos, setPagos] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const viajeQuery = useQuery(viajeQueryOptions.viaje(id));
+  const gastosQuery = useQuery(viajeQueryOptions.gastos(id));
+  const pagosQuery = useQuery(viajeQueryOptions.pagos(id));
+  const viaje = viajeQuery.data ?? null;
+  const gastos = gastosQuery.data ?? EMPTY;
+  const pagos = pagosQuery.data ?? EMPTY;
+  const loading = viajeQuery.isPending;
+  const loadError = viajeQuery.error || gastosQuery.error || pagosQuery.error;
   const [tabIdx, setTabIdx] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [editModal, setEditModal] = useState(false);
@@ -630,22 +624,16 @@ export default function ViajeDetallePage() {
   const [gastoModal, setGastoModal] = useState(false);
   const menuRef = useRef(null);
 
-  const cargar = useCallback(async () => {
-    try {
-      const [v, g, p] = await Promise.all([
-        viajesService.getById(id),
-        viajeGastosService.getByViaje(id),
-        viajePagosService.getByViaje(id),
-      ]);
-      setViaje(v); setGastos(g); setPagos(p);
-    } catch {
-      addToast('Error al cargar el viaje', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
+  useEffect(() => {
+    if (loadError) addToast('Error al cargar el viaje', 'error');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadError]);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  const invalidar = (...keys) => Promise.all(keys.map(queryKey => queryClient.invalidateQueries({ queryKey })));
+  const invalidarViaje = () => invalidar(qk.viaje(id), ['viajes']);
+  const invalidarGastos = () => invalidar(qk.viajeGastos(id));
+  const invalidarPagos = () => invalidar(qk.viajePagos(id));
+  const invalidarCierre = () => invalidar(qk.viaje(id), qk.viajeGastos(id), qk.viajePagos(id), ['viajes'], ['gastos']);
 
   // Close menu on outside click
   useEffect(() => {
@@ -662,7 +650,7 @@ export default function ViajeDetallePage() {
     try {
       await viajesService.cerrar(id);
       addToast('Viaje cerrado', 'success');
-      cargar();
+      invalidarCierre();
     } catch (e) {
       addToast(e.message || 'Error al cerrar el viaje', 'error');
     }
@@ -674,7 +662,7 @@ export default function ViajeDetallePage() {
     try {
       await viajesService.reabrir(id);
       addToast('Viaje reabierto', 'success');
-      cargar();
+      invalidarCierre();
     } catch {
       addToast('Error al reabrir el viaje', 'error');
     }
@@ -686,6 +674,7 @@ export default function ViajeDetallePage() {
     try {
       await viajesService.eliminar(id);
       addToast('Viaje eliminado', 'success');
+      queryClient.invalidateQueries({ queryKey: ['viajes'] });
       navigate('/viajes');
     } catch {
       addToast('Error al eliminar', 'error');
@@ -697,7 +686,7 @@ export default function ViajeDetallePage() {
       await viajesService.editarViaje(id, { titulo, emoji, fechaDesde, fechaHasta });
       setEditModal(false);
       addToast('Viaje actualizado', 'success');
-      cargar();
+      invalidarViaje();
     } catch {
       addToast('Error al actualizar', 'error');
       throw new Error('edit failed');
@@ -709,7 +698,7 @@ export default function ViajeDetallePage() {
       await viajeGastosService.agregarGasto(viaje.id, gastoData, splitConfig, viaje.participantes);
       setGastoModal(false);
       addToast('Gasto agregado', 'success');
-      cargar();
+      invalidarGastos();
     } catch {
       addToast('Error al agregar el gasto', 'error');
       throw new Error('save failed');
@@ -719,7 +708,7 @@ export default function ViajeDetallePage() {
   const handleImagenSave = async (imagenUrl) => {
     await viajesService.editarViaje(id, { imagenUrl });
     addToast(imagenUrl ? 'Imagen actualizada' : 'Imagen eliminada', 'success');
-    cargar();
+    invalidarViaje();
   };
 
   if (loading) return <ViajeDetalleSkeleton />;
@@ -844,10 +833,10 @@ export default function ViajeDetallePage() {
 
           {/* Tab content */}
           {tabIdx === 0 && (
-            <TabGastos viaje={viaje} gastos={gastos} pagos={pagos} onGastoDeleted={cargar} onRefresh={cargar} />
+            <TabGastos viaje={viaje} gastos={gastos} pagos={pagos} onGastoDeleted={invalidarGastos} onRefresh={invalidarPagos} />
           )}
           {tabIdx === 1 && (
-            <TabBalance viaje={viaje} gastos={gastos} pagos={pagos} onRefresh={cargar} />
+            <TabBalance viaje={viaje} gastos={gastos} pagos={pagos} onRefresh={invalidarPagos} />
           )}
           {tabIdx === 2 && (
             <TabCalendario viaje={viaje} currentUserId={user?.id} activo={activo} />
