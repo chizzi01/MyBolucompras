@@ -6,7 +6,7 @@ import Papa from 'papaparse';
 import { SkTableRows } from './Skeleton';
 import {
     LuArrowDown, LuArrowLeftRight, LuArrowUp, LuArrowUpDown, LuBanknote, LuCalendar, LuChevronDown,
-    LuCreditCard, LuFileSpreadsheet, LuInbox, LuLandmark, LuLayers, LuListFilter, LuLock, LuPartyPopper,
+    LuCreditCard, LuFileSpreadsheet, LuInbox, LuLandmark, LuLayers, LuListFilter, LuClock,
     LuPencil, LuPiggyBank, LuPlus, LuReceipt, LuRepeat, LuSearch, LuTrash2, LuUsers, LuX,
 } from 'react-icons/lu';
 
@@ -274,6 +274,7 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
         setFilterType(''); setFilterBank(''); setFilterMedio(''); setFilterEtiqueta(''); setFilterMoneda('');
     };
 
+    const mesSiguiente = (() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 1); return d.toLocaleString('es-ES', { month: 'long' }); })();
     const fmt = (n) => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const totalARS = typeof total === 'object' ? Number(total?.ARS || 0) : Number(total || 0);
     const totalUSD = typeof total === 'object' ? Number(total?.USD || 0) : 0;
@@ -445,13 +446,22 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                     const colorEtiqueta = etiquetaActual ? getEtiquetaColor(etiquetaActual, mydata.etiquetas) : 'transparent';
 
                                     return (
-                                        <tr key={item.id} className="bbt-row">
+                                        <tr key={item.id} className={`bbt-row${showModal ? ' is-next' : ''}`}>
                                             <td>
                                                 <div className="bbt-obj">
                                                     <span className="bbt-obj-icon" title={item.isFijo ? 'Gasto fijo' : item.medio}>
                                                         <IcoMedio size={17} aria-hidden="true" />
                                                     </span>
                                                     <span className="bbt-obj-name">{item.objeto}</span>
+                                                    {showModal && (
+                                                        <span
+                                                            className="bbt-next"
+                                                            title={`Compra posterior al cierre: se factura en el resumen de ${mesSiguiente}`}
+                                                        >
+                                                            <LuClock size={12} aria-hidden="true" />
+                                                            Entra en {mesSiguiente}
+                                                        </span>
+                                                    )}
                                                     {item.compartidoConNombre && (
                                                         <span className="bbt-shared">
                                                             <LuUsers size={12} aria-hidden="true" />
@@ -525,13 +535,6 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                                     </button>
                                                 </div>
                                             </td>
-                                            {showModal && (
-                                                <td className="bbt-lock">
-                                                    <LuLock size={18} aria-hidden="true" />
-                                                    <span>Entra para el próximo mes</span>
-                                                    <LuPartyPopper size={18} aria-hidden="true" />
-                                                </td>
-                                            )}
                                         </tr>
                                     );
                                 })}
