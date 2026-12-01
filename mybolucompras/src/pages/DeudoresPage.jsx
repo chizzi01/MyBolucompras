@@ -1,5 +1,5 @@
 // src/pages/DeudoresPage.jsx
-import { LuCheck, LuCircle, LuHandshake } from 'react-icons/lu';
+import { LuCheck, LuClock, LuHandshake, LuArrowDownLeft, LuArrowUpRight } from 'react-icons/lu';
 import React, { useState, useMemo } from 'react';
 import Header from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -132,23 +132,25 @@ export default function DeudoresPage() {
                 />
               </div>
 
-              <select className="deudores-filter-select" value={filtroRol} onChange={e => setFiltroRol(e.target.value)}>
-                <option value="todos">Todos</option>
-                <option value="cobrar">Me deben</option>
-                <option value="pagar">Le debo a</option>
-              </select>
+              <div className="deudores-pills" role="group" aria-label="Rol">
+                {[['todos', 'Todos'], ['cobrar', 'Me deben'], ['pagar', 'Le debo a']].map(([v, l]) => (
+                  <button key={v} type="button" className={`deudores-pill${filtroRol === v ? ' active' : ''}`} aria-pressed={filtroRol === v} onClick={() => setFiltroRol(v)}>{l}</button>
+                ))}
+              </div>
 
               {monedas.length > 1 && (
-                <select className="deudores-filter-select" value={filtroMoneda} onChange={e => setFiltroMoneda(e.target.value)}>
-                  <option value="">Todas las monedas</option>
-                  {monedas.map(m => <option key={m} value={m}>{m}</option>)}
-                </select>
+                <div className="deudores-pills" role="group" aria-label="Moneda">
+                  {['', ...monedas].map(m => (
+                    <button key={m || 'all'} type="button" className={`deudores-pill${filtroMoneda === m ? ' active' : ''}`} aria-pressed={filtroMoneda === m} onClick={() => setFiltroMoneda(m)}>{m || 'Todas'}</button>
+                  ))}
+                </div>
               )}
 
-              <select className="deudores-filter-select" value={mostrarPagadas ? 'pagadas' : 'activas'} onChange={e => setMostrarPagadas(e.target.value === 'pagadas')}>
-                <option value="activas">Activas</option>
-                <option value="pagadas">Pagadas</option>
-              </select>
+              <div className="deudores-pills" role="group" aria-label="Estado">
+                {[[false, 'Activas'], [true, 'Pagadas']].map(([v, l]) => (
+                  <button key={l} type="button" className={`deudores-pill${mostrarPagadas === v ? ' active' : ''}`} aria-pressed={mostrarPagadas === v} onClick={() => setMostrarPagadas(v)}>{l}</button>
+                ))}
+              </div>
             </div>
 
             <button className="deudores-btn-primary" onClick={() => setModalOpen(true)}>
@@ -158,17 +160,15 @@ export default function DeudoresPage() {
 
           {/* ── Resumen ── */}
           {!mostrarPagadas && (
-            <div className="deudores-resumen">
-              {totalCobrar > 0 && (
-                <div className="deudores-resumen-chip cobrar">
-                  <LuCircle className="ui-ic" size="1.1em" fill="currentColor" style={{ color: 'var(--color-success)' }} /> A cobrar: {sym} {totalCobrar.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
-                </div>
-              )}
-              {totalPagar > 0 && (
-                <div className="deudores-resumen-chip pagar">
-                  <LuCircle className="ui-ic" size="1.1em" fill="currentColor" style={{ color: 'var(--color-error)' }} /> A pagar: {sym} {totalPagar.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
-                </div>
-              )}
+            <div className="deudores-kpis">
+              <div className="deudores-kpi cobrar">
+                <span className="deudores-kpi-label"><LuArrowDownLeft size={16} /> A cobrar</span>
+                <span className="deudores-kpi-valor">{sym} {totalCobrar.toLocaleString('es-AR', { minimumFractionDigits: 2 })}</span>
+              </div>
+              <div className="deudores-kpi pagar">
+                <span className="deudores-kpi-label"><LuArrowUpRight size={16} /> A pagar</span>
+                <span className="deudores-kpi-valor">{sym} {totalPagar.toLocaleString('es-AR', { minimumFractionDigits: 2 })}</span>
+              </div>
             </div>
           )}
 
@@ -189,7 +189,7 @@ export default function DeudoresPage() {
               )}
             </div>
           ) : (
-            grupos.map(grupo => {
+            <div className="deuda-grupos">{grupos.map(grupo => {
               const pendientes = grupo.deudas.filter(d => !d.pagado);
               const subtotal = pendientes.reduce((s, d) => s + d.monto, 0);
               const esAcreedor = grupo.deudas[0]?.esAcreedor;
@@ -252,7 +252,7 @@ export default function DeudoresPage() {
                             </div>
                           ) : (
                             <div className="deuda-fila-acciones">
-                              <span className="deuda-badge-pendiente" title="Todavía no entra en la facturación de este mes">⏳ Próximo mes</span>
+                              <span className="deuda-badge-pendiente" title="Todavía no entra en la facturación de este mes"><LuClock className="ui-ic" size="1.1em" /> Próximo mes</span>
                               <button className="deuda-btn-icon" title="Editar" onClick={() => handleEdit(deuda)}>
                                 <IoPencilOutline size={16} />
                               </button>
@@ -267,7 +267,7 @@ export default function DeudoresPage() {
                   })}
                 </div>
               );
-            })
+            })}</div>
           )}
         </div>
       </main>
