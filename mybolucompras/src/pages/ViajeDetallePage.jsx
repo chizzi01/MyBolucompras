@@ -1,5 +1,5 @@
 // src/pages/ViajeDetallePage.jsx
-import { LuArrowRight, LuCalendar, LuCircleCheck, LuLock, LuLockOpen, LuMapPin, LuPencil, LuScale, LuSquareCheck, LuWallet } from 'react-icons/lu';
+import { LuArrowLeft, LuArrowRight, LuEllipsisVertical, LuPlus, LuCalendar, LuCircleCheck, LuLock, LuLockOpen, LuMapPin, LuPencil, LuScale, LuSquareCheck, LuWallet } from 'react-icons/lu';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Header from '../components/Navbar';
@@ -17,13 +17,13 @@ import RegistrarPagoModal from '../components/viajes/RegistrarPagoModal';
 import CrearViajeModal from '../components/viajes/CrearViajeModal';
 import AgregarActividadModal from '../components/viajes/AgregarActividadModal';
 import { formatRangoFechas } from '../utils/formatters';
-import { IoArrowBack, IoEllipsisVertical, IoAddOutline, IoTrashOutline, IoLockClosedOutline, IoAddCircleOutline, IoCheckmark, IoEllipseOutline, IoCheckmarkCircle, IoCheckmarkCircleOutline, IoImageOutline } from 'react-icons/io5';
+import { IoAddOutline, IoTrashOutline, IoLockClosedOutline, IoAddCircleOutline, IoCheckmark, IoEllipseOutline, IoCheckmarkCircle, IoCheckmarkCircleOutline, IoImageOutline } from 'react-icons/io5';
 import { FiArrowRight } from 'react-icons/fi';
 import ImagenGaleriaModal from '../components/viajes/ImagenGaleriaModal';
 import '../styles/modal.css';
 import '../styles/viajes.css';
 
-const PARTICIPANT_COLORS = ['#0E7C86', '#10B981', '#F59E0B', '#EF4444', '#C4FFA0', '#EC4899'];
+const PARTICIPANT_COLORS = ['var(--color-info)', 'var(--color-primary)', 'var(--color-warning)', 'var(--color-error)', 'var(--color-accent)', 'var(--color-primary-dark)'];
 const MAX_AVATARS = 4;
 const TABS = [[LuWallet, 'Gastos'], [LuScale, 'Balance'], [LuCalendar, 'Calendario'], [LuSquareCheck, 'Notas']];
 
@@ -70,23 +70,10 @@ function groupGastos(gastos) {
 }
 
 // ── Tab Gastos ──────────────────────────────
-function TabGastos({ viaje, gastos, onGastoAdded, onGastoDeleted, currentUserId }) {
+function TabGastos({ viaje, gastos, pagos, onGastoDeleted, onRefresh }) {
   const addToast = useToast();
-  const [gastoModal, setGastoModal] = useState(false);
   const activo = viaje.estado === 'activo';
   const items = groupGastos(gastos);
-
-  const handleSaveGasto = async (gastoData, splitConfig) => {
-    try {
-      await viajeGastosService.agregarGasto(viaje.id, gastoData, splitConfig, viaje.participantes);
-      setGastoModal(false);
-      addToast('Gasto agregado', 'success');
-      onGastoAdded();
-    } catch {
-      addToast('Error al agregar el gasto', 'error');
-      throw new Error('save failed');
-    }
-  };
 
   const handleDelete = async (g) => {
     if (!window.confirm(`¿Eliminar "${g.objeto}"?`)) return;
@@ -100,57 +87,47 @@ function TabGastos({ viaje, gastos, onGastoAdded, onGastoDeleted, currentUserId 
   };
 
   return (
-    <div>
-      {items.length === 0 ? (
-        <div className="viajes-empty" style={{ paddingTop: 'var(--space-8)' }}>
-          <div className="viajes-empty-icon"><LuWallet size={40} /></div>
-          <div className="viajes-empty-title">Sin gastos todavía</div>
-        </div>
-      ) : (
-        items.map(item => {
-          if (item.type === 'sep') return <div key={item.key} className="viaje-gasto-sep">{item.label}</div>;
-          const n = item.participantes.length || viaje.participantes.length;
-          const splitText = item.modoSplit === 'solo' ? 'solo él/ella' : `÷ ${n} personas`;
-          const color = getColor(viaje.participantes, item.pagadoPor);
-          return (
-            <div key={item.id} className="viaje-gasto-row">
-              <div className="viaje-gasto-avatar" style={{ background: color }}>
-                {item.pagadorNombre?.[0]?.toUpperCase() || '?'}
-              </div>
-              <div className="viaje-gasto-body">
-                <div className="viaje-gasto-objeto">{item.objeto}</div>
-                <div className="viaje-gasto-meta">{item.pagadorNombre} · {splitText}</div>
-              </div>
-              <div className="viaje-gasto-right">
-                <div className="viaje-gasto-monto">${Number(item.precio).toLocaleString('es-AR', { minimumFractionDigits: 2 })}</div>
-                {item.modoSplit !== 'solo' && n > 1 && (
-                  <div className="viaje-gasto-ppp">${(item.precio / n).toLocaleString('es-AR', { minimumFractionDigits: 2 })} c/u</div>
+    <div className="viaje-gastos-layout">
+      <div>
+        {items.length === 0 ? (
+          <div className="viajes-empty" style={{ paddingTop: 'var(--space-8)' }}>
+            <div className="viajes-empty-icon"><LuWallet size={40} /></div>
+            <div className="viajes-empty-title">Sin gastos todavía</div>
+          </div>
+        ) : (
+          items.map(item => {
+            if (item.type === 'sep') return <div key={item.key} className="viaje-gasto-sep">{item.label}</div>;
+            const n = item.participantes.length || viaje.participantes.length;
+            const splitText = item.modoSplit === 'solo' ? 'solo él/ella' : `÷ ${n} personas`;
+            const color = getColor(viaje.participantes, item.pagadoPor);
+            return (
+              <div key={item.id} className="viaje-gasto-row">
+                <div className="viaje-gasto-avatar" style={{ background: color }}>
+                  {item.pagadorNombre?.[0]?.toUpperCase() || '?'}
+                </div>
+                <div className="viaje-gasto-body">
+                  <div className="viaje-gasto-objeto">{item.objeto}</div>
+                  <div className="viaje-gasto-meta">{item.pagadorNombre} · {splitText}</div>
+                </div>
+                <div className="viaje-gasto-right">
+                  <div className="viaje-gasto-monto">${Number(item.precio).toLocaleString('es-AR', { minimumFractionDigits: 2 })}</div>
+                  {item.modoSplit !== 'solo' && n > 1 && (
+                    <div className="viaje-gasto-ppp">${(item.precio / n).toLocaleString('es-AR', { minimumFractionDigits: 2 })} c/u</div>
+                  )}
+                </div>
+                {activo && (
+                  <button className="viaje-gasto-del-btn" onClick={() => handleDelete(item)} title="Eliminar" aria-label={`Eliminar ${item.objeto}`}>
+                    <IoTrashOutline size={16} />
+                  </button>
                 )}
               </div>
-              {activo && (
-                <button className="viaje-gasto-del-btn" onClick={() => handleDelete(item)} title="Eliminar">
-                  <IoTrashOutline size={16} />
-                </button>
-              )}
-            </div>
-          );
-        })
-      )}
-
-      {activo && (
-        <button className="viaje-fab" onClick={() => setGastoModal(true)}>
-          <IoAddOutline size={20} /> Agregar gasto
-        </button>
-      )}
-
-      {gastoModal && (
-        <ViajeGastoModal
-          viaje={viaje}
-          currentUserId={currentUserId}
-          onClose={() => setGastoModal(false)}
-          onSave={handleSaveGasto}
-        />
-      )}
+            );
+          })
+        )}
+      </div>
+      <aside className="viaje-gastos-aside">
+        <TabBalance viaje={viaje} gastos={gastos} pagos={pagos} onRefresh={onRefresh} />
+      </aside>
     </div>
   );
 }
@@ -651,6 +628,7 @@ export default function ViajeDetallePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [galeriaModal, setGaleriaModal] = useState(false);
+  const [gastoModal, setGastoModal] = useState(false);
   const menuRef = useRef(null);
 
   const cargar = useCallback(async () => {
@@ -727,6 +705,18 @@ export default function ViajeDetallePage() {
     }
   };
 
+  const handleSaveGasto = async (gastoData, splitConfig) => {
+    try {
+      await viajeGastosService.agregarGasto(viaje.id, gastoData, splitConfig, viaje.participantes);
+      setGastoModal(false);
+      addToast('Gasto agregado', 'success');
+      cargar();
+    } catch {
+      addToast('Error al agregar el gasto', 'error');
+      throw new Error('save failed');
+    }
+  };
+
   const handleImagenSave = async (imagenUrl) => {
     await viajesService.editarViaje(id, { imagenUrl });
     addToast(imagenUrl ? 'Imagen actualizada' : 'Imagen eliminada', 'success');
@@ -740,98 +730,89 @@ export default function ViajeDetallePage() {
   const rango = formatRangoFechas(viaje.fechaDesde, viaje.fechaHasta);
   const totalGastado = gastos.reduce((s, g) => s + g.precio, 0);
   const porPersona = viaje.participantes.length > 0 ? totalGastado / viaje.participantes.length : 0;
+  const miBalance = viajeGastosService.calcularBalance(gastos, viaje.participantes, pagos).porPersona.find(p => p.userId === user?.id)?.neto ?? 0;
   const visibleParticipants = viaje.participantes.slice(0, MAX_AVATARS);
   const overflowCount = viaje.participantes.length - MAX_AVATARS;
 
   const fmtARS = (n) => n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const balanceClass = miBalance > 0.01 ? 'pos' : miBalance < -0.01 ? 'neg' : '';
 
   return (
     <div className="viaje-detalle-wrap">
       <Header />
       <main className="viaje-detalle-main">
 
-        {/* ── Full-width hero header ── */}
-        <div
-          className="viaje-hero"
-          style={viaje.imagenUrl ? { backgroundImage: `url(${viaje.imagenUrl})` } : {}}
-        >
-          {/* gradient overlay */}
-          <div className={`viaje-hero-gradient${viaje.imagenUrl ? ' img' : ''}`} />
-
-          {/* hero content */}
-          <div className="viaje-hero-content">
-            {/* top bar: back + options */}
-            <div className="viaje-hero-topbar">
-              <Link to="/viajes" className="viaje-hero-btn">
-                <IoArrowBack size={18} />
-              </Link>
-              <div style={{ position: 'relative' }} ref={menuRef}>
-                <button className="viaje-hero-btn" onClick={() => setMenuOpen(o => !o)}>
-                  <IoEllipsisVertical size={18} />
-                </button>
-                {menuOpen && (
-                  <div className="viaje-options-menu">
-                    <button className="viaje-options-item" onClick={() => { setMenuOpen(false); setEditModal(true); }}>
-                      <LuPencil className="ui-ic" size="1.1em" /> Editar
-                    </button>
-                    <button className="viaje-options-item" onClick={() => { setMenuOpen(false); setGaleriaModal(true); }}>
-                      <IoImageOutline size={14} /> Cambiar imagen de portada
-                    </button>
-                    {activo ? (
-                      <button className="viaje-options-item" onClick={handleCerrar}><LuLock className="ui-ic" size="1.1em" /> Cerrar viaje</button>
-                    ) : (
-                      <button className="viaje-options-item" onClick={handleReabrir}><LuLockOpen className="ui-ic" size="1.1em" /> Reabrir viaje</button>
-                    )}
-                    <button className="viaje-options-item danger" onClick={handleEliminar}>
-                      <IoTrashOutline size={14} /> Eliminar
-                    </button>
-                  </div>
-                )}
+        {/* ── Header ── */}
+        <div className="viaje-detalle-container">
+          <div className="viaje-head">
+            <Link to="/viajes" className="viaje-head-btn" aria-label="Volver a viajes" title="Volver">
+              <LuArrowLeft size={18} />
+            </Link>
+            <div className="viaje-head-info">
+              <div className="viaje-head-titulo">
+                <span className="viaje-head-emoji">{viaje.emoji}</span>
+                <h1>{viaje.titulo}</h1>
+                <span className={`viaje-head-chip${activo ? ' activo' : ''}`}>
+                  {activo ? 'En curso' : <><LuLock size={12} aria-hidden="true" /> Finalizado</>}
+                </span>
+              </div>
+              <div className="viaje-head-sub">
+                {rango && <span><LuCalendar size={13} aria-hidden="true" /> {rango}</span>}
+                <span className="viaje-avatar-stack">
+                  {visibleParticipants.map((p) => (
+                    <span key={p.userId} className="viaje-avatar" style={{ background: getColor(viaje.participantes, p.userId) }} title={p.nombre}>
+                      {p.nombre?.[0]?.toUpperCase()}
+                    </span>
+                  ))}
+                  {overflowCount > 0 && <span className="viaje-avatar viaje-avatar-overflow">+{overflowCount}</span>}
+                </span>
               </div>
             </div>
-
-            {/* emoji box */}
-            <div className="viaje-hero-emoji-box">{viaje.emoji}</div>
-
-            {/* title */}
-            <div className="viaje-hero-titulo">{viaje.titulo}</div>
-
-            {/* status badge */}
-            <div className={`viaje-hero-badge${activo ? ' activo' : ' cerrado'}`}>
-              {activo ? '● Activo' : <><LuLock className="ui-ic" size="1em" />Archivado</>}
-            </div>
-
-            {rango && <div className="viaje-hero-fechas"><LuCalendar className="ui-ic" size="1.1em" /> {rango}</div>}
-
-            {/* avatars */}
-            <div className="viaje-hero-avatars">
-              {visibleParticipants.map((p) => (
-                <div
-                  key={p.userId}
-                  className="viaje-hero-avatar"
-                  style={{ background: getColor(viaje.participantes, p.userId) }}
-                  title={p.nombre}
-                >
-                  {p.nombre?.[0]?.toUpperCase()}
+            {activo && (
+              <button type="button" className="viajes-btn-primary" onClick={() => setGastoModal(true)}>
+                <LuPlus size={16} aria-hidden="true" /> Agregar gasto
+              </button>
+            )}
+            <div style={{ position: 'relative' }} ref={menuRef}>
+              <button className="viaje-head-btn" onClick={() => setMenuOpen(o => !o)} aria-label="Opciones del viaje" aria-expanded={menuOpen}>
+                <LuEllipsisVertical size={18} />
+              </button>
+              {menuOpen && (
+                <div className="viaje-options-menu">
+                  <button className="viaje-options-item" onClick={() => { setMenuOpen(false); setEditModal(true); }}>
+                    <LuPencil className="ui-ic" size="1.1em" /> Editar
+                  </button>
+                  <button className="viaje-options-item" onClick={() => { setMenuOpen(false); setGaleriaModal(true); }}>
+                    <IoImageOutline size={14} /> Cambiar imagen de portada
+                  </button>
+                  {activo ? (
+                    <button className="viaje-options-item" onClick={handleCerrar}><LuLock className="ui-ic" size="1.1em" /> Cerrar viaje</button>
+                  ) : (
+                    <button className="viaje-options-item" onClick={handleReabrir}><LuLockOpen className="ui-ic" size="1.1em" /> Reabrir viaje</button>
+                  )}
+                  <button className="viaje-options-item danger" onClick={handleEliminar}>
+                    <IoTrashOutline size={14} /> Eliminar
+                  </button>
                 </div>
-              ))}
-              {overflowCount > 0 && (
-                <div className="viaje-hero-avatar overflow">+{overflowCount}</div>
               )}
             </div>
+          </div>
 
-            {/* stat cards */}
-            <div className="viaje-hero-stats">
-              <div className="viaje-stat-card">
-                <div className="viaje-stat-label">TOTAL</div>
-                <div className="viaje-stat-value">${fmtARS(totalGastado)}</div>
-                <div className="viaje-stat-sub">{gastos.length} gasto{gastos.length !== 1 ? 's' : ''}</div>
-              </div>
-              <div className="viaje-stat-card">
-                <div className="viaje-stat-label">POR PERSONA</div>
-                <div className="viaje-stat-value">${fmtARS(porPersona)}</div>
-                <div className="viaje-stat-sub">{viaje.participantes.length} persona{viaje.participantes.length !== 1 ? 's' : ''}</div>
-              </div>
+          <div className="viaje-kpis">
+            <div className="viaje-stat-card">
+              <div className="viaje-stat-label">Total</div>
+              <div className="viaje-stat-value">${fmtARS(totalGastado)}</div>
+              <div className="viaje-stat-sub">{gastos.length} gasto{gastos.length !== 1 ? 's' : ''}</div>
+            </div>
+            <div className="viaje-stat-card">
+              <div className="viaje-stat-label">Por persona</div>
+              <div className="viaje-stat-value">${fmtARS(porPersona)}</div>
+              <div className="viaje-stat-sub">{viaje.participantes.length} persona{viaje.participantes.length !== 1 ? 's' : ''}</div>
+            </div>
+            <div className="viaje-stat-card">
+              <div className="viaje-stat-label">Tu balance</div>
+              <div className={`viaje-stat-value ${balanceClass}`}>{miBalance > 0.01 ? '+' : miBalance < -0.01 ? '-' : ''}${fmtARS(Math.abs(miBalance))}</div>
+              <div className="viaje-stat-sub">{miBalance > 0.01 ? 'Te deben' : miBalance < -0.01 ? 'Debés' : 'Estás al día'}</div>
             </div>
           </div>
         </div>
@@ -861,7 +842,7 @@ export default function ViajeDetallePage() {
 
           {/* Tab content */}
           {tabIdx === 0 && (
-            <TabGastos viaje={viaje} gastos={gastos} onGastoAdded={cargar} onGastoDeleted={cargar} currentUserId={user?.id} />
+            <TabGastos viaje={viaje} gastos={gastos} pagos={pagos} onGastoDeleted={cargar} onRefresh={cargar} />
           )}
           {tabIdx === 1 && (
             <TabBalance viaje={viaje} gastos={gastos} pagos={pagos} onRefresh={cargar} />
@@ -884,6 +865,15 @@ export default function ViajeDetallePage() {
           onSave={handleEditSave}
           currentUserId={user?.id}
           currentUserNombre={user?.user_metadata?.nombre || user?.email}
+        />
+      )}
+
+      {gastoModal && (
+        <ViajeGastoModal
+          viaje={viaje}
+          currentUserId={user?.id}
+          onClose={() => setGastoModal(false)}
+          onSave={handleSaveGasto}
         />
       )}
 
