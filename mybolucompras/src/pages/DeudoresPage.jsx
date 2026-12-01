@@ -8,7 +8,7 @@ import { useDeudores } from '../context/DeudoresContext';
 import { useData } from '../context/DataContext';
 import DeudaModal from '../components/DeudaModal';
 import { getCurrencySymbol } from '../utils/formatters';
-import { calcularCuotasRestantes, deudaEntraEsteMes } from '../utils/cuotas';
+import { getCuotasRestantes, deudaEntraEsteMes, montoMensualDeuda, costoMensual, totalesDeudas } from '../utils/cuotas';
 import { IoAddOutline, IoSearchOutline, IoCheckmarkCircleOutline, IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 import '../styles/deudores.css';
 
@@ -44,7 +44,7 @@ export default function DeudoresPage() {
   const grupos = useMemo(() => {
     const map = {};
     deudasFiltradas.forEach(d => {
-      const key = `${d.nombre.toLowerCase().trim()}__${d.esAcreedor}`;
+      const key = `${(d.compartidoConUserId || d.nombre.toLowerCase().trim())}__${d.esAcreedor}__${d.moneda}`;
       if (!map[key]) map[key] = { nombre: d.nombre, deudas: [] };
       map[key].deudas.push(d);
     });
@@ -52,15 +52,18 @@ export default function DeudoresPage() {
   }, [deudasFiltradas]);
 
   // ── Totales resumen ──
+  // Misma fuente que mobile/dashboard: cuota del mes, neteo por persona+moneda.
   const { totalCobrar, totalPagar } = useMemo(() => {
-    const pendientes = deudasFiltradas.filter(d => !d.pagado);
-    return {
-      totalCobrar: pendientes.filter(d => d.esAcreedor).reduce((s, d) => s + d.monto, 0),
-      totalPagar: pendientes.filter(d => !d.esAcreedor).reduce((s, d) => s + d.monto, 0),
-    };
-  }, [deudasFiltradas]);
+    const cobrar = {}, pagar = {};
+    totalesDeudas(deudasFiltradas, mydata).forEach(t => { (t.lado === 'deben' ? cobrar : pagar)[t.moneda] = t.total; });
+    return { totalCobrar: cobrar, totalPagar: pagar };
+  }, [deudasFiltradas, mydata]);
 
-  const sym = getCurrencySymbol(filtroMoneda || 'ARS');
+  const fmtTotales = (porMoneda) => {
+    const items = Object.entries(porMoneda);
+    if (items.length === 0) return `${getCurrencySymbol(filtroMoneda || 'ARS')} 0,00`;
+    return items.map(([m, v]) => `${getCurrencySymbol(m)} ${v.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`).join(' · ');
+  };
 
   const monedas = [...new Set(deudas.map(d => d.moneda))];
 
@@ -162,11 +165,11 @@ export default function DeudoresPage() {
             <div className="deudores-kpis">
               <div className="deudores-kpi cobrar">
                 <span className="deudores-kpi-label"><LuArrowDownLeft size={16} /> A cobrar</span>
-                <span className="deudores-kpi-valor">{sym} {totalCobrar.toLocaleString('es-AR', { minimumFractionDigits: 2 })}</span>
+                <span className="deudores-kpi-valor">{fmtTotales(totalCobrar)}</span>
               </div>
               <div className="deudores-kpi pagar">
                 <span className="deudores-kpi-label"><LuArrowUpRight size={16} /> A pagar</span>
-                <span className="deudores-kpi-valor">{sym} {totalPagar.toLocaleString('es-AR', { minimumFractionDigits: 2 })}</span>
+                <span className="deudores-kpi-valor">{fmtTotales(totalPagar)}</span>
               </div>
             </div>
           )}
@@ -190,13 +193,13 @@ export default function DeudoresPage() {
           ) : (
             <div className="deuda-grupos">{grupos.map(grupo => {
               const pendientes = grupo.deudas.filter(d => !d.pagado);
-              const subtotal = pendientes.reduce((s, d) => s + d.monto, 0);
+              const subtotal = pendientes.reduce((s, d) => s + montoMensualDeuda(d, mydata), 0);
               const esAcreedor = grupo.deudas[0]?.esAcreedor;
               const monedaGrupo = grupo.deudas[0]?.moneda || 'ARS';
               const symGrupo = getCurrencySymbol(monedaGrupo);
 
               return (
-                <div key={`${grupo.nombre}__${grupo.deudas[0]?.esAcreedor}`} className="deuda-grupo">
+                <div key={`${grupo.nombre}__${grupo.deudas[0]?.esAcreedor}__${monedaGrupo}`} className="deuda-grupo">
                   {/* Header del grupo */}
                   <div className="deuda-grupo-header">
                     <div className="deuda-grupo-info">
@@ -215,9 +218,12 @@ export default function DeudoresPage() {
                   {/* Filas */}
                   {grupo.deudas.map(deuda => {
                     const cuotasInfo = deuda.tipo === 'credito' && deuda.cuotas > 1
-                      ? ` · ${deuda.fechaDeuda ? calcularCuotasRestantes(deuda.fechaDeuda, deuda.cuotas) : deuda.cuotas}/${deuda.cuotas} cuotas`
+                      ? ` · ${deuda.fechaDeuda ? getCuotasRestantes({ ...deuda, fecha: deuda.fechaDeuda }, mydata) : deuda.cuotas}/${deuda.cuotas} cuotas`
                       : deuda.cuotas > 1 ? ` · ${deuda.cuotas} cuotas` : '';
                     const symD = getCurrencySymbol(deuda.moneda);
+                    const montoFila = deuda.pagado || !deudaEntraEsteMes(deuda, mydata)
+                      ? costoMensual({ precio: deuda.monto, cantidad: deuda.cantidad, cuotas: deuda.cuotas, isFijo: deuda.isFijo })
+                      : montoMensualDeuda(deuda, mydata);
 
                     return (
                       <div key={deuda.id} className={`deuda-fila${deuda.pagado ? ' pagada' : ''}`}>
@@ -233,7 +239,7 @@ export default function DeudoresPage() {
                         </div>
                         <div className="deuda-fila-right">
                           <span className="deuda-fila-monto">
-                            {symD} {Number(deuda.monto).toLocaleString('es-AR', { minimumFractionDigits: 2 })}
+                            {symD} {Number(montoFila).toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                           </span>
                           {deuda.pagado ? (
                             <span className="deuda-badge-pagado"><LuCheck className="ui-ic" size="1.1em" /> Pagado</span>
