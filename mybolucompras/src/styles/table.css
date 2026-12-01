@@ -854,8 +854,23 @@ table.modern-table {
 .bbt-root .bbt-act.is-danger:hover { background: color-mix(in srgb, var(--color-error) 26%, transparent); border-color: var(--color-error); }
 
 /* Fila que entra el próximo mes */
-.bbt-root table.bbt tbody tr.bbt-row.is-next td:not(:last-child) { color: var(--color-text-secondary); }
-.bbt-root table.bbt tbody tr.bbt-row.is-next td:first-child { box-shadow: inset 3px 0 0 var(--color-warning-text); }
+.bbt-root table.bbt tbody tr.bbt-row.is-next td {
+  color: var(--color-text-secondary);
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, var(--color-warning-text) 7%, transparent) 8px 9px),
+    color-mix(in srgb, var(--color-warning-text) 9%, transparent);
+  border-bottom-style: dashed;
+  border-bottom-color: color-mix(in srgb, var(--color-warning-text) 40%, var(--color-border));
+}
+.bbt-root table.bbt tbody tr.bbt-row.is-next:nth-child(even) td,
+.bbt-root table.bbt tbody tr.bbt-row.is-next:hover td,
+.bbt-root table.bbt tbody tr.bbt-row.is-next:focus-within td {
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, var(--color-warning-text) 7%, transparent) 8px 9px),
+    color-mix(in srgb, var(--color-warning-text) 14%, transparent);
+}
+.bbt-root table.bbt tbody tr.bbt-row.is-next td:first-child { box-shadow: inset 5px 0 0 var(--color-warning-text); }
+.bbt-root table.bbt tbody tr.bbt-row.is-next .bbt-precio { font-style: italic; opacity: .8; }
 .bbt-root .bbt-next {
   display: inline-flex;
   align-items: center;
