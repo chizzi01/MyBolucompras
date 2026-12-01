@@ -1,0 +1,28 @@
+.ayuda-page { max-width: 760px; margin: 0 auto; padding: var(--space-8) var(--space-6); }
+.ayuda-title { font-family: var(--font-display); font-size: 28px; color: var(--color-text-primary); margin: 0 0 var(--space-1); }
+.ayuda-subtitle { font-size: 14px; color: var(--color-text-muted); margin: 0 0 var(--space-5); }
+.ayuda-search {
+  display: flex; align-items: center; gap: var(--space-3); height: 44px; padding: 0 var(--space-4);
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-full);
+  color: var(--color-text-muted); margin-bottom: var(--space-5);
+}
+.ayuda-search:focus-within { outline: 2px solid var(--color-accent); outline-offset: 2px; border-color: var(--color-border-focus); }
+.ayuda-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; font: inherit; font-size: 14px; color: var(--color-text-primary); }
+.ayuda-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.ayuda-item { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); overflow: hidden; }
+.ayuda-item.is-open { border-color: var(--color-border-focus); }
+.ayuda-item h2 { margin: 0; font-size: 16px; }
+.ayuda-q {
+  width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  padding: var(--space-3) var(--space-5); background: transparent; border: 0; cursor: pointer; text-align: left;
+  font: inherit; font-weight: 700; color: var(--color-text-primary);
+}
+.ayuda-q:hover { background: var(--color-row-hover); }
+.ayuda-q:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.ayuda-q svg { flex: none; width: 20px; height: 20px; color: var(--color-primary); transition: transform .2s ease; }
+.ayuda-item.is-open .ayuda-q svg { transform: rotate(180deg); }
+.ayuda-a { padding: 0 var(--space-5) var(--space-5); }
+.ayuda-a p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--color-text-secondary); }
+.ayuda-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-10) 0; color: var(--color-text-muted); }
+.ayuda-empty svg { width: 32px; height: 32px; color: var(--color-primary); }
+@media (prefers-reduced-motion: reduce) { .ayuda-q svg { transition: none; } }
