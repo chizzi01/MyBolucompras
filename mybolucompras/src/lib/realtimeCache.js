@@ -15,3 +15,11 @@ export function applyRowChange(list, payload, mapRow) {
 export function shouldInvalidateAllOnStatus(prevStatus, status) {
   return status === 'SUBSCRIBED' && prevStatus !== null;
 }
+
+// Prepend idempotente por id: si el eco realtime ya insertó la fila, la reemplaza en vez de duplicarla.
+export function upsertFirst(list, item) {
+  const base = list ?? [];
+  return base.some((x) => x.id === item.id)
+    ? base.map((x) => (x.id === item.id ? item : x))
+    : [item, ...base];
+}

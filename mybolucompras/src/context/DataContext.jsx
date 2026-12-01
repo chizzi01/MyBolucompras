@@ -7,8 +7,11 @@ import { presupuestosService } from '../services/presupuestosService';
 import { useAuth } from './AuthContext';
 import { isDemoMode, DEMO_GASTOS, DEMO_MYDATA } from '../lib/demoMode';
 import { qk } from '../lib/queryKeys';
+import { upsertFirst } from '../lib/realtimeCache';
 
 const DataContext = createContext(null);
+
+const EMPTY = [];
 
 const DEFAULT_MYDATA = {
   cierre: '', vencimiento: '', cierreAnterior: '', vencimientoAnterior: '',
@@ -54,7 +57,7 @@ export function DataProvider({ children }) {
   const gastosQ = useQuery({ queryKey: gastosKey, queryFn: gastosService.getAll, enabled });
   const configQ = useQuery({ queryKey: configKey, queryFn: fetchConfig, enabled });
 
-  const gastos = gastosQ.data ?? [];
+  const gastos = gastosQ.data ?? EMPTY;
   const mydata = configQ.data ?? DEFAULT_MYDATA;
   const loading = !demo && (gastosQ.isPending || configQ.isPending);
   const error = (gastosQ.error || configQ.error)?.message ?? null;
@@ -79,11 +82,11 @@ export function DataProvider({ children }) {
   const agregarGasto = async (gasto, sharedWith = null) => {
     if (demo) {
       const nuevo = { ...gasto, id: `demo-${Date.now()}`, precio: `$ ${Number(gasto.precio).toFixed(2)}`, fecha: gasto.fecha.includes('-') ? gasto.fecha.split('-').reverse().join('/') : gasto.fecha };
-      setGastos(prev => [nuevo, ...prev]);
+      setGastos(prev => upsertFirst(prev, nuevo));
       return nuevo;
     }
     const nuevo = await gastosService.crear(gasto, sharedWith);
-    setGastos(prev => [nuevo, ...prev]);
+    setGastos(prev => upsertFirst(prev, nuevo));
     return nuevo;
   };
 

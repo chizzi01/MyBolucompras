@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { applyRowChange, shouldInvalidateAllOnStatus } from './realtimeCache';
+import { applyRowChange, shouldInvalidateAllOnStatus, upsertFirst } from './realtimeCache';
 
 const map = (r) => ({ id: r.id, objeto: r.objeto });
 
@@ -36,5 +36,16 @@ describe('shouldInvalidateAllOnStatus', () => {
     expect(shouldInvalidateAllOnStatus(null, 'SUBSCRIBED')).toBe(false);
     expect(shouldInvalidateAllOnStatus('CHANNEL_ERROR', 'SUBSCRIBED')).toBe(true);
     expect(shouldInvalidateAllOnStatus('SUBSCRIBED', 'CLOSED')).toBe(false);
+  });
+});
+
+describe('upsertFirst', () => {
+  test('eco realtime primero y luego la mutación deja 1 fila', () => {
+    const echo = applyRowChange([], { eventType: 'INSERT', new: { id: 7, objeto: 'x' } }, map);
+    const res = upsertFirst(echo, { id: 7, objeto: 'x' });
+    expect(res).toEqual([{ id: 7, objeto: 'x' }]);
+  });
+  test('sin eco antepone', () => {
+    expect(upsertFirst([{ id: 1 }], { id: 2 })).toEqual([{ id: 2 }, { id: 1 }]);
   });
 });
