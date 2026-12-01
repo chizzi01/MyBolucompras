@@ -7,5 +7,7 @@ export function optimisticUpdate(queryClient, key, updater) {
   return () => {
     const query = queryClient.getQueryCache().find({ queryKey: key, exact: true });
     if (query) query.setState({ data: snapshot });
+    // El snapshot puede ser más viejo que el servidor: revalidar
+    queryClient.invalidateQueries({ queryKey: key, exact: true });
   };
 }

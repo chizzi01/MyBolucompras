@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -12,11 +12,10 @@ export function useRealtimeSync() {
   const { user } = useAuth();
   const uid = user?.id;
   const demo = isDemoMode();
-  const prevStatus = useRef(null);
 
   useEffect(() => {
     if (demo || !uid) return;
-    prevStatus.current = null;
+    let prev = null;
     const own = `user_id=eq.${uid}`;
     const inv = (queryKey) => () => queryClient.invalidateQueries({ queryKey });
     const patchGastos = (payload) =>
@@ -39,12 +38,14 @@ export function useRealtimeSync() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'viaje_gastos' }, inv(['viaje-gastos']))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'viaje_pagos' }, inv(['viaje-pagos']))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'viaje_actividades' }, inv(['viaje-actividades']))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'viaje_checklist' }, inv(['viaje-notas']))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'viaje_notas' }, inv(['viaje-notas']))
       .subscribe((status) => {
-        if (shouldInvalidateAllOnStatus(prevStatus.current, status)) queryClient.invalidateQueries();
-        prevStatus.current = status;
+        if (shouldInvalidateAllOnStatus(prev, status)) queryClient.invalidateQueries();
+        prev = status;
       });
 
-    const onOnline = () => queryClient.invalidateQueries();
+    const onOnline = () => queryClient.invalidateQueries({ refetchType: 'none' });
     window.addEventListener('online', onOnline);
     return () => {
       window.removeEventListener('online', onOnline);

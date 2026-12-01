@@ -615,7 +615,7 @@ export default function ViajeDetallePage() {
   const viaje = viajeQuery.data ?? null;
   const gastos = gastosQuery.data ?? EMPTY;
   const pagos = pagosQuery.data ?? EMPTY;
-  const loading = viajeQuery.isPending;
+  const loading = viajeQuery.isPending || gastosQuery.isPending || pagosQuery.isPending;
   const loadError = viajeQuery.error || gastosQuery.error || pagosQuery.error;
   const [tabIdx, setTabIdx] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);

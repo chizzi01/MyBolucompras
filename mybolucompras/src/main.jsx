@@ -16,6 +16,7 @@ createRoot(document.getElementById('root')).render(
         <PersistQueryClientProvider
           client={queryClient}
           persistOptions={{ persister, maxAge: 24 * 60 * 60_000, buster: version }}
+          onSuccess={() => { queryClient.invalidateQueries(); }}
         >
           <App />
         </PersistQueryClientProvider>

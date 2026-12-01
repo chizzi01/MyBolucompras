@@ -28,6 +28,7 @@ export function AuthProvider({ children }) {
     }
 
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!session) { clearDataCache(); clearPersistedCache(); }
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
@@ -39,7 +40,10 @@ export function AuthProvider({ children }) {
       setUser(prev => {
         const next = session?.user ?? null;
         // Si es el mismo usuario (token refresh), mantener la misma referencia
-        return prev?.id === next?.id ? prev : next;
+        if (prev?.id === next?.id) return prev;
+        // Cambio de cuenta sin pasar por SIGNED_OUT: no filtrar caché del usuario anterior
+        if (prev && next) { clearDataCache(); clearPersistedCache(); }
+        return next;
       });
     });
 
