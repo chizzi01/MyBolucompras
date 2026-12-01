@@ -1,0 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap');
+
+/* Splash de arranque — mismo diseño que mobile (AnimatedSplash). Colores fijos de marca. */
+.bb-splash {
+  --splash-bg: #012414;
+  --splash-lime: #92FF5F;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--splash-bg);
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
+.bb-splash.is-out { opacity: 0; pointer-events: none; }
+
+.bb-splash-center { position: relative; display: flex; flex-direction: column; align-items: center; }
+
+.bb-splash-halo {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  top: -50px; /* LOGO/2 - 160 */
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(146, 255, 95, 0.45) 0%, rgba(146, 255, 95, 0) 70%);
+  opacity: 0.6;
+  animation: bbHalo 3600ms ease-in-out infinite;
+}
+.bb-splash-ring {
+  position: absolute;
+  top: 0;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 1.5px solid var(--splash-lime);
+  opacity: 0;
+  animation: bbRing 2100ms cubic-bezier(0.5, 1, 0.89, 1) infinite;
+}
+
+.bb-splash-logo {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+  animation: bbLogo 900ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.bb-splash-logo img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; }
+.bb-splash-cover { position: absolute; background: var(--splash-bg); }
+.bb-splash-bar {
+  position: absolute;
+  overflow: hidden;
+  background: linear-gradient(#C4FFA0, var(--splash-lime));
+  transform-origin: bottom center;
+  animation: bbBar 520ms cubic-bezier(0.34, 1.8, 0.64, 1) both;
+}
+
+.bb-splash-word { display: flex; margin-top: 20px; }
+.bb-splash-word span {
+  font-family: 'Archivo Black', 'Manrope', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 34px;
+  color: #F7F9F7;
+  animation: bbLetter 300ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+.bb-splash-tag {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--splash-lime);
+  animation: bbTag 500ms cubic-bezier(0.33, 1, 0.68, 1) 1600ms both;
+}
+
+.bb-splash-track {
+  position: absolute;
+  bottom: 64px;
+  width: 120px;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(146, 255, 95, 0.18);
+}
+.bb-splash-prog {
+  width: 120px;
+  height: 3px;
+  background: var(--splash-lime);
+  transform-origin: left center;
+  animation: bbProg 2200ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes bbLogo { from { opacity: 0; transform: translateY(14px) scale(0.72); } to { opacity: 1; transform: none; } }
+@keyframes bbBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes bbLetter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes bbTag { from { opacity: 0; transform: scaleX(0.88); } to { opacity: 1; transform: none; } }
+@keyframes bbProg { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes bbHalo { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+@keyframes bbRing { from { opacity: 0.55; transform: scale(0.4); } to { opacity: 0; transform: scale(1.5); } }
+
+/* Estado final sin animar: still o reducir movimiento. */
+.bb-splash.is-still .bb-splash-logo,
+.bb-splash.is-still .bb-splash-bar,
+.bb-splash.is-still .bb-splash-word span,
+.bb-splash.is-still .bb-splash-tag,
+.bb-splash.is-still .bb-splash-prog,
+.bb-splash.is-still .bb-splash-halo { animation: none; }
+.bb-splash.is-still .bb-splash-ring { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .bb-splash *, .bb-splash { animation: none !important; }
+  .bb-splash-ring { display: none; }
+}

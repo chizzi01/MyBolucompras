@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useMemo } from 'react';
+import React, { lazy, Suspense, useMemo, useState } from 'react';
 import { HashRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
 import { createTheme, ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 import { DataProvider } from './context/DataContext';
@@ -10,6 +10,8 @@ import ModoViajeChecker from './components/ModoViajeChecker';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ToastProvider } from './components/Toast';
 import AnimatedBackground from './components/AnimatedBackground';
+import AnimatedSplash from './components/AnimatedSplash';
+import { useAuth } from './context/AuthContext';
 
 const LoginPage           = lazy(() => import('./pages/LoginPage'));
 const RegisterPage        = lazy(() => import('./pages/RegisterPage'));
@@ -23,22 +25,7 @@ const ViajeDetallePage = lazy(() => import('./pages/ViajeDetallePage'));
 const ReportePage = lazy(() => import('./pages/ReportePage'));
 
 function AppFallback() {
-  return (
-    <div style={{
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      height: '100vh'
-    }}>
-      <div style={{ textAlign: 'center' }}>
-        <div style={{
-          width: 40, height: 40, borderRadius: '50%', margin: '0 auto 16px',
-          border: '3px solid #E2E8F0', borderTopColor: '#1E7A3C',
-          animation: 'spin 0.7s linear infinite'
-        }} />
-        <p style={{ color: '#64748B', fontFamily: 'Inter, system-ui, sans-serif', fontSize: 14 }}>Cargando...</p>
-      </div>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-    </div>
-  );
+  return <AnimatedSplash still />;
 }
 
 function RealtimeSync() {
@@ -61,6 +48,8 @@ function ProtectedLayout() {
 
 function App() {
   const { theme } = useTheme();
+  const { loading: authLoading } = useAuth();
+  const [splashDone, setSplashDone] = useState(false);
 
   const muiTheme = useMemo(() => createTheme({
     palette: {
@@ -77,6 +66,7 @@ function App() {
     <MuiThemeProvider theme={muiTheme}>
       <ToastProvider>
       <AnimatedBackground />
+      {!splashDone && <AnimatedSplash leave={!authLoading} onDone={() => setSplashDone(true)} />}
       <Router>
         <UpdateNotification />
         <ErrorBoundary>
