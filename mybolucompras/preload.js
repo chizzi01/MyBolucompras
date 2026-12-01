@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('electron', {
     onUpdateDownloaded: (cb) => ipcRenderer.on('update_downloaded', (_e, info) => cb(info)),
     onUpdateError: (cb) => ipcRenderer.on('update_error', (_e, err) => cb(err)),
     restart: () => ipcRenderer.send('restart_app'),
+    sync: () => ipcRenderer.send('update_sync'),
     removeAllListeners: (channel) => ipcRenderer.removeAllListeners(channel),
   },
 });

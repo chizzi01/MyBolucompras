@@ -48,6 +48,9 @@ autoUpdater.logger = require('electron-log');
 autoUpdater.logger.transports.file.level = 'info';
 
 
+// Último estado del updater, para reenviarlo si la UI monta tarde (update_sync).
+let lastUpdate = null;
+
 function setupAutoUpdater() {
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
@@ -55,6 +58,7 @@ function setupAutoUpdater() {
 
   autoUpdater.on('update-available', (info) => {
     console.log('Update available:', info);
+    lastUpdate = { channel: 'update_available', payload: info };
     mainWindow?.webContents.send('update_available', info);
   });
 
@@ -65,6 +69,7 @@ function setupAutoUpdater() {
 
   autoUpdater.on('update-downloaded', (info) => {
     console.log('Update downloaded:', info);
+    lastUpdate = { channel: 'update_downloaded', payload: info };
     mainWindow?.webContents.send('update_downloaded', info);
   });
 
@@ -74,9 +79,13 @@ function setupAutoUpdater() {
   });
 
 
-  setTimeout(() => autoUpdater.checkForUpdatesAndNotify(), 3000);
+  setTimeout(() => autoUpdater.checkForUpdates(), 3000);
   setInterval(() => autoUpdater.checkForUpdates(), 60 * 60 * 1000); // cada hora
 }
+
+ipcMain.on('update_sync', (event) => {
+  if (lastUpdate) event.sender.send(lastUpdate.channel, lastUpdate.payload);
+});
 
 ipcMain.on('restart_app', () => {
   autoUpdater.quitAndInstall(false, true);
