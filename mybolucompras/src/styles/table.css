@@ -287,150 +287,6 @@ table.modern-table {
   background: var(--color-primary-light);
 }
 
-/* === Skeleton === */
-
-.table-skeleton {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 var(--space-6) var(--space-8);
-}
-
-/* Base shimmer */
-.sk {
-  border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, var(--skeleton-from) 25%, var(--skeleton-to) 50%, var(--skeleton-from) 75%);
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.4s infinite;
-}
-
-/* Toolbar: título + botones de acción */
-.sk-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-4) 0 var(--space-6);
-}
-.sk-title {
-  height: 28px;
-  width: 255px;
-}
-.sk-title-sub {
-  height: 13px;
-  width: 130px;
-  margin-top: var(--space-2);
-}
-.sk-actions {
-  display: flex;
-  gap: var(--space-2);
-}
-.sk-btn-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-}
-.sk-btn-primary {
-  height: 36px;
-  border-radius: var(--radius-md);
-}
-
-/* Celdas de tabla */
-.sk-th {
-  height: 13px;
-  margin: 2px auto;
-}
-.sk-td {
-  height: 15px;
-  margin: 3px auto;
-}
-
-/* Celda tipo Select/pill (etiqueta) */
-.sk-pill {
-  height: 26px;
-  border-radius: var(--radius-full);
-  margin: 0 auto;
-}
-
-/* Columna de acciones: botones icono */
-.sk-action-cell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.sk-action-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  flex-shrink: 0;
-}
-
-/* Footer */
-.sk-footer-label {
-  height: 10px;
-  margin-bottom: 6px;
-}
-.sk-footer-value {
-  height: 18px;
-}
-
-/* Skeleton tipo card (deudores, viajes) */
-.sk-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  margin-bottom: var(--space-4);
-  overflow: hidden;
-}
-.sk-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-4) var(--space-5);
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
-}
-.sk-card-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-5);
-  border-top: 1px solid var(--color-border);
-}
-.sk-avatar {
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.sk-input {
-  height: 36px;
-  border-radius: var(--radius-md);
-}
-.sk-select {
-  height: 36px;
-  border-radius: var(--radius-md);
-}
-.sk-chip {
-  height: 32px;
-  border-radius: var(--radius-full);
-}
-
-/* Card de viaje */
-.sk-viaje-card {
-  display: flex;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  margin-bottom: var(--space-3);
-  overflow: hidden;
-}
-.sk-viaje-accent {
-  width: 4px;
-  flex-shrink: 0;
-}
-
-@keyframes skeleton-shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
 .btn-icon.active {
   border-color: var(--color-primary);
   background: var(--color-primary-light);
@@ -486,24 +342,6 @@ table.modern-table {
   box-shadow: var(--shadow-xs);
 }
 .switch-track.on .switch-thumb { left: 32px; }
-
-/* Skeleton loading */
-@keyframes skeleton-shimmer {
-  0%   { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
-}
-
-.skeleton-cell {
-  height: 16px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.08) 75%);
-  background-size: 800px 100%;
-  animation: skeleton-shimmer 1.2s infinite linear;
-  margin: auto;
-}
-
-.skeleton-cell.wide  { width: 80%; }
-.skeleton-cell.short { width: 50%; }
 
 /* Paginación */
 .table-pagination {
@@ -1074,16 +912,6 @@ table.modern-table {
 .bbt-root .bbt-totals { display: flex; align-items: baseline; gap: 16px; margin: 0; font-variant-numeric: tabular-nums; }
 .bbt-root .bbt-total { margin: 0; font-family: var(--font-display); font-size: 18px; color: var(--color-text-primary); }
 .bbt-root .bbt-total-usd { margin: 0; font-family: var(--font-display); font-size: 15px; color: var(--color-primary); }
-
-/* Skeleton: mismas alturas que las filas */
-.bbt-root .skeleton-cell {
-  height: 16px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, var(--skeleton-from) 25%, var(--skeleton-to) 50%, var(--skeleton-from) 75%);
-  background-size: 800px 100%;
-  animation: skeleton-shimmer 1.2s infinite linear;
-  margin: 0;
-}
 
 @media (max-width: 900px) {
   .bbt-root .bbt-search { width: 100%; order: 5; }

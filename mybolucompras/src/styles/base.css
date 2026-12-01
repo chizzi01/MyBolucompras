@@ -41,8 +41,8 @@
   --navbar-bg: rgba(255, 255, 255, 0.95);
   --modal-backdrop: rgba(8, 38, 26, 0.45);
   --body-bg: linear-gradient(160deg, #F4F8F5 0%, #E4EEE6 55%, #EDF3EE 100%);
-  --skeleton-from: #DCE8DF;
-  --skeleton-to: #C5D8CB;
+  --skeleton-bg: #DCE8DF;
+  --skeleton-shine: rgba(146, 255, 95, 0.4);
 
   /* Sombras */
   --shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
@@ -118,8 +118,8 @@
   --navbar-bg: rgba(8, 38, 26, 0.95);
   --modal-backdrop: rgba(0, 0, 0, 0.72);
   --body-bg: linear-gradient(160deg, #08261A 0%, #0F3826 55%, #08261A 100%);
-  --skeleton-from: #0F3826;
-  --skeleton-to: #245440;
+  --skeleton-bg: #1F5239;
+  --skeleton-shine: rgba(146, 255, 95, 0.16);
   --color-nav: #0A2A1B;
   --color-border-soft: #1F5239;
   --color-row-hover: #1A5036;

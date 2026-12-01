@@ -1,128 +1,78 @@
 import React from 'react';
 import Header from './Navbar';
+import Skeleton, { BUSY, SkTableRows, SkFooter } from './Skeleton';
 import '../styles/table.css';
+import '../styles/dashboard.css';
 
-// Shimmer blanco para el thead púrpura de .demo
-const ThSk = ({ style }) => (
-  <div
-    style={{
-      borderRadius: 4,
-      backgroundImage:
-        'linear-gradient(90deg,rgba(255,255,255,0.18) 25%,rgba(255,255,255,0.36) 50%,rgba(255,255,255,0.18) 75%)',
-      backgroundSize: '200% 100%',
-      animation: 'skeleton-shimmer 1.4s infinite',
-      margin: '0 auto',
-      ...style,
-    }}
-  />
-);
+// Misma estructura que MainPage: page-header, kpi-row, tabla (bbt-root) y footer compacto.
+const TH_W = [70, 50, 56, 50, 56, 60, 56, 60];
 
-// [th%, row0..7%] por columna: Objeto, Fecha, Medio, Cuotas, Banco, Cantidad, Precio, Etiqueta
-const COLS = [
-  [65, 72, 55, 82, 65, 74, 60, 78, 70],
-  [70, 82, 82, 82, 82, 82, 82, 82, 82],
-  [70, 85, 68, 88, 75, 82, 68, 88, 75],
-  [65, 45, 35, 55, 42, 48, 35, 52, 42],
-  [60, 78, 82, 70, 85, 72, 80, 68, 78],
-  [65, 40, 30, 52, 35, 48, 30, 50, 38],
-  [60, 72, 68, 75, 68, 72, 68, 75, 68],
-  [65, 62, 55, 68, 72, 58, 64, 70, 60],
-];
-
-const ROWS = 8;
+function KpiSk({ hero, lg }) {
+  return (
+    <div className="kpi-card" style={hero ? { background: 'color-mix(in srgb, var(--color-primary) 10%, var(--color-surface))' } : undefined}>
+      <div className="kpi-head"><Skeleton w={110} h={14} /><Skeleton w={18} h={18} circle /></div>
+      <Skeleton w={lg ? 170 : 130} h={lg ? 41 : 32} />
+      <Skeleton w={100} h={16} />
+    </div>
+  );
+}
 
 function PageSkeleton() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }} {...BUSY}>
       <Header />
-
-      {/*
-        main-content: flex column para que el footer siempre quede al final.
-        padding-top igual al real (navbar-height + space-6).
-      */}
-      <div
-        className="main-content"
-        style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
-      >
-        <section id="gastos" style={{ flex: 1 }}>
-
-          {/*
-            Cabecera: replica .componentContainer SIN el min-height:100vh.
-            - título centrado (h1: font-size 40px, padding 20px → bloque ~88px)
-            - dos botones circulares 50×50 a la izquierda, mismos tamaños que
-              .dropbtn y .dropbtnFilter. Margin 20px idéntico al real.
-            No se usa position:relative con top offset para evitar que el botón
-            de filtros se desborde visualmente sobre la tabla.
-          */}
-          <div style={{ width: '100%', paddingTop: 10 }}>
-            <div style={{ textAlign: 'center', padding: '20px 0' }}>
-              <div
-                className="sk"
-                style={{ height: 48, width: 310, borderRadius: 6, display: 'inline-block' }}
-              />
-            </div>
-            {/* Botones: add (verde) + filter (azul), ambos 50×50 con margin 20px */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', paddingLeft: 0 }}>
-              <div className="sk" style={{ width: 50, height: 50, borderRadius: '100%', margin: 20, flexShrink: 0 }} />
-              <div className="sk" style={{ width: 50, height: 50, borderRadius: '50%', margin: 20, flexShrink: 0 }} />
-            </div>
+      <div className="main-content" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <div className="page-header">
+          <div className="page-header-title">
+            <Skeleton w={170} h={32} />
+            <Skeleton w={190} h={16} style={{ marginTop: 6 }} />
           </div>
+          <div className="page-header-actions">
+            <Skeleton w={260} h={44} r={9999} />
+            <Skeleton w={44} h={44} circle />
+          </div>
+        </div>
 
-          {/*
-            Tabla: usa .tabla (height:60vh, overflow:scroll, padding:20px)
-            y table.demo (thead púrpura, tr height:50px, td padding:10px).
-          */}
-          <div className="tabla">
-            <table className="demo" style={{ pointerEvents: 'none' }}>
-              <thead>
-                <tr>
-                  {COLS.map((col, i) => (
-                    <th key={i}>
-                      <ThSk style={{ height: 12, width: `${col[0]}%` }} />
-                    </th>
-                  ))}
-                  <th>
-                    <ThSk style={{ height: 12, width: '65%' }} />
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from({ length: ROWS }).map((_, ri) => (
-                  <tr key={ri}>
-                    {COLS.map((col, ci) => (
-                      <td key={ci}>
-                        {ci === 7 ? (
-                          <div className="sk sk-pill" style={{ width: `${col[ri + 1]}%` }} />
-                        ) : (
-                          <div className="sk sk-td" style={{ width: `${col[ri + 1]}%` }} />
-                        )}
-                      </td>
-                    ))}
-                    {/* Edit (75×32px) + Delete (75×32px): idénticos a .edit-btn / .delete-btn */}
-                    <td>
-                      <div className="buttonsActionsAlign">
-                        <div className="sk" style={{ width: 75, height: 32, borderRadius: 60, flexGrow: 1, margin: '0 10px' }} />
-                        <div className="sk" style={{ width: 75, height: 32, borderRadius: 60, flexGrow: 1, margin: '0 10px' }} />
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <div className="kpi-row">
+          <KpiSk hero lg />
+          <KpiSk />
+          <KpiSk />
+        </div>
+
+        <section className="bbt-root" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+          <div className="componentContainer">
+            <div className="bbt-bar">
+              <Skeleton w={40} h={40} r={12} />
+              <div className="bbt-pills">
+                {[92, 104, 96, 100].map((w, i) => <Skeleton key={i} w={w} h={36} r={999} />)}
+              </div>
+              <div className="bbt-spacer" />
+              <Skeleton w={190} h={32} r={999} />
+              <Skeleton w={104} h={40} r={12} />
+              <Skeleton w={118} h={40} r={999} />
+            </div>
+
+            <div className="bbt-card">
+              <div className="bbt-scroll">
+                <table className="bbt">
+                  <thead>
+                    <tr>
+                      {TH_W.map((w, i) => <th key={i}><Skeleton w={`${w}%`} h={12} /></th>)}
+                      <th className="c-r"><Skeleton w={60} h={12} style={{ marginLeft: 'auto' }} /></th>
+                    </tr>
+                  </thead>
+                  <tbody><SkTableRows rows={8} /></tbody>
+                </table>
+              </div>
+              <div className="bbt-footer">
+                <Skeleton w={170} h={13} />
+                <Skeleton w={110} h={20} />
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Footer siempre al final gracias al flex column del outer div */}
-        <div className="footer-section">
-          <div className="footer-stats">
-            {[[85, 115], [78, 72], [80, 78], [50, 95]].map(([lw, vw], i) => (
-              <div key={i} className="footer-stat">
-                <div className="sk" style={{ height: 14, width: lw, borderRadius: 4, marginBottom: 4 }} />
-                <div className="sk" style={{ height: 19, width: vw, borderRadius: 4 }} />
-              </div>
-            ))}
-          </div>
-        </div>
+        <SkFooter />
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import '../App.css';
 import { parseFecha, parsePrecio } from '../utils/formatters';
 import { Select, MenuItem, InputLabel, FormControl, Button, IconButton, ListItemText } from '@mui/material';
 import Papa from 'papaparse';
+import { SkTableRows } from './Skeleton';
 import {
     LuArrowDown, LuArrowLeftRight, LuArrowUp, LuArrowUpDown, LuBanknote, LuCalendar, LuChevronDown,
     LuCreditCard, LuFileSpreadsheet, LuInbox, LuLandmark, LuLayers, LuListFilter, LuLock, LuPartyPopper,
@@ -421,14 +422,7 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
 
                             <tbody>
                                 {isTableLoading ? (
-                                    Array.from({ length: 8 }).map((_, i) => (
-                                        <tr key={i}>
-                                            <td><div className="skeleton-cell wide" /></td>
-                                            {Array.from({ length: 8 }).map((__, j) => (
-                                                <td key={j}><div className="skeleton-cell short" /></td>
-                                            ))}
-                                        </tr>
-                                    ))
+                                    <SkTableRows rows={8} />
                                 ) : filteredData.length === 0 ? (
                                     <tr className="bbt-empty-row">
                                         <td colSpan={9}>
