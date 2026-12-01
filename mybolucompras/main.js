@@ -9,7 +9,6 @@ app.setAppUserModelId('com.mybolucompras.app');
 
 
 let mainWindow;
-let splashWindow;
 let appIcon = null;
 
 log.initialize({ spyConsole: true });
@@ -37,11 +36,8 @@ function getAppPath() {
 app.whenReady().then(() => {
   console.log('App is ready');
   appIcon = loadAppIcon();
-  createSplashWindow();
-  setTimeout(() => {
-    createWindow();
-    setupAutoUpdater();
-  }, 2000);
+  createWindow();
+  setupAutoUpdater();
 });
 
 autoUpdater.logger = require('electron-log');
@@ -151,38 +147,10 @@ function createWindow() {
   }
 
   mainWindow.once('ready-to-show', () => {
-    if (splashWindow) {
-      splashWindow.destroy();
-    }
     mainWindow.show();
   });
 
   mainWindow.maximize();
-}
-
-function createSplashWindow() {
-  let splashPath;
-  if (app.isPackaged) {
-    splashPath = path.join(process.resourcesPath, 'public', 'splash.html');
-  } else {
-    splashPath = path.join(getAppPath(), 'public', 'splash.html');
-  }
-
-  splashWindow = new BrowserWindow({
-    width: 400,
-    height: 300,
-    frame: false,
-    alwaysOnTop: true,
-    transparent: true,
-    skipTaskbar: true,
-    icon: appIcon,
-    webPreferences: {
-      contextIsolation: true
-    }
-  });
-
-  // const splashPath = path.join(getAppPath(), 'public', 'splash.html');
-  splashWindow.loadFile(splashPath);
 }
 
 

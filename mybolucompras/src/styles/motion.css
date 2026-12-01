@@ -110,15 +110,15 @@ html .sidebar-budget:hover { transform: translateY(-2px); }
 html .sidebar-budget:active { transform: scale(.97); transition-duration: .12s; }
 
 /* ---------- Cards: elevación con resorte ---------- */
-html :is(.kpi-card, .rep-card, .config-card, .viaje-tcard, .viaje-stat-card, .deuda-grupo, .viaje-balance-card) {
+html :is(.kpi-card, .rep-card, .config-card, .viaje-tcard, .deuda-grupo) {
   transition:
     transform .5s var(--ease-spring),
     box-shadow .35s var(--ease-out),
     border-color .25s var(--ease-out),
     background-color .25s var(--ease-out);
 }
-html :is(.kpi-card, .viaje-tcard, .viaje-stat-card):hover { transform: translateY(-3px); }
-html :is(.rep-card, .config-card, .deuda-grupo, .viaje-balance-card):hover {
+html :is(.kpi-card, .viaje-tcard):hover { transform: translateY(-3px); }
+html :is(.rep-card, .config-card, .deuda-grupo):hover {
   box-shadow: 0 12px 32px -14px color-mix(in srgb, var(--color-text-primary) 28%, transparent);
 }
 html .kpi-card-hero:hover { box-shadow: 0 16px 36px -12px color-mix(in srgb, var(--color-primary) 60%, transparent); }

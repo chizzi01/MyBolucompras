@@ -18,6 +18,7 @@ export const viajeGastosService = {
       precio: Number(row.precio),
       fecha: row.fecha || '',
       etiqueta: row.etiqueta || '',
+      moneda: row.moneda || 'ARS',
       pagadoPor: row.pagado_por,
       pagadorNombre: row.pagador?.nombre || row.pagador?.email || row.pagado_por,
       modoSplit: row.modo_split,
@@ -31,25 +32,33 @@ export const viajeGastosService = {
     if (!user) throw new Error('No autenticado');
 
     const { modoSplit, participanteIds } = splitConfig;
+    if (modoSplit === 'algunos' && !participanteIds?.length) {
+      throw new Error('Elegí al menos un participante para dividir el gasto');
+    }
+    // RLS vg_insert: pagado_por debe ser el usuario autenticado (igual que mobile).
     const participantesIds = modoSplit === 'todos'
       ? viajeParticipantes.map(p => p.userId)
       : modoSplit === 'algunos'
         ? participanteIds
-        : [gastoData.pagadoPor || user.id];
+        : [user.id];
 
+    const hoy = new Date();
+    const hoyISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
     const fechaISO = gastoData.fecha?.includes('/')
       ? gastoData.fecha.split('/').reverse().join('-')
-      : (gastoData.fecha || new Date().toISOString().split('T')[0]);
+      : (gastoData.fecha || hoyISO);
 
     const { error } = await supabase.from('viaje_gastos').insert([{
       viaje_id: viajeId,
+      gasto_id: null,
       objeto: gastoData.objeto,
       precio: Number(gastoData.precio),
       fecha: fechaISO,
       etiqueta: gastoData.etiqueta || null,
-      pagado_por: gastoData.pagadoPor || user.id,
+      pagado_por: user.id,
       modo_split: modoSplit,
       participantes: participantesIds,
+      moneda: gastoData.moneda || 'ARS',
     }]);
     if (error) throw error;
   },

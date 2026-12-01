@@ -1,6 +1,10 @@
 // src/pages/ViajeDetallePage.jsx
-import { LuArrowLeft, LuArrowRight, LuEllipsisVertical, LuPlus, LuCalendar, LuCircleCheck, LuLock, LuLockOpen, LuMapPin, LuPencil, LuScale, LuSquareCheck, LuWallet } from 'react-icons/lu';
-import React, { useState, useEffect, useRef } from 'react';
+import {
+  LuArrowLeft, LuArrowRight, LuEllipsisVertical, LuPlus, LuCalendar, LuCalendarDays, LuCircleCheckBig, LuLock, LuLockOpen,
+  LuMapPin, LuPencil, LuScale, LuSquareCheck, LuWallet, LuSearch, LuTrash2, LuUsers, LuReceipt, LuHandCoins,
+  LuCheck, LuSend, LuX, LuImage, LuListChecks, LuStickyNote, LuTrendingUp,
+} from 'react-icons/lu';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Header from '../components/Navbar';
@@ -17,22 +21,34 @@ import ViajeGastoModal from '../components/viajes/ViajeGastoModal';
 import RegistrarPagoModal from '../components/viajes/RegistrarPagoModal';
 import CrearViajeModal from '../components/viajes/CrearViajeModal';
 import AgregarActividadModal from '../components/viajes/AgregarActividadModal';
-import { formatRangoFechas } from '../utils/formatters';
-import { IoAddOutline, IoTrashOutline, IoLockClosedOutline, IoAddCircleOutline, IoCheckmark, IoEllipseOutline, IoCheckmarkCircle, IoCheckmarkCircleOutline, IoImageOutline } from 'react-icons/io5';
-import { FiArrowRight } from 'react-icons/fi';
 import ImagenGaleriaModal from '../components/viajes/ImagenGaleriaModal';
+import { formatRangoFechas, getCurrencySymbol } from '../utils/formatters';
 import '../styles/modal.css';
 import '../styles/viajes.css';
+import '../styles/viaje-detalle.css';
 import CountUp from '../components/CountUp';
 
-const PARTICIPANT_COLORS = ['var(--color-info)', 'var(--color-primary)', 'var(--color-warning)', 'var(--color-error)', 'var(--color-accent)', 'var(--color-primary-dark)'];
-const MAX_AVATARS = 4;
+// Colores fijos (no tokens del tema): todos sostienen texto blanco en avatares (>=4.5:1) y se ven sobre fondo claro y oscuro.
+const PARTICIPANT_COLORS = ['#0E7C86', '#2F6FDB', '#C2410C', '#BE185D', '#7C3AED', '#1F7A3D'];
+const MAX_AVATARS = 5;
 const EMPTY = [];
-const TABS = [[LuWallet, 'Gastos'], [LuScale, 'Balance'], [LuCalendar, 'Calendario'], [LuSquareCheck, 'Notas']];
+const TABS = [[LuWallet, 'Gastos'], [LuScale, 'Balance'], [LuCalendarDays, 'Calendario'], [LuSquareCheck, 'Notas']];
+
+const money = (n, dec = 2) => Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const firstName = (s) => (s || '').split(' ')[0];
+const initial = (s) => (s || '?')[0]?.toUpperCase() || '?';
 
 function getColor(participantes, userId) {
   const idx = participantes.findIndex(p => p.userId === userId);
   return PARTICIPANT_COLORS[Math.max(0, idx) % PARTICIPANT_COLORS.length];
+}
+
+function Avatar({ name, color, size = 36, title }) {
+  return (
+    <span className="vd-avatar" style={{ background: color, width: size, height: size, fontSize: Math.round(size * 0.4) }} title={title ?? name}>
+      {initial(name)}
+    </span>
+  );
 }
 
 function parseFecha(dateStr) {
@@ -45,38 +61,79 @@ function parseFecha(dateStr) {
   return new Date(Number(y), Number(m) - 1, Number(d));
 }
 
-function formatDateSep(dateStr) {
-  const d = parseFecha(dateStr);
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+function formatDateSep(d) {
   if (!d) return 'Sin fecha';
   const today = new Date();
   const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
-  const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   if (sameDay(d, today)) return 'Hoy';
   if (sameDay(d, yesterday)) return 'Ayer';
-  return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
+  const txt = d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  return txt.charAt(0).toUpperCase() + txt.slice(1);
 }
 
+// Agrupa gastos por día (más reciente primero) con el total diario.
 function groupGastos(gastos) {
   const sorted = [...gastos].sort((a, b) => {
     const da = parseFecha(a.fecha), db = parseFecha(b.fecha);
     if (!da && !db) return 0; if (!da) return 1; if (!db) return -1;
     return db - da;
   });
-  const items = [];
-  let lastKey = null;
+  const groups = [];
   for (const g of sorted) {
     const key = g.fecha ? g.fecha.slice(0, 10) : 'sin-fecha';
-    if (key !== lastKey) { items.push({ type: 'sep', label: formatDateSep(g.fecha), key: `sep-${key}-${items.length}` }); lastKey = key; }
-    items.push({ type: 'gasto', ...g });
+    let grp = groups[groups.length - 1];
+    if (!grp || grp.key !== key) { grp = { key, label: formatDateSep(parseFecha(g.fecha)), total: 0, items: [] }; groups.push(grp); }
+    grp.items.push(g);
+    grp.total += Number(g.precio) || 0;
   }
-  return items;
+  return groups;
+}
+
+function isoHoy() {
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+}
+
+function computeDias(fechaDesde, fechaHasta) {
+  if (!fechaDesde || !fechaHasta) return [];
+  const dias = [];
+  const cur = new Date(`${fechaDesde}T00:00:00`);
+  const end = new Date(`${fechaHasta}T00:00:00`);
+  while (cur <= end && dias.length < 366) {
+    dias.push(`${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`);
+    cur.setDate(cur.getDate() + 1);
+  }
+  return dias;
+}
+
+// Estado temporal del viaje para el hero: { label, pct }
+function tripProgress(dias) {
+  if (!dias.length) return null;
+  const hoy = isoHoy();
+  const n = dias.length;
+  if (hoy < dias[0]) {
+    const diff = Math.round((new Date(`${dias[0]}T00:00:00`) - new Date(`${hoy}T00:00:00`)) / 86400000);
+    return { label: diff === 1 ? 'Empieza mañana' : `Empieza en ${diff} días`, pct: 0 };
+  }
+  if (hoy > dias[n - 1]) return { label: `Terminó · ${n} día${n !== 1 ? 's' : ''}`, pct: 100 };
+  const i = dias.indexOf(hoy) + 1;
+  return { label: `Día ${i} de ${n}`, pct: Math.round((i / n) * 100) };
 }
 
 // ── Tab Gastos ──────────────────────────────
-function TabGastos({ viaje, gastos, pagos, onGastoDeleted, onRefresh }) {
+function TabGastos({ viaje, gastos, pagos, onGastoDeleted, onRefresh, onAdd }) {
   const addToast = useToast();
   const activo = viaje.estado === 'activo';
-  const items = groupGastos(gastos);
+  const [q, setQ] = useState('');
+  const [pagador, setPagador] = useState(null);
+
+  const filtrados = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return gastos.filter(g => (!pagador || g.pagadoPor === pagador) && (!s || g.objeto?.toLowerCase().includes(s) || g.pagadorNombre?.toLowerCase().includes(s)));
+  }, [gastos, q, pagador]);
+  const groups = groupGastos(filtrados);
 
   const handleDelete = async (g) => {
     if (!window.confirm(`¿Eliminar "${g.objeto}"?`)) return;
@@ -90,150 +147,190 @@ function TabGastos({ viaje, gastos, pagos, onGastoDeleted, onRefresh }) {
   };
 
   return (
-    <div className="viaje-gastos-layout">
-      <div>
-        {items.length === 0 ? (
-          <div className="viajes-empty" style={{ paddingTop: 'var(--space-8)' }}>
-            <div className="viajes-empty-icon"><LuWallet size={40} /></div>
-            <div className="viajes-empty-title">Sin gastos todavía</div>
+    <div className="vd-gastos-layout">
+      <div className="vd-gastos-main">
+        {gastos.length > 0 && (
+          <div className="vd-toolbar">
+            <label className="vd-search">
+              <LuSearch size={16} aria-hidden="true" />
+              <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar gasto o persona…" aria-label="Buscar gasto" />
+              {q && <button type="button" onClick={() => setQ('')} aria-label="Limpiar búsqueda"><LuX size={14} /></button>}
+            </label>
+            {viaje.participantes.length > 1 && (
+              <div className="vd-filter-chips" role="group" aria-label="Filtrar por quién pagó">
+                <button type="button" className={`vd-chip${!pagador ? ' is-on' : ''}`} onClick={() => setPagador(null)}>Todos</button>
+                {viaje.participantes.map(p => (
+                  <button key={p.userId} type="button" className={`vd-chip${pagador === p.userId ? ' is-on' : ''}`}
+                    onClick={() => setPagador(v => v === p.userId ? null : p.userId)}>
+                    <i style={{ background: getColor(viaje.participantes, p.userId) }} />{firstName(p.nombre)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {gastos.length === 0 ? (
+          <div className="vd-empty">
+            <div className="vd-empty-icon"><LuReceipt size={30} /></div>
+            <div className="vd-empty-title">Sin gastos todavía</div>
+            <p className="vd-empty-sub">Cargá el primer gasto y la app reparte las cuentas entre todos.</p>
+            {activo && <button type="button" className="vd-btn-primary" onClick={onAdd}><LuPlus size={16} /> Agregar gasto</button>}
+          </div>
+        ) : groups.length === 0 ? (
+          <div className="vd-empty is-sm">
+            <div className="vd-empty-title">Nada coincide con la búsqueda</div>
           </div>
         ) : (
-          items.map(item => {
-            if (item.type === 'sep') return <div key={item.key} className="viaje-gasto-sep">{item.label}</div>;
-            const n = item.participantes.length || viaje.participantes.length;
-            const splitText = item.modoSplit === 'solo' ? 'solo él/ella' : `÷ ${n} personas`;
-            const color = getColor(viaje.participantes, item.pagadoPor);
-            return (
-              <div key={item.id} className="viaje-gasto-row">
-                <div className="viaje-gasto-avatar" style={{ background: color }}>
-                  {item.pagadorNombre?.[0]?.toUpperCase() || '?'}
-                </div>
-                <div className="viaje-gasto-body">
-                  <div className="viaje-gasto-objeto">{item.objeto}</div>
-                  <div className="viaje-gasto-meta">{item.pagadorNombre} · {splitText}</div>
-                </div>
-                <div className="viaje-gasto-right">
-                  <div className="viaje-gasto-monto">${Number(item.precio).toLocaleString('es-AR', { minimumFractionDigits: 2 })}</div>
-                  {item.modoSplit !== 'solo' && n > 1 && (
-                    <div className="viaje-gasto-ppp">${(item.precio / n).toLocaleString('es-AR', { minimumFractionDigits: 2 })} c/u</div>
-                  )}
-                </div>
-                {activo && (
-                  <button className="viaje-gasto-del-btn" onClick={() => handleDelete(item)} title="Eliminar" aria-label={`Eliminar ${item.objeto}`}>
-                    <IoTrashOutline size={16} />
-                  </button>
-                )}
+          groups.map(grp => (
+            <section key={grp.key} className="vd-day">
+              <header className="vd-day-head">
+                <span className="vd-day-label">{grp.label}</span>
+                <span className="vd-day-count">{grp.items.length}</span>
+                <span className="vd-day-total">${money(grp.total)}</span>
+              </header>
+              <div className="vd-day-list">
+                {grp.items.map(item => {
+                  const n = item.participantes.length || viaje.participantes.length;
+                  const solo = item.modoSplit === 'solo';
+                  return (
+                    <div key={item.id} className="vd-gasto">
+                      <Avatar name={item.pagadorNombre} color={getColor(viaje.participantes, item.pagadoPor)} size={38} />
+                      <div className="vd-gasto-body">
+                        <div className="vd-gasto-objeto">{item.objeto}</div>
+                        <div className="vd-gasto-meta">
+                          Pagó <b>{firstName(item.pagadorNombre)}</b>
+                          <span className="vd-dot" />
+                          {solo ? 'Gasto individual' : <><LuUsers size={12} aria-hidden="true" /> entre {n}</>}
+                        </div>
+                      </div>
+                      <div className="vd-gasto-right">
+                        <div className="vd-gasto-monto">{getCurrencySymbol(item.moneda)}{money(item.precio)}</div>
+                        {!solo && n > 1 && <div className="vd-gasto-ppp">{getCurrencySymbol(item.moneda)}{money(item.precio / n)} c/u</div>}
+                      </div>
+                      {activo && (
+                        <button className="vd-row-del" onClick={() => handleDelete(item)} title="Eliminar" aria-label={`Eliminar ${item.objeto}`}>
+                          <LuTrash2 size={15} />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })
+            </section>
+          ))
         )}
       </div>
-      <aside className="viaje-gastos-aside">
-        <TabBalance viaje={viaje} gastos={gastos} pagos={pagos} onRefresh={onRefresh} />
+      <aside className="vd-gastos-aside">
+        <div className="vd-card vd-aside-card">
+          <div className="vd-card-head"><LuScale size={16} aria-hidden="true" /> Balance</div>
+          <TabBalance viaje={viaje} gastos={gastos} pagos={pagos} onRefresh={onRefresh} compact />
+        </div>
       </aside>
     </div>
   );
 }
 
 // ── Tab Balance ─────────────────────────────
-function TabBalance({ viaje, gastos, pagos, onRefresh }) {
+function TabBalance({ viaje, gastos, pagos, onRefresh, compact = false }) {
   const [pagoModal, setPagoModal] = useState(null);
   const { porPersona, liquidacion } = viajeGastosService.calcularBalance(gastos, viaje.participantes, pagos);
   const maxTotal = Math.max(...porPersona.map(p => p.total), 1);
   const activo = viaje.estado === 'activo';
+  const nombreDe = (uid) => viaje.participantes.find(x => x.userId === uid)?.nombre || uid.slice(0, 8);
 
-  return (
-    <div>
-      <div className="viaje-section-label">Cuánto puso cada uno</div>
-      {porPersona.map(p => {
-        const color = getColor(viaje.participantes, p.userId);
-        const netoClass = p.neto > 0.01 ? 'pos' : p.neto < -0.01 ? 'neg' : 'zero';
-        const netoStr = p.neto > 0.01 ? `+$${p.neto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}` :
-          p.neto < -0.01 ? `-$${Math.abs(p.neto).toLocaleString('es-AR', { minimumFractionDigits: 2 })}` :
-          `$${Math.abs(p.neto).toLocaleString('es-AR', { minimumFractionDigits: 2 })}`;
-        return (
-          <div key={p.userId} className="viaje-balance-card">
-            <div className="viaje-balance-row">
-              <div className="viaje-balance-avatar" style={{ background: color }}>
-                {p.nombre?.[0]?.toUpperCase()}
+  const personas = (
+    <div className="vd-bal-col">
+      <div className="vd-section-label">Cuánto puso cada uno</div>
+      <div className="vd-people">
+        {porPersona.map(p => {
+          const color = getColor(viaje.participantes, p.userId);
+          const cls = p.neto > 0.01 ? 'pos' : p.neto < -0.01 ? 'neg' : 'zero';
+          const sign = cls === 'pos' ? '+' : cls === 'neg' ? '−' : '';
+          return (
+            <div key={p.userId} className="vd-person">
+              <Avatar name={p.nombre} color={color} size={compact ? 32 : 40} />
+              <div className="vd-person-body">
+                <div className="vd-person-top">
+                  <span className="vd-person-name">{p.nombre}</span>
+                  <span className={`vd-neto ${cls}`}>{sign}${money(Math.abs(p.neto))}</span>
+                </div>
+                <div className="vd-bar"><div className="vd-bar-fill" style={{ width: `${(p.total / maxTotal) * 100}%`, background: color }} /></div>
+                <div className="vd-person-sub">
+                  <span>Pagó ${money(p.total)}</span>
+                  <span>{cls === 'pos' ? 'le deben' : cls === 'neg' ? 'debe' : 'al día'}</span>
+                </div>
               </div>
-              <div style={{ flex: 1 }}>
-                <div className="viaje-balance-nombre">{p.nombre}</div>
-                <div className="viaje-balance-sub">Pagó ${p.total.toLocaleString('es-AR', { minimumFractionDigits: 2 })} total</div>
-              </div>
-              <div className={`viaje-balance-neto ${netoClass}`}>{netoStr}</div>
             </div>
-            <div className="viaje-balance-bar-bg">
-              <div className="viaje-balance-bar-fill" style={{ width: `${(p.total / maxTotal) * 100}%`, background: color }} />
-            </div>
-            <div className="viaje-balance-bar-legend">
-              <span>$0</span>
-              <span>${maxTotal.toLocaleString('es-AR', { minimumFractionDigits: 0 })}</span>
-            </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+    </div>
+  );
 
+  const transfers = (
+    <div className="vd-bal-col">
       {liquidacion.length > 0 ? (
         <>
-          <div className="viaje-section-label">Transferencias pendientes</div>
-          {liquidacion.map(t => (
-            <div key={`${t.de}-${t.hacia}`} className="viaje-transfer-card">
-              <div className="viaje-transfer-top">
-                <div className="viaje-transfer-person">
-                  <div className="viaje-balance-avatar" style={{ background: getColor(viaje.participantes, t.de) }}>
-                    {t.deNombre?.[0]?.toUpperCase()}
-                  </div>
-                  <div className="viaje-transfer-name">{t.deNombre}</div>
+          <div className="vd-section-label">Para quedar a mano</div>
+          <div className="vd-transfers">
+            {liquidacion.map(t => (
+              <div key={`${t.de}-${t.hacia}`} className="vd-transfer">
+                <div className="vd-transfer-people">
+                  <Avatar name={t.deNombre} color={getColor(viaje.participantes, t.de)} size={30} />
+                  <span className="vd-transfer-names">
+                    <b>{firstName(t.deNombre)}</b>
+                    <span className="vd-transfer-arrow"><LuArrowRight size={13} /></span>
+                    <b>{firstName(t.haciaNombre)}</b>
+                  </span>
+                  <Avatar name={t.haciaNombre} color={getColor(viaje.participantes, t.hacia)} size={30} />
                 </div>
-                <div className="viaje-transfer-arrow">
-                  <FiArrowRight size={16} />
-                  <span className="viaje-transfer-debe">debe</span>
-                </div>
-                <div className="viaje-transfer-person">
-                  <div className="viaje-balance-avatar" style={{ background: getColor(viaje.participantes, t.hacia) }}>
-                    {t.haciaNombre?.[0]?.toUpperCase()}
-                  </div>
-                  <div className="viaje-transfer-name">{t.haciaNombre}</div>
+                <div className="vd-transfer-bottom">
+                  <span className="vd-transfer-monto">${money(t.monto)}</span>
+                  {activo && (
+                    <button className="vd-btn-soft" onClick={() => setPagoModal(t)}>
+                      <LuHandCoins size={14} /> Registrar pago
+                    </button>
+                  )}
                 </div>
               </div>
-              <div className="viaje-transfer-bottom">
-                <div className="viaje-transfer-monto">${t.monto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}</div>
-                {activo && (
-                  <button className="viaje-pagar-btn" onClick={() => setPagoModal(t)}>
-                    <IoCheckmark size={14} /> Registrar pago
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </>
       ) : porPersona.length > 0 ? (
-        <div className="viaje-saldado">
-          <div className="viaje-saldado-icon"><LuCircleCheck size={40} /></div>
-          <div className="viaje-saldado-text">Todo está saldado</div>
+        <div className="vd-saldado">
+          <span className="vd-saldado-icon"><LuCircleCheckBig size={26} /></span>
+          <div>
+            <div className="vd-saldado-title">Todo saldado</div>
+            <div className="vd-saldado-sub">Nadie le debe nada a nadie.</div>
+          </div>
         </div>
       ) : null}
 
       {pagos.length > 0 && (
         <>
-          <div className="viaje-section-label">Pagos registrados</div>
-          {pagos.map(p => {
-            const pagadorNombre = viaje.participantes.find(x => x.userId === p.pagadorId)?.nombre || p.pagadorId.slice(0, 8);
-            const receptorNombre = viaje.participantes.find(x => x.userId === p.receptorId)?.nombre || p.receptorId.slice(0, 8);
-            return (
-              <div key={p.id} className="viaje-pago-row">
-                <div className="viaje-balance-avatar" style={{ width: 28, height: 28, fontSize: 11, background: getColor(viaje.participantes, p.pagadorId) }}>
-                  {pagadorNombre[0]?.toUpperCase()}
-                </div>
-                <div className="viaje-pago-names">{pagadorNombre} <LuArrowRight className="ui-ic" size="1em" /> {receptorNombre}</div>
-                <div className="viaje-pago-badge">${p.monto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}</div>
+          <div className="vd-section-label">Pagos registrados</div>
+          <div className="vd-pagos">
+            {pagos.map(p => (
+              <div key={p.id} className="vd-pago">
+                <span className="vd-pago-ic"><LuCheck size={13} /></span>
+                <span className="vd-pago-names">{firstName(nombreDe(p.pagadorId))} <LuArrowRight size={12} /> {firstName(nombreDe(p.receptorId))}</span>
+                <span className="vd-pago-monto">${money(p.monto)}</span>
               </div>
-            );
-          })}
+            ))}
+          </div>
         </>
       )}
+    </div>
+  );
 
+  return (
+    <div className={compact ? 'vd-balance is-compact' : 'vd-balance'}>
+      {porPersona.length === 0 ? (
+        <div className="vd-empty is-sm"><div className="vd-empty-title">Sin movimientos todavía</div></div>
+      ) : (
+        <>{personas}{transfers}</>
+      )}
       <RegistrarPagoModal
         visible={!!pagoModal}
         onClose={() => setPagoModal(null)}
@@ -246,41 +343,33 @@ function TabBalance({ viaje, gastos, pagos, onRefresh }) {
 }
 
 // ── Tab Calendario ──────────────────────────
-function computeDias(fechaDesde, fechaHasta) {
-  if (!fechaDesde || !fechaHasta) return [];
-  const dias = [];
-  let cur = new Date(`${fechaDesde}T00:00:00`);
-  const end = new Date(`${fechaHasta}T00:00:00`);
-  while (cur <= end) {
-    const y = cur.getFullYear();
-    const m = String(cur.getMonth() + 1).padStart(2, '0');
-    const d = String(cur.getDate()).padStart(2, '0');
-    dias.push(`${y}-${m}-${d}`);
-    cur.setDate(cur.getDate() + 1);
-  }
-  return dias;
-}
-
 function TabCalendario({ viaje, currentUserId, activo }) {
   const addToast = useToast();
-  const dias = computeDias(viaje.fechaDesde, viaje.fechaHasta);
-  const [selectedDia, setSelectedDia] = useState(dias[0] || null);
+  const dias = useMemo(() => computeDias(viaje.fechaDesde, viaje.fechaHasta), [viaje.fechaDesde, viaje.fechaHasta]);
+  const hoy = isoHoy();
+  const [selectedDia, setSelectedDia] = useState(() => (dias.includes(hoy) ? hoy : dias[0] || null));
   const queryClient = useQueryClient();
-  const { data: actividades = [], isPending: loading, error } = useQuery(viajeQueryOptions.actividades(viaje.id));
+  const { data: actividades = EMPTY, isPending: loading, error } = useQuery(viajeQueryOptions.actividades(viaje.id));
   const [actividadModal, setActividadModal] = useState(false);
-  const stripRef = useRef(null);
+  const selRef = useRef(null);
 
   useEffect(() => {
-    if (!selectedDia || !dias.includes(selectedDia)) {
-      setSelectedDia(dias[0] || null);
-    }
+    if (!selectedDia || !dias.includes(selectedDia)) setSelectedDia(dias.includes(hoy) ? hoy : dias[0] || null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viaje.fechaDesde, viaje.fechaHasta]);
+  }, [dias]);
 
   useEffect(() => {
     if (error) addToast('Error al cargar el calendario', 'error');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
+
+  useEffect(() => { selRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [selectedDia]);
+
+  const porDia = useMemo(() => {
+    const m = {};
+    for (const a of actividades) m[a.fecha] = (m[a.fecha] || 0) + 1;
+    return m;
+  }, [actividades]);
 
   const cargar = () => queryClient.invalidateQueries({ queryKey: qk.viajeActividades(viaje.id) });
 
@@ -313,85 +402,103 @@ function TabCalendario({ viaje, currentUserId, activo }) {
     }
   };
 
-  const scrollStrip = (dir) => {
-    stripRef.current?.scrollBy({ left: dir * 160, behavior: 'smooth' });
-  };
-
-  if (loading) return <div style={{ padding: 'var(--space-8)', textAlign: 'center', color: 'var(--color-text-muted)' }}>Cargando…</div>;
-
   if (dias.length === 0) {
     return (
-      <div className="viajes-empty" style={{ paddingTop: 'var(--space-8)' }}>
-        <div className="viajes-empty-icon"><LuCalendar size={40} /></div>
-        <div className="viajes-empty-title">Sin fechas configuradas</div>
-        <p className="viajes-empty-sub">Editá el viaje y agregá fecha de inicio y fin para armar el itinerario</p>
+      <div className="vd-empty">
+        <div className="vd-empty-icon"><LuCalendar size={30} /></div>
+        <div className="vd-empty-title">Sin fechas configuradas</div>
+        <p className="vd-empty-sub">Editá el viaje y agregá fecha de inicio y fin para armar el itinerario.</p>
       </div>
     );
   }
 
+  const idx = dias.indexOf(selectedDia);
+  const selDate = new Date(`${selectedDia}T00:00:00`);
   const actividadesDelDia = actividades
     .filter(a => a.fecha === selectedDia)
     .sort((a, b) => (a.hora || '99:99').localeCompare(b.hora || '99:99'));
+  const go = (d) => { const j = idx + d; if (j >= 0 && j < dias.length) setSelectedDia(dias[j]); };
 
   return (
-    <div>
-      <div className="viaje-calendario-strip-wrap">
-        <button className="viaje-calendario-strip-arrow" onClick={() => scrollStrip(-1)}>‹</button>
-        <div className="viaje-calendario-strip" ref={stripRef}>
-          {dias.map(dia => {
-            const d = new Date(`${dia}T00:00:00`);
-            const activo = dia === selectedDia;
-            return (
-              <button
-                key={dia}
-                className={`viaje-calendario-chip${activo ? ' selected' : ''}`}
-                onClick={() => setSelectedDia(dia)}
-              >
-                <div className="viaje-calendario-chip-dow">{d.toLocaleDateString('es-AR', { weekday: 'short' })}</div>
-                <div className="viaje-calendario-chip-day">{d.getDate()}</div>
-              </button>
-            );
-          })}
-        </div>
-        <button className="viaje-calendario-strip-arrow" onClick={() => scrollStrip(1)}>›</button>
-      </div>
+    <div className="vd-cal">
+      <nav className="vd-cal-days" aria-label="Días del viaje">
+        {dias.map((dia, i) => {
+          const d = new Date(`${dia}T00:00:00`);
+          const sel = dia === selectedDia;
+          const count = porDia[dia] || 0;
+          return (
+            <button
+              key={dia}
+              ref={sel ? selRef : undefined}
+              className={`vd-cal-day${sel ? ' is-sel' : ''}${dia === hoy ? ' is-today' : ''}${dia < hoy ? ' is-past' : ''}`}
+              onClick={() => setSelectedDia(dia)}
+              aria-current={sel ? 'date' : undefined}
+            >
+              <span className="vd-cal-day-num">{d.getDate()}</span>
+              <span className="vd-cal-day-txt">
+                <span className="vd-cal-day-dow">{d.toLocaleDateString('es-AR', { weekday: 'short' })}{dia === hoy && <em>Hoy</em>}</span>
+                <span className="vd-cal-day-sub">Día {i + 1}</span>
+              </span>
+              {count > 0 && <span className="vd-cal-day-count">{count}</span>}
+            </button>
+          );
+        })}
+      </nav>
 
-      <div className="viaje-section-label">
-        {new Date(`${selectedDia}T00:00:00`).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}
-      </div>
-
-      {actividadesDelDia.length === 0 ? (
-        <div className="viajes-empty" style={{ paddingTop: 'var(--space-6)' }}>
-          <div className="viajes-empty-title">Sin actividades este día</div>
-        </div>
-      ) : (
-        actividadesDelDia.map(act => (
-          <div
-            key={act.id}
-            className="viaje-actividad-row"
-            style={activo ? { cursor: 'pointer' } : undefined}
-            onClick={() => activo && setActividadModal(act)}
-          >
-            {act.hora && <div className="viaje-actividad-hora">{act.hora.slice(0, 5)}</div>}
-            <div className="viaje-actividad-body">
-              <div className="viaje-actividad-titulo">{act.titulo}</div>
-              {act.ubicacion && <div className="viaje-actividad-meta"><LuMapPin className="ui-ic" size="1.1em" /> {act.ubicacion}</div>}
-              {act.nota && <div className="viaje-actividad-meta">{act.nota}</div>}
-            </div>
-            {activo && (
-              <button className="viaje-gasto-del-btn" onClick={e => { e.stopPropagation(); handleEliminar(act); }} title="Eliminar">
-                <IoTrashOutline size={16} />
-              </button>
-            )}
+      <div className="vd-cal-main">
+        <header className="vd-cal-head">
+          <button type="button" className="vd-icon-btn" onClick={() => go(-1)} disabled={idx <= 0} aria-label="Día anterior"><LuArrowLeft size={16} /></button>
+          <div className="vd-cal-head-txt">
+            <h2>{selDate.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
+            <span>Día {idx + 1} de {dias.length} · {actividadesDelDia.length} actividad{actividadesDelDia.length !== 1 ? 'es' : ''}</span>
           </div>
-        ))
-      )}
+          <button type="button" className="vd-icon-btn" onClick={() => go(1)} disabled={idx >= dias.length - 1} aria-label="Día siguiente"><LuArrowRight size={16} /></button>
+          {activo && (
+            <button type="button" className="vd-btn-primary" onClick={() => setActividadModal(true)}>
+              <LuPlus size={16} /> Actividad
+            </button>
+          )}
+        </header>
 
-      {activo && (
-        <button className="viaje-fab" onClick={() => setActividadModal(true)}>
-          <IoAddOutline size={20} /> Agregar actividad
-        </button>
-      )}
+        {loading ? (
+          <div className="vd-empty is-sm"><div className="vd-empty-sub">Cargando…</div></div>
+        ) : actividadesDelDia.length === 0 ? (
+          <div className="vd-empty is-day">
+            <div className="vd-empty-icon"><LuCalendarDays size={28} /></div>
+            <div className="vd-empty-title">Día libre</div>
+            <p className="vd-empty-sub">Todavía no hay planes para este día.</p>
+            {activo && <button type="button" className="vd-btn-soft" onClick={() => setActividadModal(true)}><LuPlus size={14} /> Planear algo</button>}
+          </div>
+        ) : (
+          <ol key={selectedDia} className="vd-timeline">
+            {actividadesDelDia.map(act => (
+              <li key={act.id} className="vd-tl-item">
+                <div className="vd-tl-time">{act.hora ? act.hora.slice(0, 5) : <span>Todo el día</span>}</div>
+                <div className="vd-tl-rail" aria-hidden="true"><span /></div>
+                <div
+                  className={`vd-tl-card${activo ? ' is-editable' : ''}`}
+                  onClick={() => activo && setActividadModal(act)}
+                  role={activo ? 'button' : undefined}
+                  tabIndex={activo ? 0 : undefined}
+                  onKeyDown={e => { if (activo && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setActividadModal(act); } }}
+                >
+                  <div className="vd-tl-title">{act.titulo}</div>
+                  {act.ubicacion && <div className="vd-tl-meta"><LuMapPin size={13} aria-hidden="true" /> {act.ubicacion}</div>}
+                  {act.nota && <div className="vd-tl-note">{act.nota}</div>}
+                  {activo && (
+                    <div className="vd-tl-actions">
+                      <span className="vd-tl-edit"><LuPencil size={13} /></span>
+                      <button className="vd-row-del" onClick={e => { e.stopPropagation(); handleEliminar(act); }} title="Eliminar" aria-label={`Eliminar ${act.titulo}`}>
+                        <LuTrash2 size={14} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
 
       {actividadModal && (
         <AgregarActividadModal
@@ -411,13 +518,12 @@ function TabNotas({ viaje, currentUserId }) {
   const activo = viaje.estado === 'activo';
   const queryClient = useQueryClient();
   const { data, isPending: loadingNotas } = useQuery(viajeQueryOptions.notas(viaje.id));
-  const checklist = data?.checklist ?? [];
-  const notas = data?.notas ?? [];
+  const checklist = data?.checklist ?? EMPTY;
+  const notas = data?.notas ?? EMPTY;
   const [nuevoItem, setNuevoItem] = useState('');
   const [nuevaNota, setNuevaNota] = useState('');
-  const [showItemInput, setShowItemInput] = useState(false);
-  const [showNotaInput, setShowNotaInput] = useState(false);
   const [checklistTab, setChecklistTab] = useState('general'); // 'general' | 'personal'
+  const [busy, setBusy] = useState(false);
 
   const cargar = () => queryClient.invalidateQueries({ queryKey: qk.viajeNotas(viaje.id) });
 
@@ -444,13 +550,16 @@ function TabNotas({ viaje, currentUserId }) {
     } catch { addToast('Error al actualizar', 'error'); }
   };
 
-  const handleAgregarItem = async () => {
-    if (!nuevoItem.trim()) return;
+  const handleAgregarItem = async (e) => {
+    e?.preventDefault();
+    if (!nuevoItem.trim() || busy) return;
+    setBusy(true);
     try {
       await viajeNotasService.agregarItem(viaje.id, nuevoItem.trim(), currentUserId, checklistTab);
-      setNuevoItem(''); setShowItemInput(false);
+      setNuevoItem('');
       cargar();
     } catch { addToast('Error al agregar', 'error'); }
+    finally { setBusy(false); }
   };
 
   const handleEliminarItem = async (id) => {
@@ -459,145 +568,163 @@ function TabNotas({ viaje, currentUserId }) {
   };
 
   const handleAgregarNota = async () => {
-    if (!nuevaNota.trim()) return;
+    if (!nuevaNota.trim() || busy) return;
+    setBusy(true);
     try {
       await viajeNotasService.agregarNota(viaje.id, nuevaNota.trim(), currentUserId);
-      setNuevaNota(''); setShowNotaInput(false);
+      setNuevaNota('');
       cargar();
     } catch { addToast('Error al agregar', 'error'); }
+    finally { setBusy(false); }
   };
 
   const handleEliminarNota = async (id) => {
+    if (!window.confirm('¿Eliminar la nota?')) return;
     try { await viajeNotasService.eliminarNota(id); cargar(); }
     catch { addToast('Error al eliminar', 'error'); }
   };
 
-  if (loadingNotas) return <div style={{ padding: 'var(--space-8)', textAlign: 'center', color: 'var(--color-text-muted)' }}>Cargando…</div>;
+  if (loadingNotas) return <div className="vd-empty is-sm"><div className="vd-empty-sub">Cargando…</div></div>;
 
-  const checklistFiltrado = checklist.filter(item => item.tipo === checklistTab);
+  const isDone = (item) => {
+    const cp = item.completadosPor ?? [];
+    if (item.tipo === 'personal') return cp.includes(currentUserId);
+    return viaje.participantes.length > 0 && viaje.participantes.every(p => cp.includes(p.userId));
+  };
+  const checklistFiltrado = checklist
+    .filter(item => item.tipo === checklistTab)
+    .sort((a, b) => Number(isDone(a)) - Number(isDone(b)));
+  const hechos = checklistFiltrado.filter(isDone).length;
+  const pct = checklistFiltrado.length ? Math.round((hechos / checklistFiltrado.length) * 100) : 0;
+  const countTipo = (t) => checklist.filter(i => i.tipo === t).length;
 
   return (
-    <div>
+    <div className="vd-notas">
       {/* Checklist */}
-      <div className="viaje-notas-section-header">
-        <div>
-          <div className="viaje-section-label" style={{ margin: 0, marginBottom: 'var(--space-2)' }}>Qué llevar</div>
-          <div className="viaje-seg-tabs" style={{ margin: 0 }}>
-            <button
-              className={`viaje-seg-btn${checklistTab === 'general' ? ' active' : ''}`}
-              onClick={() => setChecklistTab('general')}
-            >General</button>
-            <button
-              className={`viaje-seg-btn${checklistTab === 'personal' ? ' active' : ''}`}
-              onClick={() => setChecklistTab('personal')}
-            >Personal</button>
-          </div>
+      <section className="vd-card vd-check-card">
+        <header className="vd-card-head">
+          <LuListChecks size={16} aria-hidden="true" /> Qué llevar
+          <span className="vd-card-head-aside">{hechos}/{checklistFiltrado.length} listos</span>
+        </header>
+        <div className="vd-progress" aria-hidden="true"><div style={{ width: `${pct}%` }} /></div>
+
+        <div className="vd-seg" role="tablist" aria-label="Tipo de lista">
+          {[['general', 'Del grupo'], ['personal', 'Mía']].map(([k, label]) => (
+            <button key={k} role="tab" aria-selected={checklistTab === k} className={`vd-seg-btn${checklistTab === k ? ' is-on' : ''}`} onClick={() => setChecklistTab(k)}>
+              {label} <span>{countTipo(k)}</span>
+            </button>
+          ))}
         </div>
+
         {activo && (
-          <button className="viaje-notas-add-btn" onClick={() => setShowItemInput(v => !v)}>
-            <IoAddCircleOutline size={22} />
-          </button>
+          <form className="vd-add-row" onSubmit={handleAgregarItem}>
+            <input
+              className="vd-input"
+              placeholder={checklistTab === 'general' ? 'Agregar a la lista del grupo…' : 'Agregar a mi lista…'}
+              value={nuevoItem}
+              onChange={e => setNuevoItem(e.target.value)}
+              aria-label="Nuevo ítem"
+            />
+            <button type="submit" className="vd-add-btn" disabled={!nuevoItem.trim() || busy} aria-label="Agregar ítem"><LuPlus size={18} /></button>
+          </form>
         )}
-      </div>
 
-      {showItemInput && activo && (
-        <div className="viaje-notas-input-row">
-          <input
-            className="viaje-notas-input"
-            placeholder="Ej: Protector solar..."
-            value={nuevoItem}
-            onChange={e => setNuevoItem(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleAgregarItem()}
-            autoFocus
-          />
-          <button className="viaje-notas-input-submit" onClick={handleAgregarItem}>
-            <IoCheckmark size={18} />
-          </button>
-        </div>
-      )}
+        <ul className="vd-checklist">
+          {checklistFiltrado.map(item => {
+            const completadosPor = item.completadosPor ?? [];
+            const completadoPorMi = completadosPor.includes(currentUserId);
+            const pendientes = viaje.participantes.filter(p => !completadosPor.includes(p.userId));
+            const completo = isDone(item);
+            const parcial = !completo && completadoPorMi;
+            return (
+              <li key={item.id} className={`vd-check${completo ? ' is-done' : ''}`}>
+                <button type="button" className="vd-check-main" onClick={() => handleToggle(item)} aria-pressed={completadoPorMi}>
+                  <span className={`vd-checkbox${completo ? ' is-done' : parcial ? ' is-partial' : ''}`}>{(completo || parcial) && <LuCheck size={13} strokeWidth={3} />}</span>
+                  <span className="vd-check-body">
+                    <span className="vd-check-text">{item.texto}</span>
+                    {item.tipo === 'general' && !completo && completadosPor.length > 0 && (
+                      <span className="vd-check-wait">Falta: {pendientes.map(p => firstName(p.nombre)).join(', ')}</span>
+                    )}
+                  </span>
+                  {item.tipo === 'general' && (
+                    <span className="vd-check-who">
+                      {viaje.participantes.map(p => (
+                        <i key={p.userId} title={p.nombre} className={completadosPor.includes(p.userId) ? 'on' : ''} style={{ '--c': getColor(viaje.participantes, p.userId) }} />
+                      ))}
+                    </span>
+                  )}
+                </button>
+                {item.createdBy === currentUserId && activo && (
+                  <button className="vd-row-del" onClick={() => handleEliminarItem(item.id)} aria-label={`Eliminar ${item.texto}`}>
+                    <LuTrash2 size={14} />
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
 
-      {checklistFiltrado.map(item => {
-        const completadosPor = item.completadosPor ?? [];
-        const completadoPorMi = completadosPor.includes(currentUserId);
-        const pendientes = viaje.participantes.filter(p => !completadosPor.includes(p.userId));
-        const todosCompletaron = item.tipo === 'general' && viaje.participantes.length > 0 && pendientes.length === 0;
-        const completo = item.tipo === 'personal' ? completadoPorMi : todosCompletaron;
-        const alguienMarcó = completadosPor.length > 0;
-        const CheckIcon = completo ? IoCheckmarkCircle : completadoPorMi ? IoCheckmarkCircleOutline : IoEllipseOutline;
-
-        return (
-          <div key={item.id} className="viaje-checklist-item" onClick={() => handleToggle(item)}>
-            <CheckIcon size={22} className={`viaje-checklist-check${completo || completadoPorMi ? ' done' : ''}`} />
-            <div style={{ flex: 1 }}>
-              <div className={`viaje-checklist-texto${completo ? ' done' : ''}`}>{item.texto}</div>
-              {item.tipo === 'general' && !todosCompletaron && alguienMarcó && (
-                <div className="viaje-checklist-esperando">
-                  Esperando a: {pendientes.map(p => p.nombre.split(' ')[0]).join(', ')}
-                </div>
-              )}
-            </div>
-            {item.tipo === 'general' && <span className="viaje-checklist-autor">{item.autorNombre.split(' ')[0]}</span>}
-            {item.createdBy === currentUserId && activo && (
-              <button className="viaje-checklist-del" onClick={e => { e.stopPropagation(); handleEliminarItem(item.id); }}>
-                <IoTrashOutline size={14} />
-              </button>
-            )}
+        {checklistFiltrado.length === 0 && (
+          <div className="vd-empty is-sm">
+            <div className="vd-empty-sub">{checklistTab === 'general' ? 'La lista del grupo está vacía.' : 'Tu lista está vacía.'}</div>
           </div>
-        );
-      })}
-
-      {checklistFiltrado.length === 0 && (
-        <div style={{ color: 'var(--color-text-muted)', fontSize: 13, padding: 'var(--space-3) 0' }}>
-          {checklistTab === 'general' ? 'Sin ítems generales todavía' : 'Sin ítems personales todavía'}
-        </div>
-      )}
-
-      <div style={{ height: 'var(--space-5)' }} />
+        )}
+      </section>
 
       {/* Notas */}
-      <div className="viaje-notas-section-header">
-        <div className="viaje-section-label" style={{ margin: 0 }}>Notas del grupo</div>
+      <section className="vd-card vd-notes-card">
+        <header className="vd-card-head">
+          <LuStickyNote size={16} aria-hidden="true" /> Notas del grupo
+          <span className="vd-card-head-aside">{notas.length}</span>
+        </header>
+
         {activo && (
-          <button className="viaje-notas-add-btn" onClick={() => setShowNotaInput(v => !v)}>
-            <IoAddCircleOutline size={22} />
-          </button>
-        )}
-      </div>
-
-      {showNotaInput && activo && (
-        <div className="viaje-notas-input-row">
-          <textarea
-            className="viaje-notas-input"
-            placeholder="Escribe una nota..."
-            value={nuevaNota}
-            onChange={e => setNuevaNota(e.target.value)}
-            autoFocus
-          />
-          <button className="viaje-notas-input-submit" onClick={handleAgregarNota}>
-            <IoCheckmark size={18} />
-          </button>
-        </div>
-      )}
-
-      {notas.map(nota => {
-        const color = getColor(viaje.participantes, nota.createdBy);
-        return (
-          <div key={nota.id} className="viaje-nota-card">
-            <div className="viaje-nota-header">
-              <span className="viaje-nota-autor" style={{ color }}>{nota.autorNombre}</span>
-              <span className="viaje-nota-ts">
-                {new Date(nota.createdAt).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })}
-              </span>
-              {nota.createdBy === currentUserId && activo && (
-                <button className="viaje-nota-del" onClick={() => handleEliminarNota(nota.id)}>
-                  <IoTrashOutline size={14} />
-                </button>
-              )}
+          <div className="vd-composer">
+            <textarea
+              className="vd-input"
+              placeholder="Direcciones, reservas, horarios, ideas…"
+              value={nuevaNota}
+              onChange={e => setNuevaNota(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); handleAgregarNota(); } }}
+              rows={3}
+              aria-label="Nueva nota"
+            />
+            <div className="vd-composer-foot">
+              <span>Ctrl + Enter para publicar</span>
+              <button type="button" className="vd-btn-primary is-sm" onClick={handleAgregarNota} disabled={!nuevaNota.trim() || busy}>
+                <LuSend size={14} /> Publicar
+              </button>
             </div>
-            <div className="viaje-nota-texto">{nota.texto}</div>
           </div>
-        );
-      })}
+        )}
+
+        {notas.length === 0 ? (
+          <div className="vd-empty is-sm">
+            <div className="vd-empty-sub">Sin notas todavía.</div>
+          </div>
+        ) : (
+          <div className="vd-notes">
+            {notas.map(nota => {
+              const color = getColor(viaje.participantes, nota.createdBy);
+              return (
+                <article key={nota.id} className="vd-note" style={{ '--c': color }}>
+                  <header className="vd-note-head">
+                    <Avatar name={nota.autorNombre} color={color} size={26} />
+                    <span className="vd-note-autor">{nota.autorNombre}</span>
+                    <time className="vd-note-ts">{new Date(nota.createdAt).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })}</time>
+                    {nota.createdBy === currentUserId && activo && (
+                      <button className="vd-row-del" onClick={() => handleEliminarNota(nota.id)} aria-label="Eliminar nota">
+                        <LuTrash2 size={13} />
+                      </button>
+                    )}
+                  </header>
+                  <p className="vd-note-text">{nota.texto}</p>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
@@ -613,6 +740,8 @@ export default function ViajeDetallePage() {
   const viajeQuery = useQuery(viajeQueryOptions.viaje(id));
   const gastosQuery = useQuery(viajeQueryOptions.gastos(id));
   const pagosQuery = useQuery(viajeQueryOptions.pagos(id));
+  const actividadesQuery = useQuery(viajeQueryOptions.actividades(id));
+  const notasQuery = useQuery(viajeQueryOptions.notas(id));
   const viaje = viajeQuery.data ?? null;
   const gastos = gastosQuery.data ?? EMPTY;
   const pagos = pagosQuery.data ?? EMPTY;
@@ -636,13 +765,13 @@ export default function ViajeDetallePage() {
   const invalidarPagos = () => invalidar(qk.viajePagos(id));
   const invalidarCierre = () => invalidar(qk.viaje(id), qk.viajeGastos(id), qk.viajePagos(id), ['viajes'], ['gastos']);
 
-  // Close menu on outside click
+  // Cerrar menú con click afuera o Escape
   useEffect(() => {
-    const handler = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
-    };
+    const handler = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
     document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', handler); document.removeEventListener('keydown', onKey); };
   }, []);
 
   const handleCerrar = async () => {
@@ -717,135 +846,164 @@ export default function ViajeDetallePage() {
 
   const activo = viaje.estado === 'activo';
   const rango = formatRangoFechas(viaje.fechaDesde, viaje.fechaHasta);
+  const dias = computeDias(viaje.fechaDesde, viaje.fechaHasta);
+  const progress = tripProgress(dias);
   const totalGastado = gastos.reduce((s, g) => s + g.precio, 0);
   const porPersona = viaje.participantes.length > 0 ? totalGastado / viaje.participantes.length : 0;
-  const miBalance = viajeGastosService.calcularBalance(gastos, viaje.participantes, pagos).porPersona.find(p => p.userId === user?.id)?.neto ?? 0;
+  const { porPersona: balances, liquidacion } = viajeGastosService.calcularBalance(gastos, viaje.participantes, pagos);
+  const miBalance = balances.find(p => p.userId === user?.id)?.neto ?? 0;
+  const transcurridos = dias.length ? Math.max(1, Math.min(dias.length, dias.filter(d => d <= isoHoy()).length || dias.length)) : 0;
+  const porDia = transcurridos ? totalGastado / transcurridos : 0;
   const visibleParticipants = viaje.participantes.slice(0, MAX_AVATARS);
   const overflowCount = viaje.participantes.length - MAX_AVATARS;
-
-  const fmtARS = (n) => n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const balanceClass = miBalance > 0.01 ? 'pos' : miBalance < -0.01 ? 'neg' : '';
+  const checklistPend = (notasQuery.data?.checklist ?? []).filter(i => i.tipo === 'general' && !viaje.participantes.every(p => (i.completadosPor ?? []).includes(p.userId))).length;
+  const tabCounts = [gastos.length, liquidacion.length, actividadesQuery.data?.length ?? 0, checklistPend];
+  const fmt = (n) => money(n);
 
   return (
     <div className="viaje-detalle-wrap">
       <Header />
       <main className="viaje-detalle-main">
-
-        {/* ── Header ── */}
-        <div className="viaje-detalle-container">
-          {viaje.imagenUrl && (
-            <div className="viaje-cover" style={{ backgroundImage: `url(${viaje.imagenUrl}?w=1200&q=70)` }} />
-          )}
-          <div className="viaje-head">
-            <Link to="/viajes" className="viaje-head-btn" aria-label="Volver a viajes" title="Volver">
-              <LuArrowLeft size={18} />
-            </Link>
-            <div className="viaje-head-info">
-              <div className="viaje-head-titulo">
-                <span className="viaje-head-emoji">{viaje.emoji}</span>
-                <h1>{viaje.titulo}</h1>
-                <span className={`viaje-head-chip${activo ? ' activo' : ''}`}>
-                  {activo ? 'En curso' : <><LuLock size={12} aria-hidden="true" /> Finalizado</>}
-                </span>
-              </div>
-              <div className="viaje-head-sub">
-                {rango && <span><LuCalendar size={13} aria-hidden="true" /> {rango}</span>}
-                <span className="viaje-avatar-stack">
-                  {visibleParticipants.map((p) => (
-                    <span key={p.userId} className="viaje-avatar" style={{ background: getColor(viaje.participantes, p.userId) }} title={p.nombre}>
-                      {p.nombre?.[0]?.toUpperCase()}
-                    </span>
-                  ))}
-                  {overflowCount > 0 && <span className="viaje-avatar viaje-avatar-overflow">+{overflowCount}</span>}
-                </span>
+        <div className="vd-container">
+          {/* ── Hero ── */}
+          <section
+            className={`vd-hero${viaje.imagenUrl ? ' has-img' : ''}`}
+            style={viaje.imagenUrl ? { '--vd-img': `url(${viaje.imagenUrl}?w=1600&q=70)` } : undefined}
+          >
+            <span className="vd-hero-deco" aria-hidden="true">{viaje.emoji}</span>
+            <div className="vd-hero-top">
+              <Link to="/viajes" className="vd-icon-btn is-glass" aria-label="Volver a viajes" title="Volver">
+                <LuArrowLeft size={18} />
+              </Link>
+              <div className="vd-hero-actions">
+                {activo && (
+                  <button type="button" className="vd-btn-primary" onClick={() => setGastoModal(true)}>
+                    <LuPlus size={16} aria-hidden="true" /> Agregar gasto
+                  </button>
+                )}
+                <div className="vd-menu-wrap" ref={menuRef}>
+                  <button className="vd-icon-btn is-glass" onClick={() => setMenuOpen(o => !o)} aria-label="Opciones del viaje" aria-expanded={menuOpen} aria-haspopup="menu">
+                    <LuEllipsisVertical size={18} />
+                  </button>
+                  {menuOpen && (
+                    <div className="vd-menu" role="menu">
+                      <button role="menuitem" className="vd-menu-item" onClick={() => { setMenuOpen(false); setEditModal(true); }}>
+                        <LuPencil size={15} /> Editar viaje
+                      </button>
+                      <button role="menuitem" className="vd-menu-item" onClick={() => { setMenuOpen(false); setGaleriaModal(true); }}>
+                        <LuImage size={15} /> Cambiar portada
+                      </button>
+                      {activo ? (
+                        <button role="menuitem" className="vd-menu-item" onClick={handleCerrar}><LuLock size={15} /> Cerrar viaje</button>
+                      ) : (
+                        <button role="menuitem" className="vd-menu-item" onClick={handleReabrir}><LuLockOpen size={15} /> Reabrir viaje</button>
+                      )}
+                      <div className="vd-menu-sep" />
+                      <button role="menuitem" className="vd-menu-item is-danger" onClick={handleEliminar}>
+                        <LuTrash2 size={15} /> Eliminar
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-            {activo && (
-              <button type="button" className="viajes-btn-primary" onClick={() => setGastoModal(true)}>
-                <LuPlus size={16} aria-hidden="true" /> Agregar gasto
-              </button>
-            )}
-            <div style={{ position: 'relative' }} ref={menuRef}>
-              <button className="viaje-head-btn" onClick={() => setMenuOpen(o => !o)} aria-label="Opciones del viaje" aria-expanded={menuOpen}>
-                <LuEllipsisVertical size={18} />
-              </button>
-              {menuOpen && (
-                <div className="viaje-options-menu">
-                  <button className="viaje-options-item" onClick={() => { setMenuOpen(false); setEditModal(true); }}>
-                    <LuPencil className="ui-ic" size="1.1em" /> Editar
-                  </button>
-                  <button className="viaje-options-item" onClick={() => { setMenuOpen(false); setGaleriaModal(true); }}>
-                    <IoImageOutline size={14} /> Cambiar imagen de portada
-                  </button>
-                  {activo ? (
-                    <button className="viaje-options-item" onClick={handleCerrar}><LuLock className="ui-ic" size="1.1em" /> Cerrar viaje</button>
-                  ) : (
-                    <button className="viaje-options-item" onClick={handleReabrir}><LuLockOpen className="ui-ic" size="1.1em" /> Reabrir viaje</button>
-                  )}
-                  <button className="viaje-options-item danger" onClick={handleEliminar}>
-                    <IoTrashOutline size={14} /> Eliminar
-                  </button>
+
+            <div className="vd-hero-body">
+              <span className="vd-hero-emoji" aria-hidden="true">{viaje.emoji}</span>
+              <div className="vd-hero-info">
+                <div className="vd-hero-chips">
+                  <span className={`vd-pill${activo ? ' is-live' : ''}`}>
+                    {activo ? <><i /> En curso</> : <><LuLock size={11} aria-hidden="true" /> Finalizado</>}
+                  </span>
+                  {rango && <span className="vd-pill"><LuCalendar size={12} aria-hidden="true" /> {rango}</span>}
+                </div>
+                <h1>{viaje.titulo}</h1>
+                <div className="vd-hero-people">
+                  <span className="vd-stack">
+                    {visibleParticipants.map((p) => (
+                      <Avatar key={p.userId} name={p.nombre} color={getColor(viaje.participantes, p.userId)} size={30} />
+                    ))}
+                    {overflowCount > 0 && <span className="vd-avatar is-more" style={{ width: 30, height: 30, fontSize: 11 }}>+{overflowCount}</span>}
+                  </span>
+                  <span>{viaje.participantes.map(p => firstName(p.nombre)).slice(0, 3).join(', ')}{viaje.participantes.length > 3 ? ` y ${viaje.participantes.length - 3} más` : ''}</span>
+                </div>
+              </div>
+              {progress && (
+                <div className="vd-hero-progress">
+                  <span>{progress.label}</span>
+                  <div className="vd-hero-progress-bar"><div style={{ width: `${progress.pct}%` }} /></div>
                 </div>
               )}
             </div>
+          </section>
+
+          {/* ── KPIs ── */}
+          <div className="vd-kpis">
+            <div className="vd-kpi">
+              <span className="vd-kpi-ic" style={{ '--c': 'var(--color-primary)' }}><LuWallet size={18} /></span>
+              <div className="vd-kpi-label">Total del viaje</div>
+              <div className="vd-kpi-value">$<CountUp value={totalGastado} format={fmt} /></div>
+              <div className="vd-kpi-sub">{gastos.length} gasto{gastos.length !== 1 ? 's' : ''}</div>
+            </div>
+            <div className="vd-kpi">
+              <span className="vd-kpi-ic" style={{ '--c': 'var(--color-info)' }}><LuUsers size={18} /></span>
+              <div className="vd-kpi-label">Por persona</div>
+              <div className="vd-kpi-value">$<CountUp value={porPersona} format={fmt} /></div>
+              <div className="vd-kpi-sub">{viaje.participantes.length} persona{viaje.participantes.length !== 1 ? 's' : ''}</div>
+            </div>
+            <div className="vd-kpi">
+              <span className="vd-kpi-ic" style={{ '--c': 'var(--color-warning)' }}><LuTrendingUp size={18} /></span>
+              <div className="vd-kpi-label">Promedio por día</div>
+              <div className="vd-kpi-value">{dias.length ? <>$<CountUp value={porDia} format={fmt} /></> : '—'}</div>
+              <div className="vd-kpi-sub">{dias.length ? `${transcurridos} día${transcurridos !== 1 ? 's' : ''} contados` : 'Sin fechas'}</div>
+            </div>
+            <div className={`vd-kpi is-balance ${balanceClass}`}>
+              <span className="vd-kpi-ic" style={{ '--c': balanceClass === 'neg' ? 'var(--color-error)' : 'var(--color-success)' }}><LuScale size={18} /></span>
+              <div className="vd-kpi-label">Tu balance</div>
+              <div className="vd-kpi-value">{miBalance > 0.01 ? '+' : miBalance < -0.01 ? '−' : ''}$<CountUp value={Math.abs(miBalance)} format={fmt} /></div>
+              <div className="vd-kpi-sub">{miBalance > 0.01 ? 'Te deben' : miBalance < -0.01 ? 'Debés' : 'Estás al día'}</div>
+            </div>
           </div>
 
-          <div className="viaje-kpis">
-            <div className="viaje-stat-card">
-              <div className="viaje-stat-label">Total</div>
-              <div className="viaje-stat-value">$<CountUp value={totalGastado} format={fmtARS} /></div>
-              <div className="viaje-stat-sub">{gastos.length} gasto{gastos.length !== 1 ? 's' : ''}</div>
-            </div>
-            <div className="viaje-stat-card">
-              <div className="viaje-stat-label">Por persona</div>
-              <div className="viaje-stat-value">$<CountUp value={porPersona} format={fmtARS} /></div>
-              <div className="viaje-stat-sub">{viaje.participantes.length} persona{viaje.participantes.length !== 1 ? 's' : ''}</div>
-            </div>
-            <div className="viaje-stat-card">
-              <div className="viaje-stat-label">Tu balance</div>
-              <div className={`viaje-stat-value ${balanceClass}`}>{miBalance > 0.01 ? '+' : miBalance < -0.01 ? '-' : ''}$<CountUp value={Math.abs(miBalance)} format={fmtARS} /></div>
-              <div className="viaje-stat-sub">{miBalance > 0.01 ? 'Te deben' : miBalance < -0.01 ? 'Debés' : 'Estás al día'}</div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Page body ── */}
-        <div className="viaje-detalle-container">
-
-          {/* Readonly banner */}
           {!activo && (
-            <div className="viaje-readonly-banner" style={{ marginTop: 'var(--space-4)' }}>
-              <IoLockClosedOutline size={14} /> Solo lectura · Viaje cerrado
+            <div className="vd-readonly">
+              <LuLock size={14} /> Viaje cerrado · solo lectura. Reabrilo desde el menú para hacer cambios.
             </div>
           )}
 
-          {/* Segmented tabs */}
-          <div className="viaje-seg-tabs">
+          {/* ── Tabs ── */}
+          <div className="vd-tabs" role="tablist" style={{ '--i': tabIdx }}>
+            <span className="vd-tabs-ind" aria-hidden="true" />
             {TABS.map(([TabIcon, tab], i) => (
               <button
                 key={tab}
-                className={`viaje-seg-btn${tabIdx === i ? ' active' : ''}`}
+                role="tab"
+                aria-selected={tabIdx === i}
+                className={`vd-tab${tabIdx === i ? ' is-on' : ''}`}
                 onClick={() => setTabIdx(i)}
               >
-                <TabIcon className="ui-ic" size="1.1em" />{tab}
+                <TabIcon size={16} aria-hidden="true" />
+                <span>{tab}</span>
+                {tabCounts[i] > 0 && <span className="vd-tab-count">{tabCounts[i]}</span>}
               </button>
             ))}
           </div>
 
-          {/* Tab content */}
-          {tabIdx === 0 && (
-            <TabGastos viaje={viaje} gastos={gastos} pagos={pagos} onGastoDeleted={invalidarGastos} onRefresh={invalidarPagos} />
-          )}
-          {tabIdx === 1 && (
-            <TabBalance viaje={viaje} gastos={gastos} pagos={pagos} onRefresh={invalidarPagos} />
-          )}
-          {tabIdx === 2 && (
-            <TabCalendario viaje={viaje} currentUserId={user?.id} activo={activo} />
-          )}
-          {tabIdx === 3 && (
-            <TabNotas viaje={viaje} currentUserId={user?.id} />
-          )}
-
+          <div key={tabIdx} className="vd-tab-panel" role="tabpanel">
+            {tabIdx === 0 && (
+              <TabGastos viaje={viaje} gastos={gastos} pagos={pagos} onGastoDeleted={invalidarGastos} onRefresh={invalidarPagos} onAdd={() => setGastoModal(true)} />
+            )}
+            {tabIdx === 1 && (
+              <TabBalance viaje={viaje} gastos={gastos} pagos={pagos} onRefresh={invalidarPagos} />
+            )}
+            {tabIdx === 2 && (
+              <TabCalendario viaje={viaje} currentUserId={user?.id} activo={activo} />
+            )}
+            {tabIdx === 3 && (
+              <TabNotas viaje={viaje} currentUserId={user?.id} />
+            )}
+          </div>
         </div>
       </main>
 
