@@ -1,55 +1,57 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { deudoresService } from '../services/deudoresService';
 import { useAuth } from './AuthContext';
 import { deudaEntraEsteMes } from '../utils/cuotas';
+import { isDemoMode } from '../lib/demoMode';
+import { qk } from '../lib/queryKeys';
+import { upsertFirst } from '../lib/realtimeCache';
+import { optimisticUpdate } from '../lib/optimistic';
 
-const DeudoresContext = createContext(null);
+const EMPTY = [];
 
-export function DeudoresProvider({ children }) {
+export function useDeudores() {
   const { user } = useAuth();
-  const [deudas, setDeudas] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const queryClient = useQueryClient();
+  const uid = user?.id;
+  const key = qk.deudas(uid);
+  const demo = isDemoMode();
+  const [mutationError, setMutationError] = useState(null);
 
-  const cargarDeudas = useCallback(async () => {
-    if (!user) { setLoading(false); return; }
-    setLoading(true);
-    try {
-      setError(null);
-      const data = await deudoresService.getAll();
-      setDeudas(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
+  const query = useQuery({
+    queryKey: key,
+    queryFn: deudoresService.getAll,
+    enabled: !!uid && !demo,
+  });
 
-  useEffect(() => {
-    cargarDeudas();
-  }, [cargarDeudas]);
+  const deudas = query.data ?? EMPTY;
+  const loading = !!uid && !demo && query.isPending;
+  const error = mutationError ?? query.error?.message ?? null;
+
+  const fail = (err) => {
+    setMutationError(err.message);
+    throw err;
+  };
 
   const agregarDeuda = async (deuda, sharedWith = null) => {
     try {
       const nueva = await deudoresService.crear(deuda, sharedWith);
-      setDeudas(prev => [nueva, ...prev]);
+      queryClient.setQueryData(key, (prev) => upsertFirst(prev, nueva));
       return nueva;
     } catch (err) {
-      setError(err.message);
-      throw err;
+      return fail(err);
     }
   };
 
   const editarDeuda = async (id, deuda) => {
-    const snapshot = deudas;
-    setDeudas(prev => prev.map(d => d.id === id ? { ...d, ...deuda } : d));
+    const rollback = optimisticUpdate(queryClient, key, (prev = EMPTY) =>
+      prev.map(d => d.id === id ? { ...d, ...deuda } : d));
     try {
       const actualizada = await deudoresService.actualizar(id, deuda);
-      setDeudas(prev => prev.map(d => d.id === id ? actualizada : d));
+      queryClient.setQueryData(key, (prev = EMPTY) => prev.map(d => d.id === id ? actualizada : d));
     } catch (err) {
-      setDeudas(snapshot);
-      setError(err.message);
-      throw err;
+      rollback();
+      fail(err);
     }
   };
 
@@ -57,45 +59,31 @@ export function DeudoresProvider({ children }) {
     if (!deudaEntraEsteMes(deudaActual, mydata)) {
       throw new Error('No se puede marcar como pagada una deuda que todavía no entra este mes');
     }
-    const snapshot = deudas;
     const fechaPago = new Date().toISOString().split('T')[0].split('-').reverse().join('/');
-    setDeudas(prev => prev.map(d =>
-      d.id === id ? { ...d, pagado: true, fechaPago } : d
-    ));
+    const rollback = optimisticUpdate(queryClient, key, (prev = EMPTY) =>
+      prev.map(d => d.id === id ? { ...d, pagado: true, fechaPago } : d));
     try {
       await deudoresService.marcarPagada(id, deudaActual);
     } catch (err) {
-      setDeudas(snapshot);
-      setError(err.message);
-      throw err;
+      rollback();
+      fail(err);
     }
   };
 
   const eliminarDeuda = async (id) => {
-    const snapshot = deudas;
-    setDeudas(prev => prev.filter(d => d.id !== id));
+    const rollback = optimisticUpdate(queryClient, key, (prev = EMPTY) => prev.filter(d => d.id !== id));
     try {
       await deudoresService.eliminar(id);
     } catch (err) {
-      setDeudas(snapshot);
-      setError(err.message);
-      throw err;
+      rollback();
+      fail(err);
     }
   };
 
-  return (
-    <DeudoresContext.Provider value={{
-      deudas, loading, error,
-      agregarDeuda, editarDeuda, marcarPagada, eliminarDeuda,
-      recargar: cargarDeudas,
-    }}>
-      {children}
-    </DeudoresContext.Provider>
-  );
-}
+  const recargar = () => {
+    setMutationError(null);
+    return queryClient.invalidateQueries({ queryKey: key });
+  };
 
-export function useDeudores() {
-  const ctx = useContext(DeudoresContext);
-  if (!ctx) throw new Error('useDeudores must be used within DeudoresProvider');
-  return ctx;
+  return { deudas, loading, error, agregarDeuda, editarDeuda, marcarPagada, eliminarDeuda, recargar };
 }
