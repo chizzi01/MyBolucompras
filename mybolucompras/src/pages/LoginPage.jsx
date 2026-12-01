@@ -168,12 +168,12 @@ export default function LoginPage() {
           </div>
         )}
 
-        <h2 className="auth-title">Iniciá sesión</h2>
+        <h2 className="auth-title">Bienvenido</h2>
         <p className="auth-subtitle">Ingresá para ver tus gastos</p>
 
         <form onSubmit={handleSubmit} className="auth-form" noValidate>
           <div className="auth-field">
-            <label className="auth-label" htmlFor="login-email">Email</label>
+            <label className="auth-label" htmlFor="login-email">Correo</label>
             <div className="auth-input-wrapper">
               <LuMail className="auth-field-icon" size={18} aria-hidden="true" />
               <input
@@ -182,7 +182,7 @@ export default function LoginPage() {
                 name="email"
                 value={form.email}
                 onChange={handleChange}
-                placeholder={demo ? DEMO_CREDENTIALS.email : 'tu@email.com'}
+                placeholder={demo ? DEMO_CREDENTIALS.email : 'tu@correo.com'}
                 className={`auth-input${error ? ' input-error' : ''}`}
                 autoComplete="email"
                 disabled={loading}
@@ -195,7 +195,7 @@ export default function LoginPage() {
               <label className="auth-label" htmlFor="login-password">Contraseña</label>
               {!demo && (
                 <Link to="/forgot-password" className="auth-forgot-link">
-                  ¿Olvidaste tu contraseña?
+                  Olvidé mi contraseña
                 </Link>
               )}
             </div>
@@ -257,7 +257,7 @@ export default function LoginPage() {
         {!demo && (
           <p className="auth-footer-text">
             ¿No tenés cuenta?{' '}
-            <Link to="/register" className="auth-link">Registrate gratis</Link>
+            <Link to="/register" className="auth-link">Crear cuenta</Link>
           </p>
         )}
       </div>
