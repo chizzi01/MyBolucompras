@@ -1,12 +1,12 @@
 export const BANCOS = [
   'Santander', 'Nacion', 'Galicia', 'BBVA', 'Galicia Más',
   'Credicoop', 'Patagonia', 'Supervielle', 'Hipotecario',
-  'Citibank', 'Itaú', 'ICBC', 'Banco Provincia', 'Banco Ciudad', 'Ninguno',
+  'Citibank', 'Itaú', 'ICBC', 'Banco Provincia', 'Banco Ciudad', 'Mercado Pago', 'Ninguno',
 ];
 
 export const MEDIOS_DE_PAGO = [
   'Visa', 'MasterCard', 'American Express',
-  'Efectivo', 'Transferencia', 'Mercado Pago',
+  'Efectivo', 'Transferencia',
 ];
 
 export const MONEDAS = [
