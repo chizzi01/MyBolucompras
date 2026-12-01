@@ -1,5 +1,5 @@
 // src/pages/ViajesPage.jsx
-import { LuCalendar, LuPlane, LuPlus, LuSquareCheck, LuWallet } from 'react-icons/lu';
+import { LuCalendar, LuCalendarClock, LuCircleCheck, LuPlane, LuPlus, LuSquareCheck, LuWallet } from 'react-icons/lu';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Navbar';
@@ -24,6 +24,28 @@ function getEstado(v) {
   return v.fechaDesde && v.fechaDesde > hoy ? 'proximo' : 'curso';
 }
 
+// Días hasta el inicio (solo próximos). Fechas YYYY-MM-DD comparadas en UTC.
+function diasHasta(fecha) {
+  const hoy = new Date().toISOString().slice(0, 10);
+  return Math.round((Date.parse(fecha) - Date.parse(hoy)) / 86400000);
+}
+
+function EstadoChip({ est, v }) {
+  if (est === 'curso') {
+    return <span className="viaje-tcard-chip"><span className="viaje-tcard-live" aria-hidden="true" />En curso</span>;
+  }
+  if (est === 'proximo') {
+    const d = diasHasta(v.fechaDesde);
+    return (
+      <span className="viaje-tcard-chip">
+        <LuCalendarClock size={12} aria-hidden="true" />
+        {d === 1 ? 'Mañana' : `En ${d} días`}
+      </span>
+    );
+  }
+  return <span className="viaje-tcard-chip"><LuCircleCheck size={12} aria-hidden="true" />Finalizado</span>;
+}
+
 function ViajeCard({ v, onClick }) {
   const est = getEstado(v);
   const rango = formatRangoFechas(v.fechaDesde, v.fechaHasta);
@@ -35,12 +57,23 @@ function ViajeCard({ v, onClick }) {
       className={`viaje-tcard ${est}${v.imagenUrl ? ' has-img' : ''}`}
       style={v.imagenUrl ? { backgroundImage: `url(${v.imagenUrl}?w=640&q=70)` } : undefined}
       onClick={onClick}
+      aria-label={`${v.titulo}, ${ESTADO_LABEL[est]}`}
     >
       <div className="viaje-tcard-cover">
-        <span className="viaje-tcard-chip">{ESTADO_LABEL[est]}</span>
-        {!v.imagenUrl && <span className="viaje-tcard-emoji">{v.emoji}</span>}
+        <EstadoChip est={est} v={v} />
+        {(v._gastoCount > 0 || v._checklistTotal > 0) && (
+          <div className="viaje-tcard-stats">
+            {v._gastoCount > 0 && (
+              <span className="viaje-tcard-stat" title="Gastos"><LuWallet size={12} aria-hidden="true" /> {v._gastoCount}</span>
+            )}
+            {v._checklistTotal > 0 && (
+              <span className="viaje-tcard-stat" title="Checklist"><LuSquareCheck size={12} aria-hidden="true" /> {v._checklistDone}/{v._checklistTotal}</span>
+            )}
+          </div>
+        )}
       </div>
       <div className="viaje-tcard-body">
+        <div className="viaje-tcard-emoji" aria-hidden="true">{v.emoji || <LuPlane size={26} />}</div>
         <div className="viaje-tcard-title">{v.titulo}</div>
         {rango && <div className="viaje-tcard-dates"><LuCalendar size={14} aria-hidden="true" /> {rango}</div>}
         <div className="viaje-tcard-foot">
@@ -50,12 +83,7 @@ function ViajeCard({ v, onClick }) {
             ))}
             {extra > 0 && <div className="viaje-avatar viaje-avatar-overflow">+{extra}</div>}
           </div>
-          {(v._gastoCount > 0 || v._checklistTotal > 0) && (
-            <div className="viaje-card-chips">
-              {v._gastoCount > 0 && <span className="viaje-chip"><LuWallet size={12} aria-hidden="true" /> {v._gastoCount}</span>}
-              {v._checklistTotal > 0 && <span className="viaje-chip"><LuSquareCheck size={12} aria-hidden="true" /> {v._checklistDone}/{v._checklistTotal}</span>}
-            </div>
-          )}
+          <span>{v.participantes.length} viajero{v.participantes.length !== 1 ? 's' : ''}</span>
         </div>
       </div>
     </button>

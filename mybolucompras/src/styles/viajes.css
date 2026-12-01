@@ -17,6 +17,9 @@
 }
 
 .viajes-toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: 22px;
   font-weight: 700;
   color: var(--color-text-primary);
@@ -159,6 +162,9 @@
 }
 
 .viaje-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11px;
   font-weight: 600;
   padding: 2px 8px;
@@ -187,44 +193,93 @@
 @media (max-width: 700px) { .viajes-grid { grid-template-columns: 1fr; } }
 
 .viaje-tcard {
-  display: flex; flex-direction: column; padding: 0; text-align: left; cursor: pointer;
+  position: relative; display: flex; flex-direction: column; min-height: 268px;
+  padding: 0; text-align: center; cursor: pointer;
   background: var(--color-surface); color: var(--color-text-primary);
   border: 1px solid var(--color-border); border-radius: var(--radius-xl);
-  overflow: hidden; font: inherit; transition: transform 0.15s, box-shadow 0.15s;
+  overflow: hidden; font: inherit;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.2s, opacity 0.2s;
 }
 .viaje-tcard:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+/* Portada: badge de estado arriba a la izquierda, contadores arriba a la derecha */
 .viaje-tcard-cover {
-  position: relative; height: 112px; background-size: cover; background-position: center;
-  display: flex; align-items: center; justify-content: center;
+  position: relative; height: 112px; flex-shrink: 0;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2);
+  padding: var(--space-3);
 }
 .viaje-tcard.curso .viaje-tcard-cover { background-image: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary) 55%, var(--color-primary-dark)); }
 .viaje-tcard.proximo .viaje-tcard-cover { background-image: linear-gradient(135deg, var(--color-info), var(--color-primary-dark)); }
 .viaje-tcard.finalizado .viaje-tcard-cover { background-image: linear-gradient(135deg, var(--color-nav), var(--color-surface-hover)); }
-/* con imagen de portada: la imagen es el fondo de toda la tarjeta */
-.viaje-tcard.has-img { position: relative; background-size: cover; background-position: center; color: #fff; border-color: transparent; min-height: 240px; }
-.viaje-tcard.has-img::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(0 0 0 / .35), rgb(0 0 0 / .1) 35%, rgb(0 0 0 / .8)); pointer-events: none; }
+
+/* Con imagen de portada: la imagen es el fondo de toda la tarjeta */
+.viaje-tcard.has-img { background-size: cover; background-position: center; color: #fff; border-color: transparent; }
+.viaje-tcard.has-img::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(0 0 0 / .4), rgb(0 0 0 / .05) 35%, rgb(0 0 0 / .85)); pointer-events: none; }
 .viaje-tcard.has-img > * { position: relative; }
-.viaje-tcard.has-img .viaje-tcard-cover { background: none; flex: 1; align-items: flex-start; justify-content: flex-start; }
-.viaje-tcard.has-img .viaje-tcard-dates { color: rgb(255 255 255 / .85); }
-.viaje-tcard-emoji { font-size: 44px; line-height: 1; }
-.viaje-tcard-chip {
-  position: absolute; top: var(--space-3); left: var(--space-3);
-  padding: 4px 10px; border-radius: var(--radius-full);
-  background: var(--color-surface); color: var(--color-text-primary);
-  font-size: 11px; font-weight: 700;
+.viaje-tcard.has-img .viaje-tcard-cover { flex: 1; min-height: 112px; background: none; }
+
+/* Badges: colores fijos (no dependen del tema) para que contrasten sobre imagen o degradé */
+.viaje-tcard-chip, .viaje-tcard-stat {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 26px; padding: 0 10px; border-radius: var(--radius-full);
+  font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(0 0 0 / .25);
 }
-.viaje-tcard.curso .viaje-tcard-chip { color: var(--color-primary); }
-.viaje-tcard-body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
-.viaje-tcard-title { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.viaje-tcard-dates { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted); }
-.viaje-tcard-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); }
+.viaje-tcard.curso .viaje-tcard-chip { background: #92FF5F; color: #0F3B27; }
+.viaje-tcard.proximo .viaje-tcard-chip { background: #0B5C63; color: #fff; }
+.viaje-tcard.finalizado .viaje-tcard-chip { background: rgb(18 22 20 / .85); color: #fff; }
+.viaje-tcard-stats { display: flex; gap: 6px; }
+.viaje-tcard-stat { background: rgb(10 14 12 / .62); color: #fff; backdrop-filter: blur(6px); font-variant-numeric: tabular-nums; }
+.viaje-tcard-live { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: viaje-live 1.6s ease-in-out infinite; }
+@keyframes viaje-live { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+
+/* Estados */
+.viaje-tcard.curso, .viaje-tcard.curso.has-img { border: 2px solid var(--color-primary); }
+.viaje-tcard.finalizado { filter: grayscale(1); opacity: .72; }
+.viaje-tcard.finalizado:hover, .viaje-tcard.finalizado:focus-visible { filter: grayscale(.4); opacity: 1; }
+
+/* Cuerpo: emoji montado sobre el borde de la portada, título y fechas centrados, pie anclado abajo */
+.viaje-tcard-body {
+  position: relative; z-index: 1;
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 0 var(--space-5) var(--space-4); gap: 6px;
+}
+.viaje-tcard.has-img .viaje-tcard-body { flex: 0 0 auto; }
+.viaje-tcard-emoji {
+  width: 56px; height: 56px; margin-top: -28px; margin-bottom: 4px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; line-height: 1; color: var(--color-text-secondary);
+  background: var(--color-surface); border: 3px solid var(--color-surface);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+}
+.viaje-tcard.has-img .viaje-tcard-emoji {
+  margin-top: 0; color: #fff;
+  background: rgb(255 255 255 / .18); border-color: rgb(255 255 255 / .35);
+  backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgb(0 0 0 / .3);
+}
+.viaje-tcard-title {
+  max-width: 100%; font-size: 17px; font-weight: 800; line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.viaje-tcard-dates { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: var(--color-text-muted); }
+.viaje-tcard.has-img .viaje-tcard-dates { color: rgb(255 255 255 / .88); }
+.viaje-tcard-foot {
+  width: 100%; margin-top: auto; padding-top: var(--space-3);
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-size: 12px; font-weight: 600; color: var(--color-text-secondary);
+}
+.viaje-tcard.has-img .viaje-tcard-foot { margin-top: var(--space-2); border-top-color: rgb(255 255 255 / .22); color: rgb(255 255 255 / .88); }
+.viaje-tcard.has-img .viaje-avatar { border-color: rgb(0 0 0 / .45); }
+
 .viaje-tcard-nuevo {
-  min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 268px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
   background: transparent; color: var(--color-text-secondary); font-size: 14px; font-weight: 700; cursor: pointer;
   border: 2px dashed var(--color-border); border-radius: var(--radius-xl);
 }
 .viaje-tcard-nuevo:hover { color: var(--color-primary); border-color: var(--color-primary); background: var(--color-surface-hover); }
-@media (prefers-reduced-motion: reduce) { .viaje-tcard { transition: none; } .viaje-tcard:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .viaje-tcard { transition: none; } .viaje-tcard:hover { transform: none; } .viaje-tcard-live { animation: none; } }
 
 /* ── Avatar stack ── */
 .viaje-avatar-stack {
