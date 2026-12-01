@@ -161,7 +161,7 @@ export default function ConfiguracionPage() {
               </div>
               <div className="config-field">
                 <span>Moneda principal</span>
-                {segmented(MONEDAS.map(m => [m.code, `${m.symbol} ${m.label}`]), monedaPreferida, setMonedaPreferida, 'Moneda principal')}
+                {segmented(MONEDAS.map(m => [m.code, m.code]), monedaPreferida, setMonedaPreferida, 'Moneda principal')}
               </div>
             </div>
 
