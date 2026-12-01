@@ -11,7 +11,7 @@ export const gastosService = {
       .eq('user_id', user.id)
       .order('created_at', { ascending: false });
     if (error) throw error;
-    return data.map(mapFromDB);
+    return data.map(mapGastoFromDB);
   },
 
   async crear(gasto, sharedWith = null) {
@@ -49,7 +49,7 @@ export const gastosService = {
       }]);
     }
 
-    return mapFromDB(data);
+    return mapGastoFromDB(data);
   },
 
   async actualizar(id, gasto, sharedWith = null) {
@@ -88,7 +88,7 @@ export const gastosService = {
       }]);
     }
 
-    return mapFromDB(data);
+    return mapGastoFromDB(data);
   },
 
   async eliminar(id) {
@@ -109,7 +109,7 @@ export const gastosService = {
       .select()
       .single();
     if (error) throw error;
-    return mapFromDB(data);
+    return mapGastoFromDB(data);
   },
 
   async quitarEtiquetaDeTodos(nombreEtiqueta) {
@@ -125,7 +125,7 @@ export const gastosService = {
 };
 
 // Convierte el formato DB (snake_case, fecha ISO) al formato legacy de la app (DD/MM/YYYY, precio con $)
-function mapFromDB(row) {
+export function mapGastoFromDB(row) {
   return {
     id: row.id,
     isFijo: row.es_fijo,
