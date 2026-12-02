@@ -8,7 +8,7 @@
 -- QUE HACE:
 --   1. Crea public.tarjetas (cierre/vto POR TARJETA, RLS por user_id).
 --   2. gastos.tarjeta_id (FK nullable, ON DELETE SET NULL) + indice.
---   3. Backfill idempotente: una tarjeta por cada banco+red de compras en credito del usuario,
+--   3. Backfill idempotente (excluye copias recibidas de gastos compartidos: no son tarjeta del usuario): una tarjeta por cada banco+red de compras en credito del usuario,
 --      copiando cierre/vto GLOBAL. Compras en credito sin red reconocible -> tarjeta por defecto
 --      ('Sin tarjeta'). Luego asigna gastos.tarjeta_id. NO cambia primera_cuota existente
 --      (trigger de gastos deshabilitado durante el backfill; las fechas son las mismas).
@@ -89,6 +89,19 @@ RETURNS text LANGUAGE sql IMMUTABLE AS $$
     WHEN 'american express' THEN 'amex'
     WHEN 'amex' THEN 'amex'
   END
+$$;
+
+-- Copia recibida de un gasto compartido (la compra la hizo el otro con SU tarjeta).
+-- Misma regla que el backfill de 20261001.
+CREATE OR REPLACE FUNCTION public.tmp_es_copia_compartida(p_user text, p_con text, p_objeto text, p_fecha text)
+RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT nullif(p_con, '') IS NOT NULL AND (
+    p_objeto LIKE '%(Compartido por %)'
+    OR EXISTS (SELECT 1 FROM public.deudores d
+                WHERE d.user_id::text = p_user
+                  AND d.compartido_con_user_id::text = p_con
+                  AND d.fecha_deuda::text = p_fecha
+                  AND d.es_acreedor = false))
 $$;
 
 -- Fecha del dia p_dia (ancla) en el mes de p_base + p_meses, recortada al ultimo dia del mes.
@@ -259,6 +272,7 @@ FROM (
   FROM public.gastos g
   WHERE g.tipo = 'credito'
     AND public.tmp_tarjeta_red_desde_medio(g.medio) IS NOT NULL
+    AND NOT public.tmp_es_copia_compartida(g.user_id::text, g.compartido_con_user_id::text, g.objeto, g.fecha::text)
 ) x
 LEFT JOIN public.configuracion_usuario c ON c.user_id::text = x.user_id::text
 WHERE NOT EXISTS (
@@ -280,6 +294,7 @@ FROM (
   FROM public.gastos g
   WHERE g.tipo = 'credito'
     AND public.tmp_tarjeta_red_desde_medio(g.medio) IS NULL
+    AND NOT public.tmp_es_copia_compartida(g.user_id::text, g.compartido_con_user_id::text, g.objeto, g.fecha::text)
 ) u
 LEFT JOIN public.configuracion_usuario c ON c.user_id::text = u.user_id::text
 WHERE NOT EXISTS (
@@ -294,6 +309,7 @@ UPDATE public.gastos g
   FROM public.tarjetas t
  WHERE g.tarjeta_id IS NULL
    AND g.tipo = 'credito'
+   AND NOT public.tmp_es_copia_compartida(g.user_id::text, g.compartido_con_user_id::text, g.objeto, g.fecha::text)
    AND t.user_id::text = g.user_id::text
    AND t.ultimos4 IS NULL AND t.alias IS NULL
    AND t.banco = coalesce(nullif(trim(g.banco), ''), 'Sin banco')
@@ -304,6 +320,7 @@ UPDATE public.gastos g
   FROM public.tarjetas t
  WHERE g.tarjeta_id IS NULL
    AND g.tipo = 'credito'
+   AND NOT public.tmp_es_copia_compartida(g.user_id::text, g.compartido_con_user_id::text, g.objeto, g.fecha::text)
    AND t.user_id::text = g.user_id::text
    AND t.banco = 'Sin tarjeta' AND t.red IS NULL
    AND t.ultimos4 IS NULL AND t.alias IS NULL;
@@ -311,6 +328,7 @@ UPDATE public.gastos g
 ALTER TABLE public.gastos ENABLE TRIGGER trg_primera_cuota_gasto;
 
 DROP FUNCTION public.tmp_tarjeta_red_desde_medio(text);
+DROP FUNCTION public.tmp_es_copia_compartida(text, text, text, text);
 
 COMMIT;
 
