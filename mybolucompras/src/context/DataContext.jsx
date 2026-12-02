@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { gastosService } from '../services/gastosService';
+import { tarjetasService } from '../services/tarjetasService';
+import { validarFechasTarjeta } from '../utils/cuotas';
 import { configuracionService } from '../services/configuracionService';
 import { etiquetasService } from '../services/etiquetasService';
 import { presupuestosService } from '../services/presupuestosService';
@@ -56,9 +58,13 @@ export function DataProvider({ children }) {
   const enabled = !!uid && !demo;
   const gastosQ = useQuery({ queryKey: gastosKey, queryFn: gastosService.getAll, enabled });
   const configQ = useQuery({ queryKey: configKey, queryFn: fetchConfig, enabled });
+  const tarjetasKey = qk.tarjetas(uid);
+  const tarjetasQ = useQuery({ queryKey: tarjetasKey, queryFn: tarjetasService.list, enabled });
 
   const gastos = gastosQ.data ?? EMPTY;
-  const mydata = configQ.data ?? DEFAULT_MYDATA;
+  const tarjetas = tarjetasQ.data ?? EMPTY;
+  // mydata.tarjetas: cuotas.js resuelve cierre/vto por gasto.tarjetaId (fallback: globales).
+  const mydata = useMemo(() => ({ ...(configQ.data ?? DEFAULT_MYDATA), tarjetas }), [configQ.data, tarjetas]);
   const loading = !demo && (gastosQ.isPending || configQ.isPending);
   const error = (gastosQ.error || configQ.error)?.message ?? null;
 
@@ -124,6 +130,15 @@ export function DataProvider({ children }) {
     setMydata(nuevaConfig);
   };
 
+  // Avanza/edita cierre y vto de UNA tarjeta; valida el resultado final por tarjeta.
+  const actualizarTarjeta = async (id, patch) => {
+    const actual = queryClient.getQueryData(tarjetasKey)?.find(t => t.id === id);
+    const error = validarFechasTarjeta({ ...actual, ...patch });
+    if (error) throw new Error(error);
+    if (!demo) await tarjetasService.actualizar(id, patch);
+    queryClient.setQueryData(tarjetasKey, (prev = []) => prev.map(t => (t.id === id ? { ...t, ...patch } : t)));
+  };
+
   const actualizarFondos = async (fondos) => {
     const nuevaConfig = { ...getMydata(), fondos: Number(fondos) };
     if (!demo) await configuracionService.actualizar(nuevaConfig);
@@ -184,11 +199,11 @@ export function DataProvider({ children }) {
   const value = useMemo(() => ({
       gastos, mydata, loading, error, demo, cargarDatos,
       agregarGasto, editarGasto, eliminarGasto, actualizarEtiquetaGasto,
-      actualizarConfig, actualizarCierre, actualizarFondos,
+      actualizarConfig, actualizarCierre, actualizarTarjeta, tarjetas, actualizarFondos,
       agregarEtiqueta, eliminarEtiqueta,
       actualizarPresupuesto, toggleVisibilidadPresupuesto,
       setMydata,
-  }), [gastos, mydata, loading, error, demo, cargarDatos]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [gastos, mydata, tarjetas, loading, error, demo, cargarDatos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <DataContext.Provider value={value}>

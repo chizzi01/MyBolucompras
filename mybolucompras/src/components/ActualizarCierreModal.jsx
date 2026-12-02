@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { FiX, FiCalendar, FiCreditCard } from 'react-icons/fi';
 import { useData } from '../context/DataContext';
 import { useToast } from './Toast';
+import { nombreTarjeta } from '../services/tarjetasService';
 import { sumarDiasHabiles } from '../utils/cuotas';
 
 function formatDisplay(date) {
@@ -28,8 +29,10 @@ function defaultNuevoCierre(oldCierreStr) {
   return next;
 }
 
-export default function ActualizarCierreModal({ visible, onClose }) {
-  const { mydata, actualizarCierre } = useData();
+// `tarjeta`: avanza el ciclo de esa tarjeta; sin tarjeta, usa el cierre global (fallback).
+export default function ActualizarCierreModal({ visible, onClose, tarjeta = null }) {
+  const { mydata: global, actualizarCierre, actualizarTarjeta } = useData();
+  const mydata = tarjeta || global;
   const addToast = useToast();
 
   const [nuevoCierre, setNuevoCierre] = useState(() => defaultNuevoCierre(mydata?.cierre));
@@ -59,16 +62,18 @@ export default function ActualizarCierreModal({ visible, onClose }) {
     setLoading(true);
     try {
       const nuevoVencimiento = sumarDiasHabiles(nuevoCierre, 10);
-      await actualizarCierre(
-        formatToDB(nuevoCierre),
-        formatToDB(nuevoVencimiento),
-        mydata.cierre,
-        mydata.vencimiento,
-      );
+      const fechas = [formatToDB(nuevoCierre), formatToDB(nuevoVencimiento), mydata.cierre, mydata.vencimiento];
+      if (tarjeta) {
+        await actualizarTarjeta(tarjeta.id, {
+          cierre: fechas[0], vencimiento: fechas[1], cierreAnterior: fechas[2], vencimientoAnterior: fechas[3],
+        });
+      } else {
+        await actualizarCierre(...fechas);
+      }
       addToast('Período de tarjeta actualizado', 'success');
       onClose();
-    } catch {
-      addToast('Error al actualizar el cierre', 'error');
+    } catch (err) {
+      addToast(err?.message || 'Error al actualizar el cierre', 'error');
     } finally {
       setLoading(false);
     }
@@ -85,7 +90,7 @@ export default function ActualizarCierreModal({ visible, onClose }) {
           <FiCreditCard size={30} />
         </div>
 
-        <h2 className="cierre-modal-title">Nuevo período de tarjeta</h2>
+        <h2 className="cierre-modal-title">{tarjeta ? `Nuevo período · ${nombreTarjeta(tarjeta)}` : 'Nuevo período de tarjeta'}</h2>
         <p className="cierre-modal-message">
           El cierre del <strong>{oldCierreDisplay}</strong> ya pasó.<br />
           Ingresá la nueva fecha de cierre.
