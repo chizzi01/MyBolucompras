@@ -140,7 +140,7 @@ function MainPage() {
     const defaultMoneda = mydata?.monedaPreferida || 'ARS';
     const isFijoDefault = type === 'repetitivo';
     const normalizedType = type === 'repetitivo' ? 'nuevo' : type;
-    const defaultBanco = (normalizedType === 'nuevo' && bancoMasUsado && bancoMasUsado !== 'N/A') ? bancoMasUsado : '';
+    const defaultBanco = mydata?.bancoPredeterminado || (normalizedType === 'nuevo' && bancoMasUsado && bancoMasUsado !== 'N/A') ? bancoMasUsado : '';
     setFormData({ objeto: '', fecha: '', medio: '', cuotas: 1, tipo: '', banco: defaultBanco, cantidad: 1, precio: '', etiqueta: '', moneda: defaultMoneda, isFijo: isFijoDefault });
     setModalType(normalizedType);
     if (['eliminar', 'editar', 'crearEtiqueta', 'eliminarEtiqueta'].includes(type)) {

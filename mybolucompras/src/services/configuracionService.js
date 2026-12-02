@@ -56,6 +56,7 @@ function getDefaults() {
     presupuestos: {},
     presupuestoMensualMax: 0,
     bancosHabilitados: [],
+    bancoPredeterminado: '',
     mediosHabilitados: [],
     monedaPreferida: 'ARS',
     modoViajeActivo: false,
@@ -75,6 +76,7 @@ function mapFromDB(row) {
     presupuestos: row.presupuestos || {},
     presupuestoMensualMax: Number(row.presupuesto_mensual_max) || 0,
     bancosHabilitados: row.bancos_habilitados || [],
+    bancoPredeterminado: row.banco_predeterminado || '',
     mediosHabilitados: row.medios_habilitados || [],
     monedaPreferida: row.moneda_preferida || 'ARS',
     modoViajeActivo: row.modo_viaje_activo ?? false,
@@ -94,6 +96,7 @@ function mapToDB(config) {
     presupuestos: config.presupuestos || {},
     presupuesto_mensual_max: Number(config.presupuestoMensualMax) || 0,
     bancos_habilitados: config.bancosHabilitados || [],
+    banco_predeterminado: config.bancoPredeterminado || null,
     medios_habilitados: config.mediosHabilitados || [],
     moneda_preferida: config.monedaPreferida || 'ARS',
     // modo_viaje_* columns are intentionally NOT written here — see actualizarModoViaje() above.

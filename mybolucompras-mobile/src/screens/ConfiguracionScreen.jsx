@@ -428,6 +428,22 @@ export default function ConfiguracionScreen({ navigation }) {
                 );
               })}
             </View>
+            <Text style={[s.togglePillText, { marginTop: 14, marginBottom: 8, fontWeight: '700', color: dark ? colors.textSecondary.dark : colors.textSecondary.light }]}>Banco predeterminado al agregar un gasto</Text>
+            <View style={s.pillsWrap}>
+              {['', ...(bancosHabilitados.length ? bancosHabilitados : BANCOS)].map(banco => {
+                const on = (mydata.bancoPredeterminado || '') === banco;
+                return (
+                  <TouchableOpacity
+                    key={banco || 'ninguno'}
+                    style={[s.togglePill, on && s.togglePillActive]}
+                    onPress={() => actualizar.mutateAsync({ bancoPredeterminado: banco })}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={[s.togglePillText, on && s.togglePillTextActive]}>{banco || 'Ninguno'}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           </View>
         </AccordionSection>
 

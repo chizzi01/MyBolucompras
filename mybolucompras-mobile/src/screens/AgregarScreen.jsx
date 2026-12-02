@@ -61,6 +61,9 @@ export default function AgregarScreen() {
     ? mydata.bancosHabilitados
     : BANCOS;
 
+  const bancoInicial = bancosDisponibles.length === 1 ? bancosDisponibles[0]
+    : (mydata.bancoPredeterminado && bancosDisponibles.includes(mydata.bancoPredeterminado) ? mydata.bancoPredeterminado : '');
+
   const route = useRoute();
   const { user } = useAuth();
   const { viajesActivos } = useViajes();
@@ -94,8 +97,13 @@ export default function AgregarScreen() {
     ...INITIAL,
     medio: mediosDisponibles[0] || '',
     moneda: mydata.monedaPreferida || 'ARS',
-    banco: bancosDisponibles.length === 1 ? bancosDisponibles[0] : '',
+    banco: bancoInicial,
   });
+
+  // Si cambia el banco predeterminado (config) y el form no tiene banco ni tarjeta, aplicarlo.
+  useEffect(() => {
+    setForm(f => (f.banco || f.tarjetaId ? f : { ...f, banco: bancoInicial }));
+  }, [bancoInicial]);
 
   // Precarga del form cuando venimos de una compra detectada automáticamente
   // (bandeja de pendientes). Si ya aprendimos el comercio (etiqueta/medio de
@@ -278,7 +286,7 @@ export default function AgregarScreen() {
         ...INITIAL,
         medio: mediosDisponibles[0] || '',
         moneda: mydata.monedaPreferida || 'ARS',
-        banco: bancosDisponibles.length === 1 ? bancosDisponibles[0] : '',
+        banco: bancoInicial,
       });
       setPrecioDisplay('');
       setSharedUser(null);

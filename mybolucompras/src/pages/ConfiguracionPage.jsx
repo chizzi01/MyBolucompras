@@ -20,6 +20,7 @@ export default function ConfiguracionPage() {
   const iniciales = nombre.slice(0, 2).toUpperCase();
 
   const [bancosSeleccionados, setBancosSeleccionados] = useState([]);
+  const [bancoPred, setBancoPred] = useState('');
   const [mediosSeleccionados, setMediosSeleccionados] = useState([]);
   const [monedaPreferida, setMonedaPreferida] = useState('ARS');
   const [fondos, setFondos] = useState('');
@@ -27,12 +28,13 @@ export default function ConfiguracionPage() {
 
   const cargar = () => {
     setBancosSeleccionados(mydata.bancosHabilitados || []);
+    setBancoPred(mydata.bancoPredeterminado || '');
     setMediosSeleccionados(mydata.mediosHabilitados || []);
     setMonedaPreferida(mydata.monedaPreferida || 'ARS');
     setFondos(String(mydata.fondos ?? 0));
   };
 
-  useEffect(cargar, [mydata.bancosHabilitados, mydata.mediosHabilitados, mydata.monedaPreferida, mydata.fondos]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(cargar, [mydata.bancosHabilitados, mydata.bancoPredeterminado, mydata.mediosHabilitados, mydata.monedaPreferida, mydata.fondos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleIn = (setter) => (item) =>
     setter(prev => (prev.includes(item) ? prev.filter(x => x !== item) : [...prev, item]));
@@ -60,6 +62,7 @@ export default function ConfiguracionPage() {
       const updated = {
         ...mydata,
         bancosHabilitados: bancosSeleccionados,
+        bancoPredeterminado: bancoPred,
         mediosHabilitados: mediosSeleccionados,
         monedaPreferida,
         fondos: Number(fondos) || 0,
@@ -160,6 +163,15 @@ export default function ConfiguracionPage() {
                   <button key={banco} type="button"
                     className={`config-chip${bancosSeleccionados.includes(banco) ? ' active' : ''}`}
                     onClick={() => toggleBanco(banco)}>{banco}</button>
+                ))}
+              </div>
+              <div className="config-sub">Banco predeterminado al agregar un gasto</div>
+              <div className="config-chips">
+                <button type="button" className={`config-chip${!bancoPred ? ' active' : ''}`} onClick={() => setBancoPred('')}>Ninguno</button>
+                {(bancosSeleccionados.length ? bancosSeleccionados : BANCOS).map(banco => (
+                  <button key={banco} type="button"
+                    className={`config-chip${bancoPred === banco ? ' active' : ''}`}
+                    onClick={() => setBancoPred(banco)}>{banco}</button>
                 ))}
               </div>
             </div>

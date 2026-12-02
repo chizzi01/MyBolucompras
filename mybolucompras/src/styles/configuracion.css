@@ -166,3 +166,5 @@
 
 .config-save-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .config-save-btn { transition: none; } }
+
+.config-sub { margin: 16px 0 8px; font-size: 13px; font-weight: 700; color: var(--color-text-secondary); }
