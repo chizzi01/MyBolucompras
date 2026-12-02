@@ -24,7 +24,7 @@ const OFFS = [-3, -2, -1, 0, 1, 2, 3];
 const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 
 function RedLogo({ red, fg }) {
-  if (red === 'mc') {
+  if (red === 'mc' || red === 'mastercard') {
     return (
       <View style={{ width: 32, height: 20 }} accessibilityElementsHidden importantForAccessibility="no">
         <View style={[st.mc, { left: 0, backgroundColor: '#FF7036', opacity: 0.92 }]} />

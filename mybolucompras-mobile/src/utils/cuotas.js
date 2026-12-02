@@ -54,6 +54,13 @@ export function validarFechasTarjeta({ cierre, vencimiento, cierreAnterior, venc
   return null;
 }
 
+// Fechas de cierre/vto aplicables a un gasto: las de su tarjeta (mydata.tarjetas) si la
+// tiene y trae cierre; si no, las globales de configuracion_usuario.
+export function fechasTarjeta(mydata, tarjetaId) {
+  const t = tarjetaId && mydata?.tarjetas?.find(x => x.id === tarjetaId);
+  return t?.cierre ? t : mydata;
+}
+
 // Ciclo de facturación vigente a la fecha `hoy`:
 //   c0/v0 = cierre y vencimiento del último resumen cerrado (el que se paga "este mes")
 //   c1/v1 = cierre y vencimiento del resumen abierto (compras que entran el mes que viene)
@@ -76,12 +83,13 @@ export function getCicloTarjeta(mydata, hoy = new Date()) {
   const today = startOfDay(hoy);
   let k = 0;
   while (today > addMonths(c1Base, k) && k < 120) k++;
-  if (k === 0) return { c0, v0, c1: c1Base, v1: v1Base };
+  if (k === 0) return { c0, v0, c1: c1Base, v1: v1Base, base: { c1: c1Base, k } };
   return {
     c0: addMonths(c1Base, k - 1),
     v0: addMonths(v1Base, k - 1),
     c1: addMonths(c1Base, k),
     v1: addMonths(v1Base, k),
+    base: { c1: c1Base, k },
   };
 }
 
@@ -96,27 +104,30 @@ function indicePrimeraCuotaGuardada(primeraCuota) {
 
 // Índice de mes (año*12+mes) del vencimiento en que se cobra la primera cuota:
 // la compra entra en el primer cierre >= fecha de compra.
-function indicePrimeraCuota(compra, { c0, v0, c1, v1 }) {
+// Los cierres siguientes/previos se anclan al cierre base (no al ya recortado) para
+// que un cierre 29-31 no arrastre el recorte de un mes corto.
+function indicePrimeraCuota(compra, { c0, v0, c1, v1, base }) {
+  const anc = (n) => (base ? addMonths(base.c1, base.k + n) : addMonths(c1, n));
   if (compra > c1) {
     let k = 1;
-    while (compra > addMonths(c1, k) && k < 600) k++;
+    while (compra > anc(k) && k < 600) k++;
     return monthIndex(v1) + k;
   }
   if (compra > c0) return monthIndex(v1);
   let k = 0;
-  while (compra <= addMonths(c0, -(k + 1)) && k < 600) k++;
+  while (compra <= anc(-(k + 2)) && k < 600) k++;
   return monthIndex(v0) - k;
 }
 
 // Cuotas restantes incluyendo la del resumen actual (el que vence en v0).
 // Compras del resumen abierto todavía no cobraron ninguna → devuelve `cuotas`.
 // Sin fechas de tarjeta cae al cálculo por mes calendario.
-export function calcularCuotasRestantesCredito(fecha, cuotas, mydata, hoy = new Date(), primeraCuota = null) {
+export function calcularCuotasRestantesCredito(fecha, cuotas, mydata, hoy = new Date(), primeraCuota = null, tarjetaId = null) {
   const fechaCompra = parseFecha(fecha);
   if (!isValidDate(fechaCompra)) return 'N/A';
   const total = parseInt(cuotas, 10) || 1;
 
-  const ciclo = getCicloTarjeta(mydata, hoy);
+  const ciclo = getCicloTarjeta(fechasTarjeta(mydata, tarjetaId), hoy);
   const guardada = indicePrimeraCuotaGuardada(primeraCuota);
   if (!ciclo && guardada == null) return calcularCuotasRestantes(fecha, total, hoy);
 
@@ -140,7 +151,7 @@ export const calcularCuotasRestantes = (fecha, cuotas, hoy = new Date()) => {
 export function getCuotasRestantes(gasto, mydata, hoy = new Date()) {
   if (gasto.isFijo) return '∞';
   if (gasto.tipo === 'credito') {
-    return calcularCuotasRestantesCredito(gasto.fecha, gasto.cuotas, mydata, hoy, gasto.primeraCuota);
+    return calcularCuotasRestantesCredito(gasto.fecha, gasto.cuotas, mydata, hoy, gasto.primeraCuota, gasto.tarjetaId);
   }
   return calcularCuotasRestantes(gasto.fecha, gasto.cuotas, hoy);
 }
@@ -152,7 +163,7 @@ export function getCreditoBillingStartIndex(gasto, mydata, hoy = new Date()) {
   if (!isValidDate(fechaCompra)) return NaN;
   const guardada = indicePrimeraCuotaGuardada(gasto.primeraCuota);
   if (guardada != null) return guardada;
-  const ciclo = getCicloTarjeta(mydata, hoy);
+  const ciclo = getCicloTarjeta(fechasTarjeta(mydata, gasto.tarjetaId), hoy);
   if (!ciclo) return monthIndex(fechaCompra);
   return indicePrimeraCuota(fechaCompra, ciclo);
 }
@@ -163,7 +174,7 @@ export function getCreditoBillingStartIndex(gasto, mydata, hoy = new Date()) {
 export function getSingleCuotaBillingIndex(gasto, mydata, hoy = new Date()) {
   const fechaCompra = parseFecha(gasto.fecha);
   if (!isValidDate(fechaCompra)) return NaN;
-  const remaining = calcularCuotasRestantesCredito(gasto.fecha, gasto.cuotas, mydata, hoy, gasto.primeraCuota);
+  const remaining = calcularCuotasRestantesCredito(gasto.fecha, gasto.cuotas, mydata, hoy, gasto.primeraCuota, gasto.tarjetaId);
   if (!remaining || remaining <= 0) return monthIndex(fechaCompra);
   return getCreditoBillingStartIndex(gasto, mydata, hoy);
 }
@@ -177,7 +188,7 @@ export function gastoEntraEsteMes(gasto, mydata, hoy = new Date()) {
   if (!isValidDate(fechaCompra)) return true;
   const guardada = indicePrimeraCuotaGuardada(gasto.primeraCuota);
   if (guardada != null) return guardada <= monthIndex(hoy);
-  const ciclo = getCicloTarjeta(mydata, hoy);
+  const ciclo = getCicloTarjeta(fechasTarjeta(mydata, gasto.tarjetaId), hoy);
   if (!ciclo) return true;
   return fechaCompra <= ciclo.c0;
 }
