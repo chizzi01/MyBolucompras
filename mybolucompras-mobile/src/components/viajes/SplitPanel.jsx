@@ -102,10 +102,10 @@ const styles = StyleSheet.create({
   panel: { borderWidth: 1, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md },
   label: { ...typography.captionMed, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: spacing.sm },
   modeRow: { flexDirection: 'row', gap: spacing.sm },
-  modeBtn: { flex: 1, flexDirection: 'row', paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 5 },
+  modeBtn: { flex: 1, flexDirection: 'row', paddingVertical: 10, paddingHorizontal: 10, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 5 },
   modeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   modeBtnIcon: { marginTop: -1 },
-  modeBtnText: { fontSize: 12, fontWeight: '600' },
+  modeBtnText: { flexShrink: 1, textAlign: 'center', fontSize: 12, fontWeight: '600' },
   pickerBtn: { marginTop: spacing.sm, borderWidth: 1, borderStyle: 'dashed', borderRadius: radius.md, padding: 10, alignItems: 'center' },
   summary: { ...typography.captionMed, textAlign: 'center', marginTop: spacing.sm },
 });

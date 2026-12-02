@@ -184,8 +184,8 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
                   onPress={() => scrollToIndex(index)}
                   activeOpacity={0.7}
                 >
-                  <Text style={[styles.diaChipLabel, { color: chipTextColor }]}>{dia.label}</Text>
-                  <Text style={[styles.diaChipDate, { color: chipSubTextColor }]}>{dia.dateLabel}</Text>
+                  <Text numberOfLines={1} style={[styles.diaChipLabel, { color: chipTextColor }]}>{dia.label}</Text>
+                  <Text numberOfLines={1} style={[styles.diaChipDate, { color: chipSubTextColor }]}>{dia.dateLabel}</Text>
                   {isToday && !isSelected && <View style={styles.todayDot} />}
                 </TouchableOpacity>
               </Animated.View>
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   emptyBtnText: { color: colors.onPrimary, fontWeight: '700' },
   diasStrip: { flexGrow: 0, paddingVertical: spacing.md },
   diasStripContent: { alignItems: 'center' },
-  diaChip: { borderRadius: radius.md, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  diaChip: { borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', position: 'relative' },
   todayDot: { position: 'absolute', bottom: 6, width: 5, height: 5, borderRadius: 2.5, backgroundColor: colors.primary },
   edgeFiller: { height: 64, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   edgeFillerIcon: { marginBottom: 3 },
