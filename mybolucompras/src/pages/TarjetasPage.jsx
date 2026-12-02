@@ -101,7 +101,7 @@ function Cargando() {
 
 export default function TarjetasPage() {
   // error/refetch: los expone el hook real cuando exista; el mock no falla.
-  const { tarjetas, actualizar, loading, error, refetch } = useTarjetas();
+  const { tarjetas, actualizar, actualizarFechas, loading, error, refetch } = useTarjetas();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -207,7 +207,7 @@ export default function TarjetasPage() {
           <div className="tj-panel">
             <CierreEditor tarjeta={t} value={v} dirty={sucias.has(t.id)}
               onChange={(nv) => setDrafts({ ...drafts, [t.id]: nv })} onReset={() => limpiar([t.id])}
-              onSave={guardar} onCopyAll={copiar} otrasDistintas={otrasDistintas} />
+              onSave={guardar} onSaveFechas={(f) => actualizarFechas(t.id, f).then(() => limpiar([t.id]))} onCopyAll={copiar} otrasDistintas={otrasDistintas} />
           </div>
         </section>
 

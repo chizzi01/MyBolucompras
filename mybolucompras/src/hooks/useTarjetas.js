@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { cicloTarjeta } from '../utils/cicloTarjeta';
+import { validarFechasTarjeta } from '../utils/cuotas';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import { qk } from '../lib/queryKeys';
@@ -16,7 +17,13 @@ const conFechas = t => {
   const cierreDia = c ? c.getDate() : 1;
   const vencDias = c ? Math.round((parse(t.vencimiento) - c) / DAY_MS) : 10;
   const ciclo = cicloTarjeta({ cierreDia, vencDias }, new Date());
-  return { ...t, cierreDia, vencDias, cierre: iso(ciclo.proximoCierre), vencimiento: iso(ciclo.vencimiento) };
+  // Fechas exactas del ciclo vigente: las guardadas si son válidas y el cierre no pasó; si no, las derivadas.
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const guardadas = { cierre: t.cierre, vencimiento: t.vencimiento, cierreAnterior: t.cierreAnterior, vencimientoAnterior: t.vencimientoAnterior };
+  const vigentes = guardadas.cierre && guardadas.vencimiento && guardadas.cierreAnterior && guardadas.vencimientoAnterior
+    && !validarFechasTarjeta(guardadas) && parse(guardadas.cierre) >= hoy;
+  const fechas = vigentes ? guardadas : patch({ cierreDia, vencDias });
+  return { ...t, cierreDia, vencDias, cierre: fechas.cierre, vencimiento: fechas.vencimiento, fechas };
 };
 
 // Ciclo vigente (cierre/vto + el anterior) para el día de cierre y los días a vencimiento.
@@ -47,6 +54,8 @@ export function useTarjetas() {
   }, [queryClient, key]);
 
   const actualizar = (id, v) => aplicar([{ id, patch: patch(v) }]);
+  // Fechas exactas del ciclo (último cierre/vto y próximo cierre/vto), validadas por el llamador.
+  const actualizarFechas = (id, f) => aplicar([{ id, patch: { cierre: f.cierre, vencimiento: f.vencimiento, cierreAnterior: f.cierreAnterior, vencimientoAnterior: f.vencimientoAnterior } }]);
   const copiarATodas = id => {
     const o = conFechas(raw.find(t => t.id === id));
     return aplicar(raw.map(t => ({ id: t.id, patch: patch(o) })));
@@ -59,5 +68,5 @@ export function useTarjetas() {
     return nueva;
   };
 
-  return { tarjetas: raw.map(conFechas), actualizar, copiarATodas, agregar, loading };
+  return { tarjetas: raw.map(conFechas), actualizar, actualizarFechas, copiarATodas, agregar, loading };
 }

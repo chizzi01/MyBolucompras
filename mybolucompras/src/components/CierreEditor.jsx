@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LuCalculator, LuCheck, LuMinus, LuPlus } from 'react-icons/lu';
 import { cicloTarjeta } from '../utils/cicloTarjeta';
+import { validarFechasTarjeta } from '../utils/cuotas';
 import { useToast } from './Toast';
 import { colorDe, enDias, fechaCorta } from './TarjetaCarrusel';
 import '../styles/cierre-editor.css';
@@ -37,9 +38,44 @@ export function CicloResumen({ value }) {
   );
 }
 
+// Fechas exactas del ciclo (para corregir un ciclo ya cerrado o fechas que no siguen la regla "día + N días").
+function FechasExactas({ tarjeta, onSaveFechas }) {
+  const toast = useToast();
+  const base = tarjeta.fechas;
+  const [f, setF] = useState(base);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { setF(base); }, [tarjeta.id, base.cierre, base.vencimiento, base.cierreAnterior, base.vencimientoAnterior]); // eslint-disable-line react-hooks/exhaustive-deps
+  const completo = f.cierre && f.vencimiento && f.cierreAnterior && f.vencimientoAnterior;
+  const error = completo ? validarFechasTarjeta(f) : 'Completá las cuatro fechas.';
+  const dirty = Object.keys(base).some((k) => base[k] !== f[k]);
+  const guardar = async () => {
+    setSaving(true);
+    try { await onSaveFechas(f); toast?.('Fechas guardadas', 'success'); }
+    catch { toast?.('No se pudieron guardar las fechas. Se revirtieron los cambios.', 'error'); }
+    finally { setSaving(false); }
+  };
+  const campo = (k, label) => (
+    <label className="cie-fecha"><span>{label}</span>
+      <input type="date" value={f[k] || ''} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+    </label>
+  );
+  return (
+    <details className="cie-exact">
+      <summary>Fechas exactas del ciclo</summary>
+      <p className="cie-exact-d">Para corregir el ciclo que ya cerró o cuando tu banco no usa siempre el mismo día.</p>
+      <div className="cie-exact-grid">
+        {campo('cierreAnterior', 'Último cierre')}{campo('vencimientoAnterior', 'Su vencimiento')}
+        {campo('cierre', 'Próximo cierre')}{campo('vencimiento', 'Su vencimiento')}
+      </div>
+      {dirty && error && <p className="cie-err" role="alert">{error}</p>}
+      <button type="button" className="cie-link" onClick={guardar} disabled={!dirty || !!error || saving}>{saving ? 'Guardando...' : 'Guardar fechas'}</button>
+    </details>
+  );
+}
+
 // Editor controlado: value/onChange son el borrador; onSave/onCopyAll devuelven promesas (optimista en el hook).
 // otrasDistintas: alguna otra tarjeta tiene fechas distintas (pide confirmación antes de copiar).
-export default function CierreEditor({ tarjeta, value, onChange, dirty, onReset, onSave, onCopyAll, otrasDistintas }) {
+export default function CierreEditor({ tarjeta, value, onChange, dirty, onReset, onSave, onCopyAll, otrasDistintas, onSaveFechas }) {
   const toast = useToast();
   const [ok, setOk] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -110,6 +146,8 @@ export default function CierreEditor({ tarjeta, value, onChange, dirty, onReset,
           })}
         </div>
       </div>
+
+      {onSaveFechas && tarjeta.fechas && <FechasExactas tarjeta={tarjeta} onSaveFechas={onSaveFechas} />}
 
       {c.error && <p className="cie-err" role="alert">{c.error}</p>}
 

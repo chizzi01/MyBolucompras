@@ -62,3 +62,11 @@
 @media (prefers-reduced-motion: reduce) {
   .cie *, .cie-tl-fill, .cie-tl-dot, .cie-tl-hoy, .cie-tl-mark, .cie-tl-lbl { transition: none !important; animation: none !important; }
 }
+
+.cie-exact { border: 1px solid var(--color-border); border-radius: 14px; padding: 12px 14px; background: var(--color-bg); }
+.cie-exact summary { cursor: pointer; font-size: 13px; font-weight: 800; color: var(--color-text-primary); }
+.cie-exact summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 6px; }
+.cie-exact-d { margin: 8px 0 10px; font-size: 12px; color: var(--color-text-secondary); }
+.cie-exact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.cie-fecha { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--color-text-secondary); }
+.cie-fecha input { height: 40px; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-primary); padding: 0 10px; font: inherit; font-size: 13px; text-transform: none; letter-spacing: 0; }
