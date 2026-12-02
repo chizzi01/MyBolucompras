@@ -61,7 +61,7 @@ export default function SplitPanel({ participantes, currentUserId, value, onChan
               color={modoSplit === m.key ? colors.onPrimary : textColor}
               style={styles.modeBtnIcon}
             />
-            <Text style={[styles.modeBtnText, { color: modoSplit === m.key ? colors.onPrimary : textColor }]}>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.modeBtnText, { color: modoSplit === m.key ? colors.onPrimary : textColor }]}>
               {m.label}
             </Text>
           </TouchableOpacity>

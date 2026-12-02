@@ -194,7 +194,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
                     size={15}
                     color={activo ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
                   />
-                  <Text style={[s.tipoBtnText, activo && s.tipoBtnTextActive]}>{op.label}</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[s.tipoBtnText, activo && s.tipoBtnTextActive]}>{op.label}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -268,7 +268,7 @@ export default function AgregarDeudaModal({ route, navigation }) {
                 }}
                 activeOpacity={0.7}
               >
-                <Text style={[s.tipoBtnText, form.tipo === t.value && s.tipoBtnTextActive]}>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[s.tipoBtnText, form.tipo === t.value && s.tipoBtnTextActive]}>
                   {t.label}
                 </Text>
               </TouchableOpacity>

@@ -459,7 +459,7 @@ export default function DeudoresScreen({ navigation }) {
             accessibilityState={{ selected: tabActivo === t.key }}
           >
             <Ionicons name={t.icon} size={15} color={tabActivo === t.key ? colors.onPrimary : secundario} />
-            <Text style={[s.tabBtnText, tabActivo === t.key && s.tabBtnTextActive]} numberOfLines={1}>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[s.tabBtnText, tabActivo === t.key && s.tabBtnTextActive]}>
               {t.label}
             </Text>
             {t.count > 0 && (

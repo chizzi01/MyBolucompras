@@ -184,8 +184,8 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
                   onPress={() => scrollToIndex(index)}
                   activeOpacity={0.7}
                 >
-                  <Text numberOfLines={1} style={[styles.diaChipLabel, { color: chipTextColor }]}>{dia.label}</Text>
-                  <Text numberOfLines={1} style={[styles.diaChipDate, { color: chipSubTextColor }]}>{dia.dateLabel}</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.diaChipLabel, { color: chipTextColor }]}>{dia.label}</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.diaChipDate, { color: chipSubTextColor }]}>{dia.dateLabel}</Text>
                   {isToday && !isSelected && <View style={styles.todayDot} />}
                 </TouchableOpacity>
               </Animated.View>

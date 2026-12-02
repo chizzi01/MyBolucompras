@@ -328,14 +328,14 @@ export default function EditarGastoScreen({ route, navigation }) {
                   onPress={() => !isAlreadyShared && setShareMode('dividir')}
                   disabled={isAlreadyShared}
                 >
-                  <Text style={[s.modeBtnText, shareMode === 'dividir' && s.modeBtnTextActive]}>Dividir entre 2</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[s.modeBtnText, shareMode === 'dividir' && s.modeBtnTextActive]}>Dividir entre 2</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[s.modeBtn, shareMode === 'mismo' && s.modeBtnActive]}
                   onPress={() => !isAlreadyShared && setShareMode('mismo')}
                   disabled={isAlreadyShared}
                 >
-                  <Text style={[s.modeBtnText, shareMode === 'mismo' && s.modeBtnTextActive]}>Mismo monto</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[s.modeBtnText, shareMode === 'mismo' && s.modeBtnTextActive]}>Mismo monto</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -372,7 +372,7 @@ function TipoSelector({ value, onChange, dark, s }) {
               size={18}
               color={activo ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
             />
-            <Text style={[s.tipoBtnText, activo && s.tipoBtnTextActive]}>{op.label}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[s.tipoBtnText, activo && s.tipoBtnTextActive]}>{op.label}</Text>
           </TouchableOpacity>
         );
       })}

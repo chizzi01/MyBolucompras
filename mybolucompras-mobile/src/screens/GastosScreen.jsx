@@ -206,7 +206,7 @@ export default function GastosScreen({ navigation }) {
             color={tabActivo === 'variables' ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
             style={s.tabBtnIcon}
           />
-          <Text style={[s.tabBtnText, tabActivo === 'variables' && s.tabBtnTextActive]}>Variables</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[s.tabBtnText, tabActivo === 'variables' && s.tabBtnTextActive]}>Variables</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[s.tabBtn, tabActivo === 'fijos' && s.tabBtnActiveFijos]}
@@ -219,7 +219,7 @@ export default function GastosScreen({ navigation }) {
             color={tabActivo === 'fijos' ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)}
             style={s.tabBtnIcon}
           />
-          <Text style={[s.tabBtnText, tabActivo === 'fijos' && s.tabBtnTextActive]}>Fijos</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[s.tabBtnText, tabActivo === 'fijos' && s.tabBtnTextActive]}>Fijos</Text>
         </TouchableOpacity>
       </View>
 
