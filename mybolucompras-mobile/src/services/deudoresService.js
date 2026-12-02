@@ -187,14 +187,14 @@ async function marcarPorFiltros(id, deudaActual, user, today, mydata) {
     if (fecha?.includes('/')) fecha = fecha.split('/').reverse().join('-');
     const { data: misGastos, error: mgError } = await supabase
       .from('gastos')
-      .select('id, es_fijo, tipo, fecha, primera_cuota')
+      .select('id, es_fijo, tipo, fecha, primera_cuota, tarjeta_id')
       .eq('user_id', user.id).eq('compartido_con_user_id', otroUserId)
       .gte('precio', monto).lte('precio', monto + 0.011).eq('fecha', fecha);
     if (mgError) throw mgError;
     const ids = (misGastos ?? [])
       .filter(g => gastoEntraEsteMes({
         isFijo: g.es_fijo, tipo: g.tipo,
-        fecha: g.fecha.split('-').reverse().join('/'), primeraCuota: g.primera_cuota,
+        fecha: g.fecha.split('-').reverse().join('/'), primeraCuota: g.primera_cuota, tarjetaId: g.tarjeta_id,
       }, mydata))
       .map(g => g.id);
     const upd = { pagado: true, fecha_pago: today };

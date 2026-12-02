@@ -161,11 +161,11 @@ describe('cierre por tarjeta', () => {
   });
 
   test('misma compra, distinta tarjeta, distinta cuota', () => {
-    // Compra 10/09: para B (cerró 05/09) entra en el resumen siguiente; para A (cierra 24/09) entra en el abierto.
+    // Compra 08/09, hoy 10/09: ninguna entra este mes (B cerró 05/09; A cerró 27/08 y su próximo cierre es 24/09).
     const g = (tarjetaId) => ({ ...credito('08/09/2026', 3), tarjetaId });
     expect(gastoEntraEsteMes(g('B'), mydata, hoy)).toBe(false);
     expect(gastoEntraEsteMes(g('A'), mydata, hoy)).toBe(false);
-    // Compra 03/09: B todavía no había cerrado (cierra 05/09) → entra este mes; A también no cerrado.
+    // Compra 03/09: B todavía no había cerrado (cierra 05/09) → entra este mes; A (cierra 24/09) no.
     const h = (tarjetaId) => ({ ...credito('03/09/2026', 3), tarjetaId });
     expect(gastoEntraEsteMes(h('B'), mydata, hoy)).toBe(true);
     expect(gastoEntraEsteMes(h('A'), mydata, hoy)).toBe(false);
