@@ -151,7 +151,7 @@ export default function OnboardingFlow() {
         <View style={s.stepContent}>
           <Text style={s.label}>Banco</Text>
           <View style={s.selectionGrid}>
-            {BANCOS.map(banco => (
+            {BANCOS.filter(b => b !== 'Ninguno').map(banco => (
               <TouchableOpacity key={banco} style={[s.selectionItem, tarjetaBanco === banco && s.selectionItemActive]} onPress={() => setTarjetaBanco(banco)}>
                 <Text style={[s.selectionText, tarjetaBanco === banco && s.selectionTextActive]}>{banco}</Text>
               </TouchableOpacity>
@@ -237,7 +237,7 @@ export default function OnboardingFlow() {
 
           <Text style={s.sectionLabel}>Bancos</Text>
           <View style={s.selectionGrid}>
-            {BANCOS.map(banco => (
+            {BANCOS.filter(b => b !== 'Ninguno').map(banco => (
               <TouchableOpacity
                 key={banco}
                 style={[s.selectionItem, selectedBancos.includes(banco) && s.selectionItemActive]}

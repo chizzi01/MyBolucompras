@@ -500,83 +500,20 @@ export default function ConfiguracionScreen({ navigation }) {
           </View>
         </AccordionSection>
 
-        {/* Fechas tarjeta */}
-        <AccordionSection title="Fechas de tarjeta" dark={dark}>
-          <View style={s.card}>
-            <Text style={s.hint}>Usadas para calcular cuotas restantes en crédito</Text>
-            
-            <FieldLabel text="Cierre actual" dark={dark} />
-            <TouchableOpacity style={s.input} onPress={() => setShowPicker('cierre')}>
-              <Text style={{ color: dark ? colors.text.dark : colors.text.light }}>{formatDateToDisplay(cierreDate)}</Text>
-            </TouchableOpacity>
-            {showPicker === 'cierre' && (
-              <DateTimePicker
-                value={cierreDate}
-                mode="date"
-                display="default"
-                onChange={(e, date) => {
-                  setShowPicker(null);
-                  if (date) setCierreDate(date);
-                }}
-              />
-            )}
-
-            <FieldLabel text="Vencimiento actual" dark={dark} />
-            <TouchableOpacity style={s.input} onPress={() => setShowPicker('vencimiento')}>
-              <Text style={{ color: dark ? colors.text.dark : colors.text.light }}>{formatDateToDisplay(vencimientoDate)}</Text>
-            </TouchableOpacity>
-            {showPicker === 'vencimiento' && (
-              <DateTimePicker
-                value={vencimientoDate}
-                mode="date"
-                display="default"
-                onChange={(e, date) => {
-                  setShowPicker(null);
-                  if (date) setVencimientoDate(date);
-                }}
-              />
-            )}
-
-            <FieldLabel text="Cierre anterior" dark={dark} />
-            <TouchableOpacity style={s.input} onPress={() => setShowPicker('cierreAnterior')}>
-              <Text style={{ color: dark ? colors.text.dark : colors.text.light }}>{formatDateToDisplay(cierreAnteriorDate)}</Text>
-            </TouchableOpacity>
-            {showPicker === 'cierreAnterior' && (
-              <DateTimePicker
-                value={cierreAnteriorDate}
-                mode="date"
-                display="default"
-                onChange={(e, date) => {
-                  setShowPicker(null);
-                  if (date) setCierreAnteriorDate(date);
-                }}
-              />
-            )}
-
-            <FieldLabel text="Vencimiento anterior" dark={dark} />
-            <TouchableOpacity style={s.input} onPress={() => setShowPicker('vencimientoAnterior')}>
-              <Text style={{ color: dark ? colors.text.dark : colors.text.light }}>{formatDateToDisplay(vencimientoAnteriorDate)}</Text>
-            </TouchableOpacity>
-            {showPicker === 'vencimientoAnterior' && (
-              <DateTimePicker
-                value={vencimientoAnteriorDate}
-                mode="date"
-                display="default"
-                onChange={(e, date) => {
-                  setShowPicker(null);
-                  if (date) setVencimientoAnteriorDate(date);
-                }}
-              />
-            )}
-
-            <TouchableOpacity style={s.saveBtn} onPress={handleGuardarFechas} disabled={loadingFechas}>
-              {loadingFechas
-                ? <ActivityIndicator color={colors.onPrimary} size="small" />
-                : <Text style={s.saveBtnText}>Guardar fechas</Text>
-              }
-            </TouchableOpacity>
-          </View>
-        </AccordionSection>
+        {/* Fechas tarjeta: ahora por tarjeta. El estado/handleGuardarFechas globales quedan como fallback legacy. */}
+        <TouchableOpacity
+          style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}
+          onPress={() => navigation.navigate('TarjetasCierres')}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Editar fechas de cierre en Tarjetas y cierres"
+        >
+          <Ionicons name="calendar-outline" size={22} color={accentText(dark)} />
+          <Text style={{ ...typography.caption, flex: 1, color: dark ? colors.textSecondary.dark : colors.textSecondary.light }}>
+            El cierre y vencimiento ahora se configuran en cada tarjeta. Tocá para editar las fechas.
+          </Text>
+          <Ionicons name="chevron-forward" size={18} color={dark ? colors.textSecondary.dark : colors.textSecondary.light} />
+        </TouchableOpacity>
 
         {/* Seguridad */}
         <AccordionSection title="Seguridad" dark={dark}>
