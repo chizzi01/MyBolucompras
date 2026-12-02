@@ -1,11 +1,11 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { View, Text, ScrollView, Pressable, Alert, Animated, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Pressable, Alert, Animated, StyleSheet, TextInput, Modal } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { colors, fonts } from '../constants/theme';
-import { useTarjetas } from '../hooks/useTarjetasMock'; // ponytail: mock; enchufar queries/useTarjetas al integrar
-import TarjetaCarrusel from '../components/TarjetaCarrusel';
+import { useTarjetasUI as useTarjetas } from '../hooks/useTarjetasUI';
+import TarjetaCarrusel, { COLORES_TARJETA } from '../components/TarjetaCarrusel';
 import CierreEditor, { GuardarBar } from '../components/CierreEditor';
 import { SkeletonBox } from '../components/LoadingSkeleton';
 import { cicloTarjeta } from '../utils/cicloTarjeta';
@@ -34,7 +34,8 @@ function Toast({ msg }) {
 export default function TarjetasCierresScreen({ navigation }) {
   const { dark } = useTheme();
   const insets = useSafeAreaInsets();
-  const { tarjetas, actualizar, loading, error, refetch } = useTarjetas();
+  const { tarjetas, actualizar, agregar, loading, error, refetch } = useTarjetas();
+  const [nueva, setNueva] = useState(false);
   const [sel, setSel] = useState(0);
   const [drafts, setDrafts] = useState({}); // {id: {cierreDia, vencDias}} sin guardar
   const [ok, setOk] = useState(false);
@@ -119,13 +120,16 @@ export default function TarjetasCierresScreen({ navigation }) {
     body = <Centro icon="cloud-offline-outline" titulo="No pudimos cargar tus tarjetas" cta="Reintentar" onPress={refetch} tx={tx} mut={mut} />;
   } else if (vacia) {
     body = <Centro icon="card-outline" titulo="Todavía no tenés tarjetas" sub="Agregá una para definir su cierre y vencimiento." cta="Agregar tu primera tarjeta"
-      onPress={() => Alert.alert('Próximamente', 'El alta de tarjetas se habilita con el servicio de tarjetas.')} tx={tx} mut={mut} />;
+      onPress={() => setNueva(true)} tx={tx} mut={mut} />;
   } else {
     body = (
       <View style={{ gap: 18 }}>
         <TarjetaCarrusel tarjetas={tarjetas} selected={sel} onSelect={i => { setSel(i); setOk(false); setFallo(null); }} drafts={drafts} dark={dark} />
         <CierreEditor key={t.id} tarjeta={t} draft={draft} dark={dark} onChange={setDraft}
           onDeshacer={() => setDrafts(d => { const n = { ...d }; delete n[t.id]; return n; })} onCopiarATodas={usarEnTodas} />
+        <Pressable onPress={() => setNueva(true)} accessibilityRole="button" style={{ alignItems: 'center', padding: 8 }}>
+          <Text style={{ color: tx, fontFamily: fonts.extrabold, fontSize: 13 }}>+ Agregar tarjeta</Text>
+        </Pressable>
         {fallo && (
           <View style={[st.err, { borderColor: colors.error }]} accessibilityLiveRegion="polite">
             <Text style={{ color: dark ? colors.warn.dark : colors.warn.light, fontFamily: fonts.semibold, fontSize: 13, flex: 1 }}>No se pudo guardar el cierre.</Text>
@@ -151,7 +155,60 @@ export default function TarjetasCierresScreen({ navigation }) {
         </View>
       )}
       <Toast msg={toast} />
+      <NuevaTarjeta visible={nueva} onClose={() => setNueva(false)} agregar={agregar} onError={m => setToast({ t: m })} tx={tx} mut={mut} bg={bg} bd={bd} />
     </SafeAreaView>
+  );
+}
+
+const REDES = [['visa', 'Visa'], ['mastercard', 'Mastercard'], ['amex', 'Amex']];
+const VACIA = { banco: '', red: 'visa', ultimos4: '', alias: '', color: 'lima' };
+
+function NuevaTarjeta({ visible, onClose, agregar, onError, tx, mut, bg, bd }) {
+  const [f, setF] = useState(VACIA);
+  const [busy, setBusy] = useState(false);
+  const ok = f.banco.trim() && /^\d{4}$/.test(f.ultimos4);
+  const inp = { color: tx, borderColor: bd, borderWidth: 1, borderRadius: 12, padding: 12, fontFamily: fonts.semibold };
+  const chip = act => ({ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 9999, borderWidth: 1, borderColor: act ? colors.primary : bd, backgroundColor: act ? colors.primary : 'transparent' });
+  const guardar = async () => {
+    setBusy(true);
+    try {
+      await agregar({ ...f, banco: f.banco.trim(), alias: f.alias.trim() });
+      setF(VACIA); onClose();
+    } catch (e) { onError(e?.message || 'No se pudo crear la tarjeta.'); }
+    setBusy(false);
+  };
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,.5)' }}>
+        <View style={{ backgroundColor: bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 12 }}>
+          <Text accessibilityRole="header" style={{ color: tx, fontFamily: fonts.extrabold, fontSize: 18 }}>Agregar tarjeta</Text>
+          <TextInput style={inp} placeholder="Banco" placeholderTextColor={mut} value={f.banco} onChangeText={v => setF({ ...f, banco: v })} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {REDES.map(([k, l]) => (
+              <Pressable key={k} onPress={() => setF({ ...f, red: k })} accessibilityRole="button" style={chip(f.red === k)}>
+                <Text style={{ color: f.red === k ? colors.onPrimary : tx, fontFamily: fonts.semibold }}>{l}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <TextInput style={inp} placeholder="Últimos 4 dígitos" placeholderTextColor={mut} keyboardType="number-pad" maxLength={4} value={f.ultimos4} onChangeText={v => setF({ ...f, ultimos4: v.replace(/\D/g, '') })} />
+          <TextInput style={inp} placeholder="Alias (opcional)" placeholderTextColor={mut} value={f.alias} onChangeText={v => setF({ ...f, alias: v })} />
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            {Object.entries(COLORES_TARJETA).map(([k, c]) => (
+              <Pressable key={k} onPress={() => setF({ ...f, color: k })} accessibilityRole="button" accessibilityLabel={`Color ${k}`}
+                style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.grad[1], borderWidth: 3, borderColor: f.color === k ? tx : 'transparent' }} />
+            ))}
+          </View>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+            <Pressable onPress={onClose} accessibilityRole="button" style={[st.cta, { marginTop: 0, flex: 1, backgroundColor: 'transparent', borderWidth: 1, borderColor: bd }]}>
+              <Text style={{ color: tx, fontFamily: fonts.extrabold }}>Cancelar</Text>
+            </Pressable>
+            <Pressable onPress={guardar} disabled={!ok || busy} accessibilityRole="button" style={[st.cta, { marginTop: 0, flex: 1, opacity: ok && !busy ? 1 : 0.5 }]}>
+              <Text style={{ color: colors.onPrimary, fontFamily: fonts.extrabold }}>Guardar</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
   );
 }
 

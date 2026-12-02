@@ -734,6 +734,9 @@ export default function AgregarScreen() {
                 </Field>
               )}
             </Row>
+            {form.tipo === 'credito' && !form.isFijo && !form.tarjetaId && (
+              <Text style={{ color: dark ? '#9FB8A8' : '#4F6F5E', fontSize: 12 }}>Sin tarjeta: se usa el cierre general</Text>
+            )}
 
             {form.isFijo && (
               <Row>
