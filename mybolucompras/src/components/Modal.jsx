@@ -328,6 +328,9 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                     </div>
                   )}
                 </div>
+                {formData.tipo === 'credito' && !formData.isFijo && !formData.tarjetaId && (
+                  <p style={{ margin: 0, fontSize: 12, color: 'var(--color-text-secondary)' }}>Sin tarjeta: se usa el cierre general</p>
+                )}
 
                 {/* ── 4. Moneda + Precio ── */}
                 <div className="mf-row">

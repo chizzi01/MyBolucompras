@@ -5,9 +5,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { BANCOS, MEDIOS_DE_PAGO, MONEDAS } from '../constants/catalogos';
+import { tarjetasService, REDES } from '../services/tarjetasService';
+import { cicloTarjeta } from '../utils/cicloTarjeta';
 import '../styles/auth.css';
 import '../styles/configuracion.css';
 
+const isoDia = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const EyeIcon = ({ open }) => (open ? <LuEye /> : <LuEyeOff />);
 
 function getPasswordStrength(password) {
@@ -56,6 +59,7 @@ export default function RegisterPage() {
   const [bancosSeleccionados, setBancosSeleccionados] = useState([]);
   const [mediosSeleccionados, setMediosSeleccionados] = useState([]);
   const [monedaPreferida, setMonedaPreferida] = useState('ARS');
+  const [tarjeta, setTarjeta] = useState({ banco: '', red: 'visa', ultimos4: '', cierreDia: '', vencDias: '' });
 
   const strength = useMemo(() => getPasswordStrength(form.password), [form.password]);
 
@@ -140,7 +144,19 @@ export default function RegisterPage() {
     );
   };
 
-  const handleSaveConfig = () => {
+  const handleSaveConfig = async () => {
+    const dia = Number(tarjeta.cierreDia) || 25, venc = Number(tarjeta.vencDias) || 10;
+    if (tarjeta.banco.trim() && /^\d{4}$/.test(tarjeta.ultimos4) && dia >= 1 && dia <= 31 && venc >= 1 && venc <= 25) {
+      const c = cicloTarjeta({ cierreDia: dia, vencDias: venc }, new Date());
+      const u = c.ultimoCierre;
+      try {
+        await tarjetasService.crear({
+          banco: tarjeta.banco.trim(), red: tarjeta.red, ultimos4: tarjeta.ultimos4,
+          cierre: isoDia(c.proximoCierre), vencimiento: isoDia(c.vencimiento),
+          cierreAnterior: isoDia(u), vencimientoAnterior: isoDia(new Date(u.getFullYear(), u.getMonth(), u.getDate() + venc)),
+        });
+      } catch { /* no bloquea el alta; se puede crear luego en Tarjetas */ }
+    }
     const pendingConfig = {
       bancosHabilitados: bancosSeleccionados,
       mediosHabilitados: mediosSeleccionados,
@@ -271,6 +287,22 @@ export default function RegisterPage() {
                   {m.symbol} {m.label}
                 </button>
               ))}
+            </div>
+          </div>
+
+          <div className="setup-section">
+            <div className="setup-section-title">Tu primera tarjeta (opcional)</div>
+            <div className="config-chips">
+              {REDES.map(r => (
+                <button key={r} type="button" className={`config-chip${tarjeta.red === r ? ' active' : ''}`}
+                  onClick={() => setTarjeta(t => ({ ...t, red: r }))}>{r}</button>
+              ))}
+            </div>
+            <div className="config-chips" style={{ marginTop: 10 }}>
+              <label className="config-input"><input aria-label="Banco" placeholder="Banco" value={tarjeta.banco} onChange={e => setTarjeta(t => ({ ...t, banco: e.target.value }))} /></label>
+              <label className="config-input"><input aria-label="Últimos 4 dígitos" placeholder="Últimos 4" inputMode="numeric" maxLength={4} value={tarjeta.ultimos4} onChange={e => setTarjeta(t => ({ ...t, ultimos4: e.target.value.replace(/\D/g, '') }))} /></label>
+              <label className="config-input"><input aria-label="Día de cierre" placeholder="Cierre (día)" inputMode="numeric" maxLength={2} value={tarjeta.cierreDia} onChange={e => setTarjeta(t => ({ ...t, cierreDia: e.target.value.replace(/\D/g, '') }))} /></label>
+              <label className="config-input"><input aria-label="Días hasta el vencimiento" placeholder="Vence (+días)" inputMode="numeric" maxLength={2} value={tarjeta.vencDias} onChange={e => setTarjeta(t => ({ ...t, vencDias: e.target.value.replace(/\D/g, '') }))} /></label>
             </div>
           </div>
 
