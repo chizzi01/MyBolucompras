@@ -557,12 +557,12 @@ const styles = (dark) => StyleSheet.create({
   tipoRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.xs },
   tipoBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 5, paddingVertical: 10, borderRadius: radius.md,
+    gap: 5, paddingVertical: 10, paddingHorizontal: 10, borderRadius: radius.md,
     borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light,
     backgroundColor: dark ? '#08261A' : '#F7F9F7',
   },
   tipoBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  tipoBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
+  tipoBtnText: { flexShrink: 1, textAlign: 'center', ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   tipoBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
   cuotasRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: spacing.xs },
   cuotasPill: {

@@ -1262,7 +1262,7 @@ const styles = (dark) => StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 12,
-    paddingHorizontal: 4,
+    paddingHorizontal: 10,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: dark ? colors.border.dark : colors.border.light,
@@ -1275,6 +1275,7 @@ const styles = (dark) => StyleSheet.create({
   tipoBtnText: {
     ...typography.bodyMed,
     flexShrink: 1,
+    textAlign: 'center',
     color: dark ? colors.textSecondary.dark : colors.textSecondary.light,
   },
   tipoBtnTextActive: {

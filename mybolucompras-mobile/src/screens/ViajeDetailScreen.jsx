@@ -294,9 +294,9 @@ const styles = StyleSheet.create({
   statVal: { fontSize: 20, color: '#fff', fontWeight: '800', marginBottom: 2 },
   statSub: { fontSize: 10, color: 'rgba(255,255,255,0.5)' },
   segmented: { flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 11, padding: 3, gap: 2 },
-  segTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 9, paddingHorizontal: 2, borderRadius: 9 },
+  segTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 9, paddingHorizontal: 8, borderRadius: 9 },
   segTabActive: { backgroundColor: colors.primary },
   segTabIcon: { marginTop: -1 },
-  segTabText: { fontSize: 13, color: 'rgba(255,255,255,0.6)', fontWeight: '600' },
+  segTabText: { flexShrink: 1, textAlign: 'center', fontSize: 13, color: 'rgba(255,255,255,0.6)', fontWeight: '600' },
   segTabTextActive: { color: colors.onPrimary, fontWeight: '800' },
 });
