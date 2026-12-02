@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { LuCreditCard, LuPencil, LuPlus, LuTrash2, LuTriangleAlert, LuX } from 'react-icons/lu';
 import Header from '../components/Navbar';
 import Skeleton, { BUSY } from '../components/Skeleton';
@@ -71,7 +72,7 @@ function AltaModal({ onClose, onAdd, inicial, onDelete }) {
         <button type="submit" className="tj-primary" disabled={!valido}>{inicial ? 'Guardar cambios' : 'Agregar tarjeta'}</button>
         {inicial && (confirmar ? (
           <div className="tj-confirm" role="alert">
-            <span>Los gastos de esta tarjeta quedan sin tarjeta y usan el cierre general.</span>
+            <span>Los gastos de esta tarjeta quedan sin tarjeta.</span>
             <button type="button" className="tj-danger" onClick={onDelete}>Sí, eliminar</button>
             <button type="button" className="tj-ghost" onClick={() => setConfirmar(false)}>Cancelar</button>
           </div>
@@ -105,7 +106,14 @@ export default function TarjetasPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const toast = useToast();
+  const [params] = useSearchParams();
+  const pedida = params.get('tarjeta');
   const [sel, setSel] = useState(0);
+  // Preselección por ?tarjeta=<id> (una vez que cargan las tarjetas).
+  useEffect(() => {
+    const i = pedida ? tarjetas.findIndex((x) => x.id === pedida) : -1;
+    if (i >= 0) setSel(i);
+  }, [pedida, tarjetas.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const [drafts, setDrafts] = useState({});
   const [alta, setAlta] = useState(false);
   const [editando, setEditando] = useState(false);

@@ -15,16 +15,14 @@ import PageHeader from '../components/PageHeader';
 import KpiRow from '../components/KpiRow';
 import CierreChecker from '../components/CierreChecker';
 import FondosModal from '../components/FondosModal';
-import CierreModal from '../components/CierreModal';
 import PresupuestosModal from '../components/PresupuestosModal';
-import { calcVencimiento, calcCierreAnterior } from '../utils/cierre';
 
 function MainPage() {
   const addToast = useToast();
   const {
     gastos, mydata, setMydata, loading,
     agregarGasto, editarGasto, eliminarGasto, actualizarEtiquetaGasto,
-    actualizarCierre, actualizarFondos, agregarEtiqueta, eliminarEtiqueta,
+    actualizarFondos, agregarEtiqueta, eliminarEtiqueta,
   } = useData();
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -123,19 +121,6 @@ function MainPage() {
     await actualizarEtiquetaGasto(updatedItem.id, updatedItem.etiqueta);
   };
 
-  const handleChangeCierre = async (event) => {
-    const { value } = event.target;
-    const vencimientoFormatted = calcVencimiento(value);
-    const cierreAnteriorFormatted = calcCierreAnterior(value);
-    try {
-      await actualizarCierre(value, vencimientoFormatted, cierreAnteriorFormatted, mydata.vencimiento || vencimientoFormatted);
-      setModalVisible(false);
-      addToast('Fecha de cierre actualizada', 'success');
-    } catch {
-      addToast('Error al actualizar el cierre', 'error');
-    }
-  };
-
   const handleAgregarFondos = async (event) => {
     try {
       await actualizarFondos(event.target.value);
@@ -177,14 +162,6 @@ function MainPage() {
     setFormData({ objeto: '', fecha: '', medio: '', cuotas: 1, tipo: '', banco: '', cantidad: 1, precio: '', moneda: mydata?.monedaPreferida || 'ARS' });
   }, [mydata?.monedaPreferida, closeCalc]);
 
-  useEffect(() => {
-    const cierreVencido = !mydata.cierre || mydata.cierre < new Date().toISOString().split('T')[0];
-    if (!loading && cierreVencido) {
-      setModalType('vencimiento');
-      setModalVisible(true);
-    }
-  }, [loading, mydata.cierre]);
-
   // Abrir un modal pedido desde otra pantalla (ej. Reporte o barra lateral: { openModal: 'presupuesto' }).
   const location = useLocation();
   const navigate = useNavigate();
@@ -210,14 +187,13 @@ function MainPage() {
         style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
       >
         <PageHeader
-          cierre={mydata.cierre}
           filterObject={filters.filterObject}
           setFilterObject={filters.setFilterObject}
           presupuestoMax={Number(mydata.presupuestoMensualMax || 0)}
           totalGastado={totalGastado}
           onPresupuestosClick={() => openModal('presupuesto')}
         />
-        <KpiRow mydata={mydata} totalGastado={totalGastado} onFondosClick={() => openModal('fondos')} onCierreClick={() => openModal('vencimiento')} />
+        <KpiRow mydata={mydata} totalGastado={totalGastado} onFondosClick={() => openModal('fondos')} />
         <Table
           data={filteredData}
           mydata={mydata}
@@ -248,14 +224,7 @@ function MainPage() {
             onClose={handleCloseModal}
           />
         )}
-        {modalVisible && modalType === 'vencimiento' && (
-          <CierreModal
-            cierre={mydata.cierre}
-            onSave={(fecha) => handleChangeCierre({ target: { value: fecha } })}
-            onClose={handleCloseModal}
-          />
-        )}
-        {modalVisible && !['presupuesto', 'fondos', 'vencimiento'].includes(modalType) && (
+        {modalVisible && !['presupuesto', 'fondos'].includes(modalType) && (
           <>
             <Modal
               formData={formData}
@@ -270,13 +239,12 @@ function MainPage() {
               setModalVisible={setModalVisible}
               handleEdit={handleEdit}
               handleCloseModal={handleCloseModal}
-              handleChangeCierre={handleChangeCierre}
               handleAgregarFondos={handleAgregarFondos}
               handleCreateEtiqueta={handleCreateEtiqueta}
               totalGastado={totalGastado}
               modalType={modalType}
             />
-            {!['vencimiento', 'fondos', 'crearEtiqueta', 'eliminarEtiqueta', 'eliminar'].includes(modalType) && (
+            {!['fondos', 'crearEtiqueta', 'eliminarEtiqueta', 'eliminar'].includes(modalType) && (
               <button
                 type="button"
                 className="calc-fab"

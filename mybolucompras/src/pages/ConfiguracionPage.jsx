@@ -23,8 +23,6 @@ export default function ConfiguracionPage() {
   const [mediosSeleccionados, setMediosSeleccionados] = useState([]);
   const [monedaPreferida, setMonedaPreferida] = useState('ARS');
   const [fondos, setFondos] = useState('');
-  const [cierre, setCierre] = useState('');
-  const [cierreAnterior, setCierreAnterior] = useState('');
   const [loading, setLoading] = useState(false);
 
   const cargar = () => {
@@ -32,11 +30,9 @@ export default function ConfiguracionPage() {
     setMediosSeleccionados(mydata.mediosHabilitados || []);
     setMonedaPreferida(mydata.monedaPreferida || 'ARS');
     setFondos(String(mydata.fondos ?? 0));
-    setCierre(mydata.cierre || '');
-    setCierreAnterior(mydata.cierreAnterior || '');
   };
 
-  useEffect(cargar, [mydata.bancosHabilitados, mydata.mediosHabilitados, mydata.monedaPreferida, mydata.fondos, mydata.cierre, mydata.cierreAnterior]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(cargar, [mydata.bancosHabilitados, mydata.mediosHabilitados, mydata.monedaPreferida, mydata.fondos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleIn = (setter) => (item) =>
     setter(prev => (prev.includes(item) ? prev.filter(x => x !== item) : [...prev, item]));
@@ -67,8 +63,6 @@ export default function ConfiguracionPage() {
         mediosHabilitados: mediosSeleccionados,
         monedaPreferida,
         fondos: Number(fondos) || 0,
-        cierre,
-        cierreAnterior,
       };
       await configuracionService.actualizar(updated);
       setMydata(updated);

@@ -32,3 +32,14 @@ export function cicloTarjeta({ cierreDia, vencDias }, hoy = new Date()) {
     error: validarFechasTarjeta({ cierre: iso(proximoCierre), vencimiento: iso(vencimiento) }),
   };
 }
+
+// Tarjeta (o cierre general) con el cierre más próximo: { tarjeta, ciclo } o null si no hay.
+// cicloTarjeta nunca devuelve un cierre pasado, así que alcanza con el menor diasAlCierre.
+export function proximoCierre(tarjetas, hoy = new Date()) {
+  let mejor = null;
+  for (const tarjeta of tarjetas) {
+    const ciclo = cicloTarjeta(tarjeta, hoy);
+    if (!mejor || ciclo.diasAlCierre < mejor.ciclo.diasAlCierre) mejor = { tarjeta, ciclo };
+  }
+  return mejor;
+}

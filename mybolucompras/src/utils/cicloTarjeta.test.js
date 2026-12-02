@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cicloTarjeta } from './cicloTarjeta';
+import { cicloTarjeta, proximoCierre } from './cicloTarjeta';
 
 const d = (y, m, day) => new Date(y, m - 1, day, 12);
 const f = x => `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`;
@@ -50,5 +50,24 @@ describe('cicloTarjeta', () => {
   it('error si vencDias fuera de 1-25', () => {
     expect(cicloTarjeta({ cierreDia: 24, vencDias: 10 }, d(2026, 12, 2)).error).toBeNull();
     expect(cicloTarjeta({ cierreDia: 24, vencDias: 26 }, d(2026, 12, 2)).error).toMatch(/entre 1 y 25/);
+  });
+});
+
+describe('proximoCierre', () => {
+  const hoy = d(2026, 12, 10);
+  it('elige el cierre más cercano entre varias', () => {
+    const r = proximoCierre([{ id: 'a', cierreDia: 25, vencDias: 10 }, { id: 'b', cierreDia: 15, vencDias: 10 }, { id: 'general', cierreDia: 5, vencDias: 10 }], hoy);
+    expect(r.tarjeta.id).toBe('b');
+    expect(r.ciclo.diasAlCierre).toBe(5);
+  });
+  it('solo la general', () => {
+    expect(proximoCierre([{ id: 'general', cierreDia: 20, vencDias: 10 }], hoy).tarjeta.id).toBe('general');
+  });
+  it('cierres ya pasados este mes pasan al mes siguiente: gana el menos vencido', () => {
+    const r = proximoCierre([{ id: 'a', cierreDia: 1, vencDias: 10 }, { id: 'b', cierreDia: 9, vencDias: 10 }], hoy);
+    expect(r.tarjeta.id).toBe('a');
+  });
+  it('sin tarjetas devuelve null', () => {
+    expect(proximoCierre([], hoy)).toBeNull();
   });
 });

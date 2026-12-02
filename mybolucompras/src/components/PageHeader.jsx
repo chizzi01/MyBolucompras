@@ -4,19 +4,18 @@ import { useExchangeRate } from '../hooks/useExchangeRate';
 import '../styles/presupuestos.css';
 import { useTheme } from '../context/ThemeContext';
 import { useCalculator } from './Calculator';
+import { useTarjetas } from '../hooks/useTarjetas';
+import { proximoCierre } from '../utils/cicloTarjeta';
+import { nombreCierre } from './KpiRow';
 
-function formatCierre(iso) {
-  if (!iso) return 'sin definir';
-  return iso.split('-').reverse().join('/');
-}
-
-function PageHeader({ cierre, filterObject, setFilterObject, presupuestoMax = 0, totalGastado, onPresupuestosClick }) {
+function PageHeader({ filterObject, setFilterObject, presupuestoMax = 0, totalGastado, onPresupuestosClick }) {
   const { theme, toggleTheme } = useTheme();
   const calc = useCalculator();
   const { usdToArs } = useExchangeRate();
   const gastado = Number(totalGastado?.ARS || 0) + (usdToArs ? Number(totalGastado?.USD || 0) * usdToArs : 0);
   const pct = presupuestoMax > 0 ? Math.round((gastado / presupuestoMax) * 100) : null;
   const estado = pct === null ? 'none' : pct > 100 ? 'over' : pct >= 80 ? 'warn' : 'ok';
+  const prox = proximoCierre(useTarjetas().tarjetas);
   const searchRef = useRef(null);
 
   useEffect(() => {
@@ -34,7 +33,7 @@ function PageHeader({ cierre, filterObject, setFilterObject, presupuestoMax = 0,
     <div className="page-header">
       <div className="page-header-title">
         <h1>Mis gastos</h1>
-        <p>Cierre de tarjeta: {formatCierre(cierre)}</p>
+        <p>Cierre de tarjeta: {prox ? `${prox.ciclo.proximoCierre.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })} · ${nombreCierre(prox.tarjeta)}` : 'sin definir'}</p>
       </div>
       <div className="page-header-actions">
         <label className="page-search">

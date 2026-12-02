@@ -3,6 +3,7 @@ import '../App.css';
 import { parseFecha, parsePrecio } from '../utils/formatters';
 import { Select, MenuItem, InputLabel, FormControl, Button, IconButton, ListItemText } from '@mui/material';
 import Papa from 'papaparse';
+import { useNavigate } from 'react-router-dom';
 import { SkTableRows } from './Skeleton';
 import {
     LuArrowDown, LuArrowLeftRight, LuArrowUp, LuArrowUpDown, LuBanknote, LuCalendar, LuChevronDown,
@@ -45,6 +46,7 @@ const SX_CHIP = {
 };
 
 function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMedios, uniqueEtiquetas, saveItem, uniqueMonedas }) {
+    const navigate = useNavigate();
     if (!Array.isArray(data)) {
         return <div>No hay datos</div>;
     }
@@ -380,7 +382,7 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                 <button type="button" onClick={() => { openModal('fondos'); setShowAgregarMenu(false); }}>
                                     <LuPiggyBank size={16} aria-hidden="true" /> Agregar fondos
                                 </button>
-                                <button type="button" onClick={() => { openModal('vencimiento'); setShowAgregarMenu(false); }}>
+                                <button type="button" onClick={() => { navigate('/tarjetas'); setShowAgregarMenu(false); }}>
                                     <LuLandmark size={16} aria-hidden="true" /> Actualizar cierre
                                 </button>
                             </div>

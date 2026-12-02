@@ -42,6 +42,9 @@ export function useTarjetas() {
   const queryClient = useQueryClient();
   const key = qk.tarjetas(user?.id);
 
+  // El cierre general ya no es una tarjeta: solo queda como respaldo de cálculo para gastos sin tarjeta.
+  const todas = raw.map(conFechas);
+
   // Optimista: si el servicio rechaza, vuelve al estado previo y relanza el error.
   const aplicar = useCallback(async (cambios) => { // cambios: [{ id, patch }]
     const previo = queryClient.getQueryData(key);
@@ -49,7 +52,9 @@ export function useTarjetas() {
       const c = cambios.find(x => x.id === t.id);
       return c ? { ...t, ...c.patch } : t;
     }));
-    try { await Promise.all(cambios.map(c => tarjetasService.actualizar(c.id, c.patch))); }
+    try {
+      await Promise.all(cambios.map(c => tarjetasService.actualizar(c.id, c.patch)));
+    }
     catch (e) { queryClient.setQueryData(key, previo); throw e; }
   }, [queryClient, key]);
 
@@ -57,8 +62,8 @@ export function useTarjetas() {
   // Fechas exactas del ciclo (último cierre/vto y próximo cierre/vto), validadas por el llamador.
   const actualizarFechas = (id, f) => aplicar([{ id, patch: { cierre: f.cierre, vencimiento: f.vencimiento, cierreAnterior: f.cierreAnterior, vencimientoAnterior: f.vencimientoAnterior } }]);
   const copiarATodas = id => {
-    const o = conFechas(raw.find(t => t.id === id));
-    return aplicar(raw.map(t => ({ id: t.id, patch: patch(o) })));
+    const o = todas.find(t => t.id === id);
+    return aplicar(todas.map(t => ({ id: t.id, patch: patch(o) })));
   };
 
   // Alta: cierre 25 / vence a 10 días por defecto (o los de `t`).
@@ -68,5 +73,5 @@ export function useTarjetas() {
     return nueva;
   };
 
-  return { tarjetas: raw.map(conFechas), actualizar, actualizarFechas, copiarATodas, agregar, loading };
+  return { tarjetas: todas, actualizar, actualizarFechas, copiarATodas, agregar, loading };
 }
