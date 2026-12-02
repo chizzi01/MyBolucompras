@@ -25,9 +25,13 @@ export function aPatch({ cierreDia, vencDias }) {
 
 export function useTarjetasUI() {
   const { tarjetas: raw, isLoading, isError, refetch } = useTarjetasQuery();
-  const { crear, actualizar: act } = useTarjetaMutations();
+  const { crear, actualizar: act, copiarATodas: copiar, borrar: bor } = useTarjetaMutations();
   const tarjetas = useMemo(() => raw.map(aUI), [raw]);
   const actualizar = useCallback((id, v) => act.mutateAsync({ id, patch: aPatch(v) }), [act]);
   const agregar = useCallback(t => crear.mutateAsync({ ...aPatch({ cierreDia: 25, vencDias: 10 }), ...t }), [crear]);
-  return { tarjetas, actualizar, agregar, loading: isLoading, error: isError, refetch };
+  const editar = useCallback((id, f) => act.mutateAsync({ id, patch: f }), [act]); // banco/red/ultimos4/alias/color
+  const actualizarFechas = useCallback((id, fechas) => act.mutateAsync({ id, patch: fechas }), [act]);
+  const copiarATodas = useCallback(v => copiar.mutateAsync({ ids: raw.map(t => t.id), patch: aPatch(v) }), [copiar, raw]);
+  const borrar = useCallback(id => bor.mutateAsync(id), [bor]);
+  return { tarjetas, actualizar, agregar, editar, actualizarFechas, copiarATodas, borrar, loading: isLoading, error: isError, refetch };
 }

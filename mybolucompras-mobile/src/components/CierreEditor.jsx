@@ -1,14 +1,19 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { View, Text, Pressable, Animated, Easing, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Animated, Easing, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { colors, fonts, accentText } from '../constants/theme';
 import useReduceMotion from './anim/useReduceMotion';
-import { cicloTarjeta } from '../utils/cicloTarjeta';
+import { cicloTarjeta, fechasIniciales } from '../utils/cicloTarjeta';
+import { validarFechasTarjeta } from '../utils/cuotas';
 import { colorTarjeta, fechaCorta } from './TarjetaCarrusel';
 
 const MESL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const dias = n => `en ${n} ${n === 1 ? 'día' : 'días'}`;
 const DAY = 864e5;
+const toDate = s => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dmy = s => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
 
 const pal = dark => ({
   surf: dark ? '#15472F' : colors.surface.light,
@@ -78,8 +83,63 @@ const Btn = ({ onPress, disabled, label, children, style }) => (
     style={({ pressed }) => [style, { opacity: disabled ? 0.35 : pressed ? 0.8 : 1 }]}>{children}</Pressable>
 );
 
+function FechaField({ label, value, onChange, p }) {
+  const [show, setShow] = useState(false);
+  return (
+    <View style={{ flex: 1 }}>
+      <Text style={[st.sec, { color: p.mut, marginBottom: 6 }]}>{label}</Text>
+      <Btn onPress={() => setShow(true)} label={`${label}: ${dmy(value)}`} style={[st.fecha, { backgroundColor: p.inner, borderColor: p.bd }]}>
+        <Ionicons name="calendar-outline" size={16} color={p.lima} />
+        <Text style={{ color: p.tx, fontFamily: fonts.semibold, fontSize: 14 }}>{dmy(value)}</Text>
+      </Btn>
+      {show && (
+        <DateTimePicker value={toDate(value)} mode="date" display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          onChange={(_, d) => { setShow(Platform.OS === 'ios'); if (d) onChange(toISO(d)); }} />
+      )}
+    </View>
+  );
+}
+
+// Colapsable: 4 fechas exactas del ciclo (último cierre/venc., próximo cierre/venc.), con su propio Guardar.
+function FechasExactas({ tarjeta, p, onGuardar }) {
+  const ini = fechasIniciales(tarjeta, new Date());
+  const key = JSON.stringify(ini);
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState(ini);
+  useEffect(() => { setF(ini); }, [key]);
+  const error = validarFechasTarjeta(f);
+  const dirty = key !== JSON.stringify(f);
+  const set = k => v => setF(o => ({ ...o, [k]: v }));
+  return (
+    <View style={[st.card, { backgroundColor: p.surf, borderColor: p.bd, gap: 14 }]}>
+      <Btn onPress={() => setOpen(o => !o)} label="Fechas exactas del ciclo" style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text style={{ color: p.tx, fontFamily: fonts.extrabold, fontSize: 16, flex: 1 }}>Fechas exactas del ciclo</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={p.mut} />
+      </Btn>
+      {open && (
+        <>
+          <Text style={{ color: p.mut, fontFamily: fonts.semibold, fontSize: 12 }}>Para corregir un ciclo ya cerrado o un resumen con fechas atípicas.</Text>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <FechaField label="ÚLTIMO CIERRE" value={f.cierreAnterior} onChange={set('cierreAnterior')} p={p} />
+            <FechaField label="SU VENCIMIENTO" value={f.vencimientoAnterior} onChange={set('vencimientoAnterior')} p={p} />
+          </View>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <FechaField label="PRÓXIMO CIERRE" value={f.cierre} onChange={set('cierre')} p={p} />
+            <FechaField label="SU VENCIMIENTO" value={f.vencimiento} onChange={set('vencimiento')} p={p} />
+          </View>
+          {!!error && <Text style={{ color: p.warn, fontFamily: fonts.semibold, fontSize: 12 }} accessibilityLiveRegion="polite">{error}</Text>}
+          <Btn onPress={() => onGuardar(f)} disabled={!dirty || !!error} label="Guardar fechas exactas"
+            style={[st.save, { height: 44, backgroundColor: dirty && !error ? '#92FF5F' : p.inner, borderColor: p.bd }]}>
+            <Text style={{ color: dirty && !error ? '#0F3B27' : p.mut, fontFamily: fonts.extrabold, fontSize: 14 }}>Guardar fechas</Text>
+          </Btn>
+        </>
+      )}
+    </View>
+  );
+}
+
 // tarjeta: {id, banco, color, cierreDia, vencDias} guardada; draft: valores en edicion (o null).
-export default function CierreEditor({ tarjeta, draft, dark = true, onChange, onDeshacer, onCopiarATodas }) {
+export default function CierreEditor({ tarjeta, draft, dark = true, onChange, onDeshacer, onCopiarATodas, onGuardarFechas }) {
   const p = pal(dark);
   const reduce = useReduceMotion();
   const c = colorTarjeta(tarjeta);
@@ -160,6 +220,8 @@ export default function CierreEditor({ tarjeta, draft, dark = true, onChange, on
         </View>
       </View>
 
+      {onGuardarFechas && <FechasExactas tarjeta={tarjeta} p={p} onGuardar={onGuardarFechas} />}
+
       <Btn onPress={onCopiarATodas} label="Usar estas fechas en todas las tarjetas" style={{ height: 40, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ color: p.lima, fontFamily: fonts.extrabold, fontSize: 13 }}>Usar en todas las tarjetas</Text>
       </Btn>
@@ -203,5 +265,6 @@ const st = StyleSheet.create({
   info: { borderRadius: 16, borderWidth: 1, padding: 14, flexDirection: 'row', gap: 12 },
   infoIc: { width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(146,255,95,.13)', alignItems: 'center', justifyContent: 'center' },
   infoTx: { fontSize: 13, lineHeight: 19, fontFamily: fonts.semibold },
+  fecha: { height: 44, borderRadius: 12, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
   save: { height: 52, borderRadius: 9999, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
 });

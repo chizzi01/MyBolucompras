@@ -1,6 +1,6 @@
 process.env.TZ = 'America/Argentina/Buenos_Aires';
 
-const { cicloTarjeta } = require('../cicloTarjeta');
+const { cicloTarjeta, fechasIniciales } = require('../cicloTarjeta');
 
 const d = (y, m, day) => new Date(y, m - 1, day, 12);
 const f = x => `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`;
@@ -51,5 +51,21 @@ describe('cicloTarjeta', () => {
   it('error si vencDias fuera de 1-25', () => {
     expect(cicloTarjeta({ cierreDia: 24, vencDias: 10 }, d(2026, 12, 2)).error).toBeNull();
     expect(cicloTarjeta({ cierreDia: 24, vencDias: 26 }, d(2026, 12, 2)).error).toMatch(/entre 1 y 25/);
+  });
+});
+
+describe('fechasIniciales', () => {
+  const base = { cierreDia: 1, vencDias: 10 };
+  it('usa las guardadas si son válidas y el cierre no pasó', () => {
+    const t = { ...base, cierre: '2025-01-01', vencimiento: '2025-01-11', cierreAnterior: '2024-12-01', vencimientoAnterior: '2024-12-11' };
+    expect(fechasIniciales(t, d(2024, 12, 15))).toEqual({ cierreAnterior: '2024-12-01', vencimientoAnterior: '2024-12-11', cierre: '2025-01-01', vencimiento: '2025-01-11' });
+  });
+  it('si el cierre ya pasó, deriva del día/venc', () => {
+    const t = { ...base, cierre: '2024-12-01', vencimiento: '2024-12-11', cierreAnterior: '2024-11-01', vencimientoAnterior: '2024-11-11' };
+    expect(fechasIniciales(t, d(2024, 12, 15))).toEqual({ cierreAnterior: '2024-12-01', vencimientoAnterior: '2024-12-11', cierre: '2025-01-01', vencimiento: '2025-01-11' });
+  });
+  it('sin anteriores guardados deriva', () => {
+    const t = { ...base, cierre: '2025-01-01', vencimiento: '2025-01-11' };
+    expect(fechasIniciales(t, d(2024, 12, 15)).cierreAnterior).toBe('2024-12-01');
   });
 });

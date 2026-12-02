@@ -42,6 +42,23 @@ export function useTarjetaMutations() {
     onSettled: invalidar,
   });
 
+  // Mismo patch de fechas en varias tarjetas, una sola mutación (snapshot/rollback únicos).
+  const copiarATodas = useMutation({
+    mutationFn: ({ ids, patch }) => {
+      const error = validarFechasTarjeta(patch);
+      if (error) throw new Error(error);
+      return Promise.all(ids.map(id => tarjetasService.actualizar(id, patch)));
+    },
+    onMutate: async ({ ids, patch }) => {
+      await queryClient.cancelQueries({ queryKey });
+      const prev = queryClient.getQueryData(queryKey);
+      queryClient.setQueryData(queryKey, old => (old ?? []).map(t => (ids.includes(t.id) ? { ...t, ...patch } : t)));
+      return { prev };
+    },
+    onError: (_, __, ctx) => { if (ctx?.prev !== undefined) queryClient.setQueryData(queryKey, ctx.prev); },
+    onSettled: invalidar,
+  });
+
   const borrar = useMutation({
     mutationFn: (id) => tarjetasService.borrar(id),
     onSettled: () => { invalidar(); queryClient.invalidateQueries({ queryKey: ['gastos'] }); },
@@ -59,5 +76,5 @@ export function useTarjetaMutations() {
     onSettled: invalidar,
   });
 
-  return { crear, actualizar, borrar, ordenar };
+  return { crear, actualizar, copiarATodas, borrar, ordenar };
 }
