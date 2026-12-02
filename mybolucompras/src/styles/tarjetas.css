@@ -39,7 +39,7 @@
 .tj-primary:disabled { opacity: .45; cursor: default; }
 
 .tj-overlay { position: fixed; inset: 0; z-index: 1000; background: var(--modal-backdrop); display: flex; align-items: center; justify-content: center; padding: var(--space-4); }
-.tj-modal { width: 100%; max-width: 420px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow-xl); }
+.tj-modal { width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow-xl); }
 .tj-modal-head { display: flex; align-items: center; }
 .tj-modal-head h2 { margin: 0; font-size: 18px; color: var(--color-text-primary); }
 .tj-x { margin-left: auto; width: 36px; height: 36px; border-radius: 10px; border: 0; background: transparent; color: var(--color-text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -50,3 +50,12 @@
 .tj-sw[aria-pressed="true"] { border-color: var(--color-text-primary); }
 
 @media (prefers-reduced-motion: reduce) { .tj-pill, .tj-row { transition: none; } }
+
+.tj-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tj-chip { min-height: 34px; padding: 0 14px; border-radius: 9999px; border: 1.5px solid var(--color-border); background: var(--color-surface); color: var(--color-text-secondary); font: inherit; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.tj-chip:hover:not([aria-checked="true"]) { border-color: var(--color-primary); color: var(--color-primary); }
+.tj-chip[aria-checked="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.tj-seg { display: flex; padding: 4px; gap: 4px; border-radius: 22px; background: var(--color-bg); border: 1px solid var(--color-border); }
+.tj-seg button { flex: 1; min-height: 36px; border: 0; border-radius: 9999px; background: transparent; color: var(--color-text-secondary); font: inherit; font-size: 13px; font-weight: 800; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.tj-seg button[aria-checked="true"] { background: var(--color-primary); color: var(--color-on-primary); }
+.tj-chip:focus-visible, .tj-seg button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }

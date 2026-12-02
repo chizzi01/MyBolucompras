@@ -7,13 +7,19 @@ import CierreEditor, { CicloResumen } from '../components/CierreEditor';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTarjetas } from '../hooks/useTarjetas';
 import { useAuth } from '../context/AuthContext';
+import { useData } from '../context/DataContext';
+import { BANCOS } from '../constants/catalogos';
 import { useToast } from '../components/Toast';
 import { qk } from '../lib/queryKeys';
 import { tarjetasService } from '../services/tarjetasService';
 import { cicloTarjeta } from '../utils/cicloTarjeta';
 import '../styles/tarjetas.css';
 
+const REDES = [['visa', 'Visa'], ['mastercard', 'Mastercard'], ['amex', 'Amex']];
+
 function AltaModal({ onClose, onAdd }) {
+  const { mydata } = useData();
+  const bancos = (mydata?.bancosHabilitados?.length ? mydata.bancosHabilitados : BANCOS).filter((b) => b !== 'Ninguno');
   const [f, setF] = useState({ banco: '', red: 'visa', ultimos4: '', alias: '', color: 'lima' });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const valido = f.banco.trim() && /^\d{4}$/.test(f.ultimos4);
@@ -33,10 +39,22 @@ function AltaModal({ onClose, onAdd }) {
           <h2 id="tj-alta-t">Agregar tarjeta</h2>
           <button type="button" className="tj-x" onClick={onClose} aria-label="Cerrar"><LuX size={18} aria-hidden="true" /></button>
         </div>
-        <label className="tj-f"><span>Banco</span><input autoFocus value={f.banco} onChange={set('banco')} maxLength={30} /></label>
-        <label className="tj-f"><span>Red</span>
-          <select value={f.red} onChange={set('red')}><option value="visa">Visa</option><option value="mastercard">Mastercard</option><option value="amex">Amex</option></select>
-        </label>
+        <div className="tj-f"><span>Banco</span>
+          <div className="tj-chips" role="radiogroup" aria-label="Banco">
+            {bancos.map((b) => (
+              <button key={b} type="button" role="radio" aria-checked={f.banco === b} className="tj-chip"
+                onClick={() => setF({ ...f, banco: b })}>{b}</button>
+            ))}
+          </div>
+        </div>
+        <div className="tj-f"><span>Red</span>
+          <div className="tj-seg" role="radiogroup" aria-label="Red">
+            {REDES.map(([v, t]) => (
+              <button key={v} type="button" role="radio" aria-checked={f.red === v}
+                onClick={() => setF({ ...f, red: v })}>{t}</button>
+            ))}
+          </div>
+        </div>
         <label className="tj-f"><span>Últimos 4 dígitos</span>
           <input inputMode="numeric" value={f.ultimos4} maxLength={4} onChange={(e) => setF({ ...f, ultimos4: e.target.value.replace(/\D/g, '') })} />
         </label>
