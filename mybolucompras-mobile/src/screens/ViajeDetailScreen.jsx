@@ -15,6 +15,7 @@ import ViajeBalanceTab from '../components/viajes/ViajeBalanceTab';
 import ViajeNotasTab from '../components/viajes/ViajeNotasTab';
 import ViajeOpcionesSheet from '../components/viajes/ViajeOpcionesSheet';
 import ViajeCalendarioTab from '../components/viajes/ViajeCalendarioTab';
+import { getEstadoViaje } from '../components/viajes/ViajeCard';
 
 const TABS = [
   { label: 'Gastos', icon: 'cash-outline' },
@@ -24,6 +25,11 @@ const TABS = [
 ];
 const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6', '#EC4899'];
 const MAX_AVATARS = 4;
+const ESTADO_UI = {
+  curso: { label: 'En curso', icon: 'radio-button-on', bg: '#92FF5F', fg: '#0F3B27' },
+  proximo: { label: 'Próximo', icon: 'calendar-outline', bg: '#0B5C63', fg: '#FFFFFF' },
+  finalizado: { label: 'Finalizado', icon: 'checkmark-circle-outline', bg: 'rgba(18,22,20,0.85)', fg: '#FFFFFF' },
+};
 
 export default function ViajeDetailScreen() {
   const { dark } = useTheme();
@@ -60,6 +66,7 @@ export default function ViajeDetailScreen() {
 
   if (!viaje) return null;
 
+  const est = getEstadoViaje(viaje);
   const rangoFechas = formatRangoFechas(viaje.fechaDesde, viaje.fechaHasta);
   const visibleParticipants = viaje.participantes.slice(0, MAX_AVATARS);
   const overflowCount = viaje.participantes.length - MAX_AVATARS;
@@ -99,14 +106,9 @@ export default function ViajeDetailScreen() {
         </View>
         <View style={styles.titleBlock}>
           <Text style={styles.viajeTitulo} numberOfLines={1}>{viaje.titulo}</Text>
-          <View style={[styles.badge, {
-            backgroundColor: activo ? 'rgba(16,185,129,0.22)' : 'rgba(100,116,139,0.22)',
-            borderColor: activo ? 'rgba(16,185,129,0.35)' : 'rgba(100,116,139,0.35)',
-          }]}>
-            <View style={[styles.badgeDot, { backgroundColor: activo ? '#10B981' : '#6F8F7E' }]} />
-            <Text style={[styles.badgeText, { color: activo ? '#6EE7B7' : '#B7D3C2' }]}>
-              {activo ? 'Activo' : 'Archivado'}
-            </Text>
+          <View style={[styles.badge, { backgroundColor: ESTADO_UI[est].bg, borderColor: 'transparent' }]}>
+            <Ionicons name={ESTADO_UI[est].icon} size={11} color={ESTADO_UI[est].fg} />
+            <Text style={[styles.badgeText, { color: ESTADO_UI[est].fg }]}>{ESTADO_UI[est].label}</Text>
           </View>
         </View>
       </View>

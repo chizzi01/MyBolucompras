@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, RefreshControl, Animated, PanResponder } from 'react-native';
+import { View, Text, TextInput, ScrollView, FlatList, TouchableOpacity, StyleSheet, RefreshControl, Animated, PanResponder } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius, typography, accentText } from '../../constants/theme';
@@ -47,12 +47,16 @@ function groupGastos(gastos) {
   });
   const items = [];
   let lastKey = null;
+  let sep = null;
   for (const g of sorted) {
     const dateKey = g.fecha ? g.fecha.slice(0, 10) : 'sin-fecha';
     if (dateKey !== lastKey) {
-      items.push({ type: 'sep', label: formatDateSep(g.fecha), key: `sep-${dateKey}-${items.length}` });
+      sep = { type: 'sep', label: formatDateSep(g.fecha), key: `sep-${dateKey}-${items.length}` };
+      items.push(sep);
       lastKey = dateKey;
     }
+    sep.count = (sep.count || 0) + 1;
+    sep.total = (sep.total || 0) + (g.precio || 0);
     items.push({ type: 'gasto', ...g, key: g.id });
   }
   return items;
@@ -159,11 +163,27 @@ export default function ViajeGastosTab({ viaje, gastos, onGastoAdded, participan
     });
   };
 
-  const flatItems = useMemo(() => groupGastos(gastos), [gastos]);
+  const [query, setQuery] = useState('');
+  const [quien, setQuien] = useState(null);
+  const filtrados = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return gastos.filter(g => (!quien || g.pagadoPor === quien) && (!q || (g.objeto || '').toLowerCase().includes(q)));
+  }, [gastos, query, quien]);
+  const flatItems = useMemo(() => groupGastos(filtrados), [filtrados]);
+  const hayFiltro = !!query.trim() || !!quien;
+  const borderSoft = dark ? colors.border.dark : colors.border.light;
 
   const renderItem = ({ item }) => {
     if (item.type === 'sep') {
-      return <Text style={[styles.dateSep, { color: subtextColor }]}>{item.label}</Text>;
+      return (
+        <View style={styles.sepRow}>
+          <Text style={[styles.dateSep, { color: subtextColor }]}>{item.label}</Text>
+          <View style={[styles.sepCount, { backgroundColor: dark ? '#15472F' : '#E4EEE6' }]}>
+            <Text style={{ fontSize: 11, fontWeight: '700', color: subtextColor }}>{item.count}</Text>
+          </View>
+          <Text style={[styles.sepTotal, { color: textColor }]}>${formatMontoEuropeo(item.total)}</Text>
+        </View>
+      );
     }
 
     return (
@@ -195,11 +215,55 @@ export default function ViajeGastosTab({ viaje, gastos, onGastoAdded, participan
         keyExtractor={item => item.key}
         renderItem={renderItem}
         contentContainerStyle={{ padding: spacing.md, paddingBottom: 100 }}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={gastos.length > 0 ? (
+          <View style={{ gap: spacing.sm }}>
+            <View style={[styles.search, { backgroundColor: surfaceBg, borderColor: borderSoft }]}>
+              <Ionicons name="search" size={16} color={subtextColor} />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Buscar gasto"
+                placeholderTextColor={subtextColor}
+                style={[styles.searchInput, { color: textColor }]}
+                accessibilityLabel="Buscar gasto"
+                returnKeyType="search"
+              />
+              {!!query && (
+                <TouchableOpacity onPress={() => setQuery('')} hitSlop={8} accessibilityLabel="Borrar búsqueda">
+                  <Ionicons name="close-circle" size={16} color={subtextColor} />
+                </TouchableOpacity>
+              )}
+            </View>
+            {viaje.participantes.length > 1 && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                {[{ userId: null, nombre: 'Todos' }, ...viaje.participantes].map(p => {
+                  const on = quien === p.userId;
+                  return (
+                    <TouchableOpacity
+                      key={p.userId ?? 'todos'}
+                      onPress={() => setQuien(p.userId)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                      style={[styles.chipQ, { borderColor: on ? colors.primary : borderSoft, backgroundColor: on ? colors.primary : surfaceBg }]}
+                    >
+                      {p.userId && <View style={[styles.chipDot, { backgroundColor: participantColor(p.userId) }]} />}
+                      <Text style={{ fontSize: 13, fontWeight: '700', color: on ? colors.onPrimary : subtextColor }}>{p.userId ? p.nombre.split(' ')[0] : p.nombre}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            )}
+          </View>
+        ) : null}
         refreshControl={<RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={accentText(dark)} colors={[accentText(dark)]} />}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Ionicons name="cash-outline" size={40} color={subtextColor} />
-            <Text style={[styles.emptyText, { color: subtextColor }]}>Sin gastos todavía</Text>
+            <View style={[styles.emptyIc, { backgroundColor: dark ? '#15472F' : '#E4EEE6' }]}>
+              <Ionicons name={hayFiltro ? 'search-outline' : 'receipt-outline'} size={30} color={accentText(dark)} />
+            </View>
+            <Text style={[styles.emptyTitle, { color: textColor }]}>{hayFiltro ? 'Nada coincide con la búsqueda' : 'Sin gastos todavía'}</Text>
+            {!hayFiltro && <Text style={[styles.emptyText, { color: subtextColor }]}>Cargá el primer gasto y la app reparte las cuentas.</Text>}
           </View>
         }
       />
@@ -237,10 +301,16 @@ const swipeStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  dateSep: {
-    fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5,
-    marginTop: 12, marginBottom: 4,
-  },
+  sepRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, marginBottom: 6 },
+  dateSep: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
+  sepCount: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  sepTotal: { marginLeft: 'auto', fontSize: 13, fontWeight: '800' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1 },
+  searchInput: { flex: 1, fontSize: 14, paddingVertical: 8 },
+  chipQ: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: 9999, borderWidth: 1 },
+  chipDot: { width: 8, height: 8, borderRadius: 4 },
+  emptyIc: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  emptyTitle: { fontSize: 16, fontWeight: '800' },
   item: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
     paddingHorizontal: 10, paddingVertical: 14, borderRadius: 10, borderWidth: 1,
@@ -259,7 +329,7 @@ const styles = StyleSheet.create({
   },
   readonlyText: { color: '#F59E0B', fontSize: 13, fontWeight: '600' },
   empty: { alignItems: 'center', paddingTop: 60, gap: spacing.sm },
-  emptyText: { ...typography.body },
+  emptyText: { ...typography.body, textAlign: 'center' },
   fab: {
     position: 'absolute', bottom: 24, right: spacing.md,
     backgroundColor: colors.primary, borderRadius: radius.full,

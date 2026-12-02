@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import {
   View, Text, FlatList, ScrollView, StyleSheet, TouchableOpacity, RefreshControl,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../context/ThemeContext';
@@ -18,6 +18,7 @@ const FILTROS = [['todos', 'Todos'], ['curso', 'En curso'], ['proximo', 'Próxim
 
 export default function ViajesScreen() {
   const { dark } = useTheme();
+  const insets = useSafeAreaInsets();
   const { viajes, loading, refetch } = useViajes();
   const navigation = useNavigation();
   const [showCrear, setShowCrear] = useState(false);
@@ -64,7 +65,7 @@ export default function ViajesScreen() {
         keyExtractor={() => 'empty'}
         renderItem={null}
         ListHeaderComponent={
-          <View style={{ padding: spacing.md, paddingBottom: spacing.md + TAB_BAR_CLEARANCE }}>
+          <View style={{ padding: spacing.md, paddingBottom: spacing.md + TAB_BAR_CLEARANCE + insets.bottom }}>
             {viajes.length > 0 && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -spacing.md }} contentContainerStyle={styles.filtros}>
                 {FILTROS.map(([k, label]) => {
