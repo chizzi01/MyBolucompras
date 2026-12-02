@@ -40,3 +40,15 @@
 .ayuda-a { padding-left: calc(var(--space-5) + 34px + var(--space-4)); }
 @media (max-width: 600px) { .ayuda-page { padding: var(--space-5) var(--space-4); } .ayuda-a { padding-left: var(--space-5); } }
 @media (prefers-reduced-motion: reduce) { .ayuda-cat { transition: none; } }
+
+@keyframes ayuda-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes ayuda-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.ayuda-title, .ayuda-subtitle, .ayuda-search, .ayuda-cats { animation: ayuda-in .45s cubic-bezier(.2,.8,.2,1) both; }
+.ayuda-subtitle { animation-delay: 50ms; }
+.ayuda-search { animation-delay: 100ms; }
+.ayuda-cats { animation-delay: 150ms; }
+.ayuda-item { animation: ayuda-in .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(200ms + var(--d, 0ms)); }
+.ayuda-a:not([hidden]) { animation: ayuda-open .25s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) {
+  .ayuda-title, .ayuda-subtitle, .ayuda-search, .ayuda-cats, .ayuda-item, .ayuda-a:not([hidden]) { animation: none; }
+}

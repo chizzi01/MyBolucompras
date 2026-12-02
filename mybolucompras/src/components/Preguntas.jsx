@@ -79,12 +79,12 @@ const Preguntas = () => {
               </button>
             ))}
           </div>
-          <div className="ayuda-list">
-            {items.map((f) => {
+          <div className="ayuda-list" key={cat}>
+            {items.map((f, n) => {
               const isOpen = open === f.i;
               const Ic = catDe(f.c).icon;
               return (
-                <div key={f.i} className={`ayuda-item${isOpen ? ' is-open' : ''}`}>
+                <div key={f.i} className={`ayuda-item${isOpen ? ' is-open' : ''}`} style={{ '--d': `${Math.min(n, 12) * 35}ms` }}>
                   <h2>
                     <button
                       type="button"
