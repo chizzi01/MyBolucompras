@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { LuPlane, LuLandmark, LuCreditCard, LuUser, LuTarget, LuCalendarClock, LuMoon, LuCheck } from 'react-icons/lu';
 import Header from '../components/Navbar';
 import { useData } from '../context/DataContext';
@@ -22,8 +23,6 @@ export default function ConfiguracionPage() {
   const [mediosSeleccionados, setMediosSeleccionados] = useState([]);
   const [monedaPreferida, setMonedaPreferida] = useState('ARS');
   const [fondos, setFondos] = useState('');
-  const [cierre, setCierre] = useState('');
-  const [cierreAnterior, setCierreAnterior] = useState('');
   const [loading, setLoading] = useState(false);
 
   const cargar = () => {
@@ -31,11 +30,9 @@ export default function ConfiguracionPage() {
     setMediosSeleccionados(mydata.mediosHabilitados || []);
     setMonedaPreferida(mydata.monedaPreferida || 'ARS');
     setFondos(String(mydata.fondos ?? 0));
-    setCierre(mydata.cierre || '');
-    setCierreAnterior(mydata.cierreAnterior || '');
   };
 
-  useEffect(cargar, [mydata.bancosHabilitados, mydata.mediosHabilitados, mydata.monedaPreferida, mydata.fondos, mydata.cierre, mydata.cierreAnterior]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(cargar, [mydata.bancosHabilitados, mydata.mediosHabilitados, mydata.monedaPreferida, mydata.fondos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleIn = (setter) => (item) =>
     setter(prev => (prev.includes(item) ? prev.filter(x => x !== item) : [...prev, item]));
@@ -66,8 +63,6 @@ export default function ConfiguracionPage() {
         mediosHabilitados: mediosSeleccionados,
         monedaPreferida,
         fondos: Number(fondos) || 0,
-        cierre,
-        cierreAnterior,
       };
       await configuracionService.actualizar(updated);
       setMydata(updated);
@@ -140,17 +135,10 @@ export default function ConfiguracionPage() {
             </div>
 
             <div className="config-card">
-              {cardHead(LuCalendarClock, 'Tarjetas y cierre', 'Para calcular en qué mes cae cada cuota')}
-              <div className="config-row2">
-                <label className="config-field">
-                  <span>Cierre actual</span>
-                  <span className="config-input"><input type="date" value={cierre} onChange={(e) => setCierre(e.target.value)} /></span>
-                </label>
-                <label className="config-field">
-                  <span>Cierre anterior</span>
-                  <span className="config-input"><input type="date" value={cierreAnterior} onChange={(e) => setCierreAnterior(e.target.value)} /></span>
-                </label>
-              </div>
+              {cardHead(LuCalendarClock, 'Tarjetas y cierre', 'Cada tarjeta tiene su cierre y vencimiento para calcular tus cuotas')}
+              <Link to="/tarjetas" className="config-btn-ghost" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
+                Administrar tarjetas y cierres
+              </Link>
             </div>
 
             <div className="config-card">

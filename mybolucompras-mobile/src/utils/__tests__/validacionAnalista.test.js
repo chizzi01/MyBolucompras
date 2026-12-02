@@ -75,3 +75,70 @@ describe('V-01/V-04/V-08 menores del Analista', () => {
     expect(pagadoDelMes(row, hoy)).toBe(false);
   });
 });
+
+// docs/casos-cierre-tarjeta.md — camino por tarjeta (mydata.tarjetas + gasto.tarjetaId).
+describe('casos del analista: primera cuota por tarjeta', () => {
+  const { getCreditoBillingStartIndex } = require('../cuotas');
+  const { calcularTotalesPorMoneda } = require('../proyeccion');
+  const hoyRef = new Date(2026, 0, 5);
+  const idx = (y, m) => y * 12 + (m - 1);
+  // cierre/vto del primer ciclo (enero del año base); vto en el mes dado.
+  const run = (tarjeta, compra, extra = {}) =>
+    getCreditoBillingStartIndex({ fecha: compra, tipo: 'credito', tarjetaId: 'T', ...extra }, { tarjetas: [{ id: 'T', ...tarjeta }] }, hoyRef);
+  const c15 = { cierre: '2026-01-15', vencimiento: '2026-01-25' };
+  const c28 = { cierre: '2026-01-28', vencimiento: '2026-02-07' };
+  const dia = (cierre) => ({ cierre, vencimiento: `2026-02-10` });
+
+  test.each([
+    [1, '10/01/2026', 2026, 1], [2, '15/01/2026', 2026, 1], [3, '16/01/2026', 2026, 2],
+    [4, '31/12/2025', 2026, 1], [5, '16/12/2026', 2027, 1],
+  ])('caso %i cierre 15: %s', (_n, f, y, m) => expect(run(c15, f)).toBe(idx(y, m)));
+
+  test.each([[6, '28/01/2026', 2], [7, '29/01/2026', 3]])('caso %i cierre 28 vto mes siguiente', (_n, f, m) =>
+    expect(run(c28, f)).toBe(idx(2026, m)));
+
+  test('caso 8: tarjeta sin cierre y sin global -> mes de compra', () =>
+    expect(run({ cierre: '' }, '10/01/2026')).toBe(idx(2026, 1)));
+
+  test('caso 9: vto-cierre > 25 días: JS cae a mes de compra (SQL usa el global: divergencia abierta)', () =>
+    expect(run({ cierre: '2026-01-15', vencimiento: '2026-03-01' }, '10/01/2026')).toBe(idx(2026, 1)));
+
+  test('caso 10: primera cuota no depende de cuotas', () =>
+    expect(run(c15, '10/01/2026', { cuotas: 1 })).toBe(run(c15, '10/01/2026', { cuotas: 12 })));
+
+  // casos 11-13 (es_fijo/débito, UPDATE, recalculo al cargar cierre) son triggers SQL, sin equivalente JS.
+
+  test.each([
+    [14, '2026-01-31', '30/01/2026', 2026, 2], [15, '2026-01-31', '31/01/2026', 2026, 2],
+    [16, '2026-01-31', '01/02/2026', 2026, 3], [17, '2026-01-31', '29/03/2026', 2026, 4],
+    [18, '2026-01-31', '30/03/2026', 2026, 4], [19, '2026-01-31', '31/03/2026', 2026, 4],
+    [20, '2026-01-30', '30/01/2026', 2026, 2], [21, '2026-01-30', '31/01/2026', 2026, 3],
+    [22, '2026-01-30', '30/03/2026', 2026, 4], [22, '2026-01-30', '31/03/2026', 2026, 5],
+    [23, '2026-01-29', '29/01/2026', 2026, 2], [24, '2026-01-29', '30/01/2026', 2026, 3],
+    [26, '2026-01-29', '29/03/2026', 2026, 4],
+  ])('caso %i anclaje día (cierre %s) compra %s', (_n, cierre, f, y, m) =>
+    expect(run(dia(cierre), f)).toBe(idx(y, m)));
+
+  test('caso 25: cierre 29, 2028 bisiesto, compra 29-feb -> 2028-03', () =>
+    expect(getCreditoBillingStartIndex({ fecha: '29/02/2028', tipo: 'credito', tarjetaId: 'T' },
+      { tarjetas: [{ id: 'T', cierre: '2028-01-29', vencimiento: '2028-02-10' }] }, new Date(2028, 0, 5))).toBe(idx(2028, 3)));
+
+  test('invariante: tarjetas con las mismas fechas que el global dan el mismo total mensual', () => {
+    const sepFechas = { cierreAnterior: '2026-08-27', vencimientoAnterior: '2026-09-10', cierre: '2026-09-24', vencimiento: '2026-10-08' };
+    const global = { ...sepFechas };
+    const porTarjeta = { ...sepFechas, tarjetas: [{ id: 'A', ...sepFechas }, { id: 'B', ...sepFechas }] };
+    const base = [
+      { id: 1, precio: 900, cuotas: 3, tipo: 'credito', fecha: '10/09/2026' },
+      { id: 2, precio: 500, cuotas: 1, tipo: 'credito', fecha: '28/09/2026' },
+      { id: 3, precio: 1200, cuotas: 6, tipo: 'credito', fecha: '24/09/2026' },
+      { id: 4, precio: 100, cuotas: 1, tipo: 'debito', fecha: '05/10/2026' },
+    ];
+    const conTarjeta = base.map((g, i) => ({ ...g, tarjetaId: i % 2 ? 'A' : 'B' }));
+    for (let d = -3; d <= 8; d++) {
+      const m = mes(d);
+      const a = calcularTotalesPorMoneda(getGastosMes(base, m, global), global, m);
+      const b = calcularTotalesPorMoneda(getGastosMes(conTarjeta, m, porTarjeta), porTarjeta, m);
+      expect(b).toEqual(a);
+    }
+  });
+});

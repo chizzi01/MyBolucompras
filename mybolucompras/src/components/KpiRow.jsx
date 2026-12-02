@@ -1,21 +1,23 @@
 import React from 'react';
 import { LuTrendingUp, LuWallet, LuCalendarClock } from 'react-icons/lu';
 import { formatARS } from '../utils/formatters';
+import { useNavigate } from 'react-router-dom';
 import CountUp from './CountUp';
+import { useTarjetas } from '../hooks/useTarjetas';
+import { proximoCierre } from '../utils/cicloTarjeta';
 
-function diasHasta(iso) {
-  if (!iso) return null;
-  const hoy = new Date();
-  hoy.setHours(0, 0, 0, 0);
-  return Math.round((new Date(`${iso}T00:00:00`) - hoy) / 86400000);
-}
+// Nombre corto para mostrar bajo el cierre: "Galicia •4821".
+export const nombreCierre = (t) => `${t.banco} •${t.ultimos4}`;
 
-function KpiRow({ mydata, totalGastado, onFondosClick, onCierreClick }) {
+function KpiRow({ mydata, totalGastado, onFondosClick }) {
   const total = totalGastado && typeof totalGastado === 'object' ? totalGastado : {};
   const gastadoArs = Number(total.ARS || 0);
   const otras = Object.entries(total).filter(([m]) => m !== 'ARS');
   const fondos = (mydata?.fondos || 0) - gastadoArs;
-  const dias = diasHasta(mydata?.cierre);
+  const navigate = useNavigate();
+  const { tarjetas } = useTarjetas();
+  const prox = proximoCierre(tarjetas);
+  const dias = prox ? prox.ciclo.diasAlCierre : null;
   const fondosTotal = Number(mydata?.fondos || 0);
   const usadoPct = fondosTotal > 0 ? Math.round((gastadoArs / fondosTotal) * 100) : null;
   const usadoTone = usadoPct === null ? '' : usadoPct >= 100 ? ' is-danger' : usadoPct >= 80 ? ' is-warn' : '';
@@ -53,17 +55,18 @@ function KpiRow({ mydata, totalGastado, onFondosClick, onCierreClick }) {
         )}
       </button>
 
-      <button type="button" className={`kpi-card kpi-card-tint kpi-card-btn${cierreTone}`} onClick={onCierreClick} aria-label="Próximo cierre, editar fecha">
+      <button type="button" className={`kpi-card kpi-card-tint kpi-card-btn${cierreTone}`} onClick={() => navigate(prox ? `/tarjetas?tarjeta=${prox.tarjeta.id}` : '/tarjetas')} aria-label="Próximo cierre, editar fecha">
         <div className="kpi-head">
           <span className="kpi-title">Próximo cierre</span>
           <span className="kpi-icon"><LuCalendarClock size={17} aria-hidden="true" /></span>
         </div>
         <div className="kpi-tint-body">
           <div className="kpi-tint-info">
-            <div className="kpi-value">{mydata?.cierre ? mydata.cierre.split('-').reverse().join('/') : '—'}</div>
+            <div className="kpi-value">{prox ? prox.ciclo.proximoCierre.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' }) : '—'}</div>
             {dias !== null && (
-              <div className="kpi-sub">{dias < 0 ? 'Vencido' : dias === 0 ? 'Cierra hoy' : `Faltan ${dias} día${dias === 1 ? '' : 's'}`}</div>
+              <div className="kpi-sub">{dias === 0 ? 'Cierra hoy' : `Faltan ${dias} día${dias === 1 ? '' : 's'}`}</div>
             )}
+            {prox && <div className="kpi-sub">{nombreCierre(prox.tarjeta)}</div>}
           </div>
           {cicloPct !== null && (
             <div className="kpi-ring" aria-hidden="true">

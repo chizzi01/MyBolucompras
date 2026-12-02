@@ -31,11 +31,12 @@ import { useViajeGastoMutations } from '../hooks/mutations/useViajeGastoMutation
 import { useViajes } from '../hooks/queries/useViajes';
 import { useConfiguracionMutations } from '../hooks/mutations/useConfiguracionMutations';
 import { useNotificacionesPendientesMutations } from '../hooks/mutations/useNotificacionesPendientesMutations';
+import { nombreTarjeta } from '../services/tarjetasService';
 import { comerciosAprendidosService } from '../services/comerciosAprendidosService';
 
 const INITIAL = {
   objeto: '', fecha: formatFecha(new Date()),
-  medio: '', tipo: 'debito', banco: '',
+  medio: '', tipo: 'debito', banco: '', tarjetaId: '',
   cuotas: '1', cantidad: '1', precio: '',
   moneda: 'ARS', etiqueta: '', isFijo: false,
 };
@@ -55,6 +56,7 @@ export default function AgregarScreen() {
   const mediosDisponibles = mydata.mediosHabilitados?.length > 0
     ? mydata.mediosHabilitados
     : MEDIOS_DE_PAGO;
+  const tarjetas = mydata.tarjetas ?? [];
   const bancosDisponibles = mydata.bancosHabilitados?.length > 0
     ? mydata.bancosHabilitados
     : BANCOS;
@@ -139,6 +141,12 @@ export default function AgregarScreen() {
   const set = (key, val) => setForm(prev => {
     const next = { ...prev, [key]: val };
     if (key === 'tipo' && val === 'debito') next.cuotas = '1';
+    // Crédito: la tarjeta (con su cierre/vto) reemplaza al banco; por defecto la primera.
+    if (key === 'tipo' && val === 'credito' && tarjetas.length && !next.tarjetaId) {
+      next.tarjetaId = tarjetas[0].id; next.banco = tarjetas[0].banco;
+    }
+    if (key === 'tipo' && val !== 'credito') next.tarjetaId = '';
+    if (key === 'tarjetaId') next.banco = tarjetas.find(t => t.id === val)?.banco || next.banco;
     if (key === 'isFijo') { next.cuotas = val ? '0' : '1'; next.cantidad = '1'; } // fijo: 0 = indefinido (C-01)
     if (key === 'medio' && MEDIOS_SOLO_DEBITO.includes(val)) {
       next.tipo = 'debito';
@@ -711,10 +719,24 @@ export default function AgregarScreen() {
               <Field label="Medio de pago" dark={dark} flex>
                 <SelectRow options={mediosDisponibles} value={form.medio} onChange={v => set('medio', v)} dark={dark} style={s.input} />
               </Field>
-              <Field label="Banco" dark={dark} flex>
-                <SelectRow options={['', ...bancosDisponibles]} value={form.banco} onChange={v => set('banco', v)} dark={dark} style={s.input} placeholder="Sin banco" />
-              </Field>
+              {form.tipo === 'credito' && !form.isFijo && tarjetas.length > 0 ? (
+                <Field label="Tarjeta" dark={dark} flex>
+                  <SelectRow
+                    options={tarjetas.map(nombreTarjeta)}
+                    value={nombreTarjeta(tarjetas.find(t => t.id === form.tarjetaId))}
+                    onChange={v => set('tarjetaId', tarjetas.find(t => nombreTarjeta(t) === v)?.id || '')}
+                    dark={dark} style={s.input}
+                  />
+                </Field>
+              ) : (
+                <Field label="Banco" dark={dark} flex>
+                  <SelectRow options={['', ...bancosDisponibles]} value={form.banco} onChange={v => set('banco', v)} dark={dark} style={s.input} placeholder="Sin banco" />
+                </Field>
+              )}
             </Row>
+            {form.tipo === 'credito' && !form.isFijo && !form.tarjetaId && (
+              <Text style={{ color: dark ? '#9FB8A8' : '#4F6F5E', fontSize: 12 }}>Sin tarjeta: se usa el cierre general</Text>
+            )}
 
             {form.isFijo && (
               <Row>

@@ -5,6 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { useConfiguracion } from '../hooks/queries/useConfiguracion';
 import { useConfiguracionMutations } from '../hooks/mutations/useConfiguracionMutations';
+import { useTarjetaMutations } from '../hooks/mutations/useTarjetaMutations';
+import { nombreTarjeta } from '../services/tarjetasService';
 import { sumarDiasHabiles } from '../utils/cuotas';
 import { toISODate } from '../utils/formatters';
 import { colors, spacing, radius, typography, accentText } from '../constants/theme';
@@ -28,10 +30,16 @@ function defaultNuevoCierre(oldCierreStr) {
   return next;
 }
 
-export default function ActualizarCierreModal({ visible, onClose }) {
+// `tarjeta`: avanza el ciclo de esa tarjeta. Sin tarjeta, usa el cierre global (legacy/fallback).
+export default function ActualizarCierreModal({ visible, onClose, tarjeta = null }) {
   const { dark } = useTheme();
-  const { mydata } = useConfiguracion();
-  const { actualizar } = useConfiguracionMutations();
+  const { mydata: global } = useConfiguracion();
+  const mydata = tarjeta || global;
+  const { actualizar: actualizarGlobal } = useConfiguracionMutations();
+  const { actualizar: actualizarTarjeta } = useTarjetaMutations();
+  const actualizar = tarjeta
+    ? { mutateAsync: (patch) => actualizarTarjeta.mutateAsync({ id: tarjeta.id, patch }) }
+    : actualizarGlobal;
   const s = styles(dark);
 
   const [nuevoCierre, setNuevoCierre] = useState(() => defaultNuevoCierre(mydata?.cierre));
@@ -77,7 +85,7 @@ export default function ActualizarCierreModal({ visible, onClose }) {
             <Ionicons name="card-outline" size={38} color={accentText(dark)} />
           </View>
 
-          <Text style={s.title}>Nuevo período de tarjeta</Text>
+          <Text style={s.title}>{tarjeta ? `Nuevo período · ${nombreTarjeta(tarjeta)}` : 'Nuevo período de tarjeta'}</Text>
           <Text style={s.message}>
             El cierre del {oldCierreDisplay} ya pasó.{'\n'}Ingresá la nueva fecha de cierre.
           </Text>

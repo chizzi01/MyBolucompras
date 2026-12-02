@@ -141,3 +141,59 @@ describe('cuota actual', () => {
     }
   });
 });
+
+describe('cierre por tarjeta', () => {
+  const { fechasTarjeta } = require('../cuotas');
+  // Global = sep (cierre 24/09). Tarjeta B cierra 05/09 (vto 19/09), ciclo anterior 05/08.
+  const tarjetaB = {
+    id: 'B', cierreAnterior: '2026-08-05', vencimientoAnterior: '2026-08-19',
+    cierre: '2026-09-05', vencimiento: '2026-09-19',
+  };
+  const tarjetaA = { id: 'A', ...sep };
+  const mydata = { ...sep, tarjetas: [tarjetaA, tarjetaB] };
+  const hoy = d(2026, 9, 10);
+
+  test('fechasTarjeta: tarjeta > global; sin tarjeta o sin cierre cae al global', () => {
+    expect(fechasTarjeta(mydata, 'B')).toBe(tarjetaB);
+    expect(fechasTarjeta(mydata, null)).toBe(mydata);
+    expect(fechasTarjeta(mydata, 'x')).toBe(mydata);
+    expect(fechasTarjeta({ ...mydata, tarjetas: [{ id: 'C', cierre: '' }] }, 'C')).toEqual(expect.objectContaining({ cierre: sep.cierre }));
+  });
+
+  test('misma compra, distinta tarjeta, distinta cuota', () => {
+    // Compra 08/09, hoy 10/09: ninguna entra este mes (B cerró 05/09; A cerró 27/08 y su próximo cierre es 24/09).
+    const g = (tarjetaId) => ({ ...credito('08/09/2026', 3), tarjetaId });
+    expect(gastoEntraEsteMes(g('B'), mydata, hoy)).toBe(false);
+    expect(gastoEntraEsteMes(g('A'), mydata, hoy)).toBe(false);
+    // Compra 03/09: B todavía no había cerrado (cierra 05/09) → entra este mes; A (cierra 24/09) no.
+    const h = (tarjetaId) => ({ ...credito('03/09/2026', 3), tarjetaId });
+    expect(gastoEntraEsteMes(h('B'), mydata, hoy)).toBe(true);
+    expect(gastoEntraEsteMes(h('A'), mydata, hoy)).toBe(false);
+  });
+
+  test('sin tarjetaId usa el cierre global', () => {
+    const g = credito('03/09/2026', 3);
+    expect(getCuotasRestantes(g, mydata, hoy)).toBe(getCuotasRestantes(g, sep, hoy));
+  });
+
+  test('validarFechasTarjeta aplica por tarjeta', () => {
+    expect(validarFechasTarjeta(tarjetaB)).toBeNull();
+    expect(validarFechasTarjeta({ ...tarjetaB, vencimiento: '2026-11-01' })).not.toBeNull();
+  });
+});
+
+describe('cierre 29-31 (regresión #15: clamp no arrastra meses cortos)', () => {
+  const { calcularCuotasRestantesCredito } = require('../cuotas');
+  const card = (cierre, vencimiento) => ({ cierre, vencimiento });
+  // Compras a mitad de mes caen en el mismo resumen con cierre 31 que con cierre 28.
+  test('cierre 31 == cierre 28 para compras del día 15, cualquier mes y año', () => {
+    for (const hoy of [d(2026, 9, 10), d(2027, 3, 15), d(2028, 3, 5)]) {
+      for (let m = 1; m <= 12; m++) {
+        const f = `15/${String(m).padStart(2, '0')}/2026`;
+        const a = calcularCuotasRestantesCredito(f, 12, card('2026-01-31', '2026-02-10'), hoy);
+        const b = calcularCuotasRestantesCredito(f, 12, card('2026-01-28', '2026-02-07'), hoy);
+        expect(a).toBe(b);
+      }
+    }
+  });
+});

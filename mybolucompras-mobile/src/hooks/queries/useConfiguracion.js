@@ -1,5 +1,7 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { configuracionService } from '../../services/configuracionService';
+import { useTarjetas } from './useTarjetas';
 import { useAuth } from '../../context/AuthContext';
 
 const defaultMydata = {
@@ -21,9 +23,12 @@ export function useConfiguracion() {
     enabled: !!user,
     placeholderData: defaultMydata,
   });
+  // mydata.tarjetas: cuotas.js resuelve cierre/vto por gasto.tarjetaId (fallback: globales).
+  const { tarjetas } = useTarjetas();
+  const mydata = useMemo(() => ({ ...(query.data ?? defaultMydata), tarjetas }), [query.data, tarjetas]);
   return {
     ...query,
-    mydata: query.data ?? defaultMydata,
+    mydata,
     // placeholderData hace que isLoading sea false apenas se monta, aunque
     // todavía no llegó el dato real — dataUpdatedAt sigue en 0 hasta el
     // primer fetch exitoso, así que es el indicador confiable de "todavía

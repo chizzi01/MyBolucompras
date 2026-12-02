@@ -10,6 +10,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useAuth } from '../context/AuthContext';
 import { useConfiguracion } from '../hooks/queries/useConfiguracion';
 import { useConfiguracionMutations } from '../hooks/mutations/useConfiguracionMutations';
+import { useTarjetaMutations } from '../hooks/mutations/useTarjetaMutations';
 import { useTheme } from '../context/ThemeContext';
 import { colors, spacing, radius, typography, accentText } from '../constants/theme';
 import { MONEDAS, BANCOS, MEDIOS_DE_PAGO } from '../constants/catalogos';
@@ -22,6 +23,7 @@ export default function OnboardingFlow() {
   const { completeOnboarding, biometricEnabled, biometricAvailable, enableBiometric } = useAuth();
   const { mydata } = useConfiguracion();
   const { actualizar } = useConfiguracionMutations();
+  const { crear: crearTarjeta } = useTarjetaMutations();
   const { dark, mode, setTheme } = useTheme();
   const s = styles(dark);
 
@@ -32,6 +34,9 @@ export default function OnboardingFlow() {
   const [fondos, setFondos] = useState('');
   const [cierreDate, setCierreDate] = useState(new Date());
   const [showCierre, setShowCierre] = useState(false);
+  const [tarjetaBanco, setTarjetaBanco] = useState('');
+  const [tarjetaRed, setTarjetaRed] = useState('visa');
+  const [tarjetaUltimos4, setTarjetaUltimos4] = useState('');
   const [moneda, setMoneda] = useState(mydata.monedaPreferida || 'ARS');
   const [selectedBancos, setSelectedBancos] = useState([]);
   const [selectedMedios, setSelectedMedios] = useState([]);
@@ -71,17 +76,26 @@ export default function OnboardingFlow() {
     return `${d}/${m}/${y}`;
   };
 
+  // Cierre por tarjeta; las globales quedan como fallback para gastos sin tarjeta.
   const saveFechas = async () => {
     setLoading(true);
-    const vencimientoCalculada = sumarDiasHabiles(cierreDate, 10);
-    await actualizar.mutateAsync({
-      cierre: formatDateToDB(cierreDate),
-      vencimiento: formatDateToDB(vencimientoCalculada),
-      cierreAnterior: '',
-      vencimientoAnterior: '',
-    });
-    setLoading(false);
-    next();
+    try {
+      const fechas = {
+        cierre: formatDateToDB(cierreDate),
+        vencimiento: formatDateToDB(sumarDiasHabiles(cierreDate, 10)),
+        cierreAnterior: '',
+        vencimientoAnterior: '',
+      };
+      if (tarjetaBanco) {
+        await crearTarjeta.mutateAsync({ banco: tarjetaBanco, red: tarjetaRed, ultimos4: tarjetaUltimos4, ...fechas });
+      }
+      await actualizar.mutateAsync(fechas);
+      next();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const saveMoneda = async () => {
@@ -132,9 +146,27 @@ export default function OnboardingFlow() {
     },
     {
       title: 'Fechas de Tarjeta',
-      desc: 'Configurá el cierre de tu tarjeta principal.',
+      desc: 'Configurá tu tarjeta principal. Después podés sumar más en Configuración.',
       content: (
         <View style={s.stepContent}>
+          <Text style={s.label}>Banco</Text>
+          <View style={s.selectionGrid}>
+            {BANCOS.filter(b => b !== 'Ninguno').map(banco => (
+              <TouchableOpacity key={banco} style={[s.selectionItem, tarjetaBanco === banco && s.selectionItemActive]} onPress={() => setTarjetaBanco(banco)}>
+                <Text style={[s.selectionText, tarjetaBanco === banco && s.selectionTextActive]}>{banco}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <Text style={s.label}>Red</Text>
+          <View style={s.selectionGrid}>
+            {[['visa', 'Visa'], ['mastercard', 'Mastercard'], ['amex', 'Amex']].map(([id, nombre]) => (
+              <TouchableOpacity key={id} style={[s.selectionItem, tarjetaRed === id && s.selectionItemActive]} onPress={() => setTarjetaRed(id)}>
+                <Text style={[s.selectionText, tarjetaRed === id && s.selectionTextActive]}>{nombre}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <Text style={s.label}>Últimos 4 dígitos</Text>
+          <TextInput style={s.dateField} value={tarjetaUltimos4} onChangeText={t => setTarjetaUltimos4(t.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4} placeholder="1234" />
           <Text style={s.label}>Cierre</Text>
           <TouchableOpacity style={s.dateField} onPress={() => setShowCierre(true)}>
             <Text style={s.dateText}>{formatDateToDisplay(cierreDate)}</Text>
@@ -205,7 +237,7 @@ export default function OnboardingFlow() {
 
           <Text style={s.sectionLabel}>Bancos</Text>
           <View style={s.selectionGrid}>
-            {BANCOS.map(banco => (
+            {BANCOS.filter(b => b !== 'Ninguno').map(banco => (
               <TouchableOpacity
                 key={banco}
                 style={[s.selectionItem, selectedBancos.includes(banco) && s.selectionItemActive]}

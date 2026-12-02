@@ -20,6 +20,7 @@ const MainPage            = lazy(() => import('./pages/MainPage'));
 const Preguntas          = lazy(() => import('./components/Preguntas'));
 const ConfiguracionPage  = lazy(() => import('./pages/ConfiguracionPage'));
 const DeudoresPage = lazy(() => import('./pages/DeudoresPage'));
+const TarjetasPage = lazy(() => import('./pages/TarjetasPage'));
 const ViajesPage = lazy(() => import('./pages/ViajesPage'));
 const ViajeDetallePage = lazy(() => import('./pages/ViajeDetallePage'));
 const ReportePage = lazy(() => import('./pages/ReportePage'));
@@ -80,6 +81,7 @@ function App() {
               <Route path="/" element={<MainPage />} />
               <Route path="/reporte" element={<ReportePage />} />
               <Route path="/configuracion" element={<ConfiguracionPage />} />
+              <Route path="/tarjetas" element={<TarjetasPage />} />
               <Route path="/viajes/:id" element={<ViajeDetallePage />} />
               <Route path="/deudores" element={<DeudoresPage />} />
               <Route path="/viajes" element={<ViajesPage />} />

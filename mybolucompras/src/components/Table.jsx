@@ -3,6 +3,7 @@ import '../App.css';
 import { parseFecha, parsePrecio } from '../utils/formatters';
 import { Select, MenuItem, InputLabel, FormControl, Button, IconButton, ListItemText } from '@mui/material';
 import Papa from 'papaparse';
+import { useNavigate } from 'react-router-dom';
 import { SkTableRows } from './Skeleton';
 import {
     LuArrowDown, LuArrowLeftRight, LuArrowUp, LuArrowUpDown, LuBanknote, LuCalendar, LuChevronDown,
@@ -10,7 +11,7 @@ import {
     LuPencil, LuPiggyBank, LuPlus, LuReceipt, LuRepeat, LuSearch, LuTrash2, LuUsers, LuX,
 } from 'react-icons/lu';
 
-import { calcularCuotasRestantesCredito, calcularCuotasRestantes, getCuotasRestantes } from '../utils/cuotas';
+import { calcularCuotasRestantesCredito, calcularCuotasRestantes, getCuotasRestantes, gastoEntraEsteMes } from '../utils/cuotas';
 export { calcularCuotasRestantesCredito, calcularCuotasRestantes };
 
 const SIMBOLOS = { USD: 'US$', EUR: '€', BRL: 'R$', ARS: '$', GBP: '£', CLP: 'CLP$', UYU: 'UY$', JPY: '¥' };
@@ -45,6 +46,7 @@ const SX_CHIP = {
 };
 
 function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMedios, uniqueEtiquetas, saveItem, uniqueMonedas }) {
+    const navigate = useNavigate();
     if (!Array.isArray(data)) {
         return <div>No hay datos</div>;
     }
@@ -255,13 +257,6 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
         URL.revokeObjectURL(a.href);
     };
 
-    const isAfterCierre = (fechaCompra, fechaCierreDate, fechaCierreAnterior, medio, tipo) => {
-        return (fechaCompra > fechaCierreAnterior && (fechaCompra <= fechaCierreDate || fechaCompra > fechaCierreDate)) && medio !== 'Efectivo' && medio !== 'Transferencia' && tipo === 'credito';
-    };
-
-
-
-
     const filterFields = [
         { label: 'Tipo', value: filterType, set: setFilterType, options: [['debito', 'Débito'], ['credito', 'Crédito']] },
         { label: 'Banco', value: filterBank, set: setFilterBank, options: (uniqueBanks || []).map(v => [v, v]) },
@@ -387,7 +382,7 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                 <button type="button" onClick={() => { openModal('fondos'); setShowAgregarMenu(false); }}>
                                     <LuPiggyBank size={16} aria-hidden="true" /> Agregar fondos
                                 </button>
-                                <button type="button" onClick={() => { openModal('vencimiento'); setShowAgregarMenu(false); }}>
+                                <button type="button" onClick={() => { navigate('/tarjetas'); setShowAgregarMenu(false); }}>
                                     <LuLandmark size={16} aria-hidden="true" /> Actualizar cierre
                                 </button>
                             </div>
@@ -436,10 +431,7 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                         </td>
                                     </tr>
                                 ) : filteredData.slice(0, visible).map((item) => {
-                                    const fechaCompra = new Date(item.fecha.split('/').reverse().join('-'));
-                                    const fechaCierreDate = new Date(mydata.cierre);
-                                    const fechaCierreAnteriorDate = new Date(mydata.cierreAnterior);
-                                    const showModal = isAfterCierre(fechaCompra, fechaCierreDate, fechaCierreAnteriorDate, item.medio, item.tipo);
+                                    const showModal = item.tipo === 'credito' && item.medio !== 'Efectivo' && item.medio !== 'Transferencia' && !gastoEntraEsteMes(item, mydata);
                                     const cuotasRest = calcularCuotas(item);
                                     const IcoMedio = item.isFijo ? LuRepeat : item.medio === 'Efectivo' ? LuBanknote : item.medio === 'Transferencia' ? LuArrowLeftRight : LuCreditCard;
                                     const etiquetaActual = labels[item.id] || item.etiqueta || '';

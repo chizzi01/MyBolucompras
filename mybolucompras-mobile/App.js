@@ -38,6 +38,7 @@ import { DeudoresProvider } from './src/context/DeudoresContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { colors } from './src/constants/theme';
 
+import TarjetasCierresScreen from './src/screens/TarjetasCierresScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import BiometricLockScreen from './src/screens/BiometricLockScreen';
 import GastosScreen from './src/screens/GastosScreen';
@@ -156,6 +157,11 @@ function RootNavigator() {
                     <AuthStack.Screen
                       name="Configuracion"
                       component={ConfiguracionScreen}
+                      options={{ animation: 'slide_from_right' }}
+                    />
+                    <AuthStack.Screen
+                      name="TarjetasCierres"
+                      component={TarjetasCierresScreen}
                       options={{ animation: 'slide_from_right' }}
                     />
                     <AuthStack.Screen

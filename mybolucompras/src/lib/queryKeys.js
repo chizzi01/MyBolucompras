@@ -1,5 +1,6 @@
 export const qk = {
   gastos: (uid) => ['gastos', uid],
+  tarjetas: (uid) => ['tarjetas', uid],
   config: (uid) => ['config', uid],
   deudas: (uid) => ['deudas', uid],
   viajes: (uid) => ['viajes', uid],

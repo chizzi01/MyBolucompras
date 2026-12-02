@@ -10,6 +10,8 @@ import { useCotizacionDolar } from '../hooks/queries/useCotizacionDolar';
 import { useTheme } from '../context/ThemeContext';
 import { getCuotasRestantes, montoMensualDeuda, round2 } from '../utils/cuotas';
 import { getGastosMes, getCostoMes, calcularTotalesPorMoneda, formatAmountShort, getRangoMeses } from '../utils/proyeccion';
+import { aUI } from '../hooks/useTarjetasUI';
+import { cicloTarjeta } from '../utils/cicloTarjeta';
 import { getCurrencySymbol } from '../utils/formatters';
 import { colors, spacing, radius, typography, fonts, TAB_BAR_CLEARANCE, accentText } from '../constants/theme';
 import ProfileAvatarButton from '../components/nav/ProfileAvatarButton';
@@ -314,6 +316,26 @@ export default function DashboardScreen({ navigation }) {
             <Text style={s.totalHeroEmpty}>$ 0,00</Text>
             <Text style={s.totalHeroLabel}>sin gastos este mes</Text>
           </View>
+        )}
+
+        {mydata?.tarjetas?.length > 0 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            {mydata.tarjetas.map(t => {
+              const x = cicloTarjeta(aUI(t), new Date());
+              return (
+                <TouchableOpacity
+                  key={t.id}
+                  style={[s.reporteBtn, { borderColor: border, backgroundColor: surf, paddingVertical: 8, gap: 8 }]}
+                  onPress={() => navigation.navigate('TarjetasCierres', { tarjetaId: t.id })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Cierre de ${t.banco}: ${x.diasAlCierre === 0 ? 'hoy' : `en ${x.diasAlCierre} días`}`}
+                >
+                  <Ionicons name="card-outline" size={16} color={accent} />
+                  <Text style={[s.reporteTxt, { color: text, fontSize: 13 }]}>{t.banco} · Cierre {x.diasAlCierre === 0 ? 'hoy' : `en ${x.diasAlCierre}d`}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
         )}
 
         <TouchableOpacity

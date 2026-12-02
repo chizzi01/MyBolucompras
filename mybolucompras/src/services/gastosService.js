@@ -142,6 +142,7 @@ export function mapGastoFromDB(row) {
     compartidoConNombre: row.compartido_con_nombre || null,
     compartidoConUserId: row.compartido_con_user_id || null,
     primeraCuota: row.primera_cuota || null,
+    tarjetaId: row.tarjeta_id || null,
   };
 }
 
@@ -164,6 +165,7 @@ function mapToDB(gasto) {
     tipo: gasto.tipo || null,
     moneda: gasto.moneda || 'ARS',
     banco: gasto.banco || null,
+    tarjeta_id: gasto.tarjetaId || null,
     cantidad: gasto.cantidad ?? 1,
     precio: isNaN(precioNumerico) ? 0 : precioNumerico,
     etiqueta: gasto.etiqueta || null,

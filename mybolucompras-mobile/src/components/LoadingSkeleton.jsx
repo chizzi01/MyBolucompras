@@ -3,7 +3,7 @@ import { View, Animated, StyleSheet } from 'react-native';
 import { colors, spacing, radius } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 
-function SkeletonBox({ style }) {
+export function SkeletonBox({ style }) {
   const anim = useRef(new Animated.Value(0.4)).current;
 
   useEffect(() => {
