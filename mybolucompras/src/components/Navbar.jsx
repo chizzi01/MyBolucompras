@@ -93,7 +93,7 @@ function Header({ totalGastado, onPresupuestoClick }) {
               </span>
             </button>
           )}
-          <Link to="/configuracion" className={`sidebar-item${path === '/configuracion' ? ' active' : ''}`} title="Configuración" aria-label="Configuración">
+          <Link to="/configuracion" className={`sidebar-item${path === '/configuracion' || path === '/tarjetas' ? ' active' : ''}`} title="Configuración" aria-label="Configuración">
             <LuSettings size={20} /><span>Configuración</span>
           </Link>
           <div className="sidebar-user">
