@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { LuPlane, LuLandmark, LuCreditCard, LuUser, LuTarget, LuCalendarClock, LuMoon, LuCheck } from 'react-icons/lu';
 import Header from '../components/Navbar';
 import { useData } from '../context/DataContext';
@@ -140,17 +141,10 @@ export default function ConfiguracionPage() {
             </div>
 
             <div className="config-card">
-              {cardHead(LuCalendarClock, 'Tarjetas y cierre', 'Para calcular en qué mes cae cada cuota')}
-              <div className="config-row2">
-                <label className="config-field">
-                  <span>Cierre actual</span>
-                  <span className="config-input"><input type="date" value={cierre} onChange={(e) => setCierre(e.target.value)} /></span>
-                </label>
-                <label className="config-field">
-                  <span>Cierre anterior</span>
-                  <span className="config-input"><input type="date" value={cierreAnterior} onChange={(e) => setCierreAnterior(e.target.value)} /></span>
-                </label>
-              </div>
+              {cardHead(LuCalendarClock, 'Tarjetas y cierre', 'Cada tarjeta tiene su cierre y vencimiento para calcular tus cuotas')}
+              <Link to="/tarjetas" className="config-btn-ghost" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
+                Administrar tarjetas y cierres
+              </Link>
             </div>
 
             <div className="config-card">
