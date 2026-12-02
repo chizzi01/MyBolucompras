@@ -196,6 +196,7 @@ const VACIA = { banco: '', red: 'visa', ultimos4: '', alias: '', color: 'lima' }
 // Alta (inicial = null) y edición. Bancos: los habilitados del usuario o el catálogo (sin 'Ninguno').
 function TarjetaForm({ visible, inicial, onClose, agregar, editar, eliminar, onError, tx, mut, bg, bd }) {
   const { mydata } = useConfiguracion();
+  const insets = useSafeAreaInsets();
   const [f, setF] = useState(inicial ? { banco: inicial.banco, red: inicial.red || 'visa', ultimos4: inicial.ultimos4, alias: inicial.alias, color: inicial.color || 'lima' } : VACIA);
   const [busy, setBusy] = useState(false);
   const base = (mydata?.bancosHabilitados?.length ? mydata.bancosHabilitados : BANCOS).filter(b => b !== 'Ninguno');
@@ -214,9 +215,9 @@ function TarjetaForm({ visible, inicial, onClose, agregar, editar, eliminar, onE
     setBusy(false);
   };
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,.5)' }}>
-        <ScrollView style={{ maxHeight: '90%', flexGrow: 0, backgroundColor: bg, borderTopLeftRadius: 24, borderTopRightRadius: 24 }} contentContainerStyle={{ padding: 20, gap: 12 }} keyboardShouldPersistTaps="handled">
+        <ScrollView style={{ maxHeight: '90%', flexGrow: 0, backgroundColor: bg, borderTopLeftRadius: 24, borderTopRightRadius: 24 }} contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 20 + Math.max(insets.bottom, 16) }} keyboardShouldPersistTaps="handled">
           <Text accessibilityRole="header" style={{ color: tx, fontFamily: fonts.extrabold, fontSize: 18 }}>{inicial ? 'Editar tarjeta' : 'Agregar tarjeta'}</Text>
           <Text style={lbl}>Banco</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
