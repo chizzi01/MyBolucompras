@@ -10,7 +10,7 @@ import {
     LuPencil, LuPiggyBank, LuPlus, LuReceipt, LuRepeat, LuSearch, LuTrash2, LuUsers, LuX,
 } from 'react-icons/lu';
 
-import { calcularCuotasRestantesCredito, calcularCuotasRestantes, getCuotasRestantes } from '../utils/cuotas';
+import { calcularCuotasRestantesCredito, calcularCuotasRestantes, getCuotasRestantes, gastoEntraEsteMes } from '../utils/cuotas';
 export { calcularCuotasRestantesCredito, calcularCuotasRestantes };
 
 const SIMBOLOS = { USD: 'US$', EUR: '€', BRL: 'R$', ARS: '$', GBP: '£', CLP: 'CLP$', UYU: 'UY$', JPY: '¥' };
@@ -255,13 +255,6 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
         URL.revokeObjectURL(a.href);
     };
 
-    const isAfterCierre = (fechaCompra, fechaCierreDate, fechaCierreAnterior, medio, tipo) => {
-        return (fechaCompra > fechaCierreAnterior && (fechaCompra <= fechaCierreDate || fechaCompra > fechaCierreDate)) && medio !== 'Efectivo' && medio !== 'Transferencia' && tipo === 'credito';
-    };
-
-
-
-
     const filterFields = [
         { label: 'Tipo', value: filterType, set: setFilterType, options: [['debito', 'Débito'], ['credito', 'Crédito']] },
         { label: 'Banco', value: filterBank, set: setFilterBank, options: (uniqueBanks || []).map(v => [v, v]) },
@@ -436,10 +429,7 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                         </td>
                                     </tr>
                                 ) : filteredData.slice(0, visible).map((item) => {
-                                    const fechaCompra = new Date(item.fecha.split('/').reverse().join('-'));
-                                    const fechaCierreDate = new Date(mydata.cierre);
-                                    const fechaCierreAnteriorDate = new Date(mydata.cierreAnterior);
-                                    const showModal = isAfterCierre(fechaCompra, fechaCierreDate, fechaCierreAnteriorDate, item.medio, item.tipo);
+                                    const showModal = item.tipo === 'credito' && item.medio !== 'Efectivo' && item.medio !== 'Transferencia' && !gastoEntraEsteMes(item, mydata);
                                     const cuotasRest = calcularCuotas(item);
                                     const IcoMedio = item.isFijo ? LuRepeat : item.medio === 'Efectivo' ? LuBanknote : item.medio === 'Transferencia' ? LuArrowLeftRight : LuCreditCard;
                                     const etiquetaActual = labels[item.id] || item.etiqueta || '';
