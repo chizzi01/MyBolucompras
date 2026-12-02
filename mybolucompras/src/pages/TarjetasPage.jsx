@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { LuCreditCard, LuPlus, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { LuCreditCard, LuPencil, LuPlus, LuTrash2, LuTriangleAlert, LuX } from 'react-icons/lu';
 import Header from '../components/Navbar';
 import Skeleton, { BUSY } from '../components/Skeleton';
 import TarjetaCarrusel, { COLORES, colorDe, enDias, fechaCorta } from '../components/TarjetaCarrusel';
@@ -17,10 +17,11 @@ import '../styles/tarjetas.css';
 
 const REDES = [['visa', 'Visa'], ['mastercard', 'Mastercard'], ['amex', 'Amex']];
 
-function AltaModal({ onClose, onAdd }) {
+function AltaModal({ onClose, onAdd, inicial, onDelete }) {
   const { mydata } = useData();
   const bancos = (mydata?.bancosHabilitados?.length ? mydata.bancosHabilitados : BANCOS).filter((b) => b !== 'Ninguno');
-  const [f, setF] = useState({ banco: '', red: 'visa', ultimos4: '', alias: '', color: 'lima' });
+  const [f, setF] = useState(inicial ? { banco: inicial.banco, red: inicial.red, ultimos4: inicial.ultimos4, alias: inicial.alias || '', color: inicial.color || 'lima' } : { banco: '', red: 'visa', ultimos4: '', alias: '', color: 'lima' });
+  const [confirmar, setConfirmar] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const valido = f.banco.trim() && /^\d{4}$/.test(f.ultimos4);
   useEffect(() => {
@@ -36,7 +37,7 @@ function AltaModal({ onClose, onAdd }) {
     <div className="tj-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <form className="tj-modal" role="dialog" aria-modal="true" aria-labelledby="tj-alta-t" onSubmit={enviar}>
         <div className="tj-modal-head">
-          <h2 id="tj-alta-t">Agregar tarjeta</h2>
+          <h2 id="tj-alta-t">{inicial ? 'Editar tarjeta' : 'Agregar tarjeta'}</h2>
           <button type="button" className="tj-x" onClick={onClose} aria-label="Cerrar"><LuX size={18} aria-hidden="true" /></button>
         </div>
         <div className="tj-f"><span>Banco</span>
@@ -67,7 +68,16 @@ function AltaModal({ onClose, onAdd }) {
             ))}
           </div>
         </div>
-        <button type="submit" className="tj-primary" disabled={!valido}>Agregar tarjeta</button>
+        <button type="submit" className="tj-primary" disabled={!valido}>{inicial ? 'Guardar cambios' : 'Agregar tarjeta'}</button>
+        {inicial && (confirmar ? (
+          <div className="tj-confirm" role="alert">
+            <span>Los gastos de esta tarjeta quedan sin tarjeta y usan el cierre general.</span>
+            <button type="button" className="tj-danger" onClick={onDelete}>Sí, eliminar</button>
+            <button type="button" className="tj-ghost" onClick={() => setConfirmar(false)}>Cancelar</button>
+          </div>
+        ) : (
+          <button type="button" className="tj-danger-link" onClick={() => setConfirmar(true)}><LuTrash2 size={16} aria-hidden="true" /> Eliminar tarjeta</button>
+        ))}
       </form>
     </div>
   );
@@ -98,6 +108,7 @@ export default function TarjetasPage() {
   const [sel, setSel] = useState(0);
   const [drafts, setDrafts] = useState({});
   const [alta, setAlta] = useState(false);
+  const [editando, setEditando] = useState(false);
 
   const idx = Math.min(sel, Math.max(0, tarjetas.length - 1));
   const t = tarjetas[idx];
@@ -129,6 +140,26 @@ export default function TarjetasPage() {
       setSel(tarjetas.length);
     } catch {
       toast?.('No se pudo agregar la tarjeta', 'error');
+    }
+  };
+
+  const editCard = async (datos) => {
+    try {
+      await tarjetasService.actualizar(t.id, datos);
+      await queryClient.invalidateQueries({ queryKey: qk.tarjetas(user?.id) });
+      setEditando(false);
+    } catch {
+      toast?.('No se pudo guardar la tarjeta', 'error');
+    }
+  };
+  const delCard = async () => {
+    try {
+      await tarjetasService.borrar(t.id);
+      await queryClient.invalidateQueries({ queryKey: qk.tarjetas(user?.id) });
+      setEditando(false);
+      setSel(0);
+    } catch {
+      toast?.('No se pudo eliminar la tarjeta', 'error');
     }
   };
 
@@ -168,7 +199,8 @@ export default function TarjetasPage() {
       <>
         <section className="tj-grid">
           <div className="tj-panel tj-left">
-            <div className="tj-panel-h"><b>{tarjetas.length > 1 ? 'Elegí la tarjeta' : 'Tu tarjeta'}</b><span>{t.banco} · •••• {t.ultimos4}</span></div>
+            <div className="tj-panel-h"><b>{tarjetas.length > 1 ? 'Elegí la tarjeta' : 'Tu tarjeta'}</b><span>{t.banco} · •••• {t.ultimos4}</span>
+              <button type="button" className="tj-edit" onClick={() => setEditando(true)} aria-label={`Editar ${t.banco} terminada en ${t.ultimos4}`}><LuPencil size={15} aria-hidden="true" /> Editar</button></div>
             <TarjetaCarrusel tarjetas={tarjetas} sel={idx} onSelect={setSel} valores={drafts} sucias={sucias} />
             <CicloResumen value={v} />
           </div>
@@ -212,6 +244,7 @@ export default function TarjetasPage() {
         </div>
       </div>
       {alta && <AltaModal onClose={() => setAlta(false)} onAdd={addCard} />}
+      {editando && t && <AltaModal key={t.id} inicial={t} onClose={() => setEditando(false)} onAdd={editCard} onDelete={delCard} />}
     </div>
   );
 }
