@@ -315,6 +315,22 @@ export default function ConfiguracionScreen({ navigation }) {
           </View>
         </View>
 
+        {/* Tarjetas y cierres */}
+        <TouchableOpacity
+          style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}
+          onPress={() => navigation.navigate('TarjetasCierres')}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Tarjetas y cierres"
+        >
+          <Ionicons name="card-outline" size={22} color={accentText(dark)} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ ...typography.bodyBold, color: dark ? colors.text.dark : colors.text.light }}>Tarjetas y cierres</Text>
+            <Text style={{ ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light }}>Cierre y vencimiento de cada tarjeta</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={dark ? colors.textSecondary.dark : colors.textSecondary.light} />
+        </TouchableOpacity>
+
         {/* Apariencia */}
         <AccordionSection title="Apariencia" dark={dark} defaultOpen>
           <View style={s.card}>
