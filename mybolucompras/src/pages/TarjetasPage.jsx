@@ -4,6 +4,8 @@ import { LuCreditCard, LuPencil, LuPlus, LuTrash2, LuTriangleAlert, LuX } from '
 import Header from '../components/Navbar';
 import Skeleton, { BUSY } from '../components/Skeleton';
 import TarjetaCarrusel, { COLORES, colorDe, enDias, fechaCorta } from '../components/TarjetaCarrusel';
+import CierreModal from '../components/CierreModal';
+import { calcVencimiento, calcCierreAnterior } from '../utils/cierre';
 import CierreEditor, { CicloResumen } from '../components/CierreEditor';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTarjetas } from '../hooks/useTarjetas';
@@ -117,6 +119,18 @@ export default function TarjetasPage() {
   const [drafts, setDrafts] = useState({});
   const [alta, setAlta] = useState(false);
   const [editando, setEditando] = useState(false);
+  const [general, setGeneral] = useState(false);
+  const { mydata: datos, actualizarCierre } = useData();
+  const guardarGeneral = async (fecha) => {
+    try {
+      const venc = calcVencimiento(fecha);
+      await actualizarCierre(fecha, venc, calcCierreAnterior(fecha), datos.vencimiento || venc);
+      setGeneral(false);
+      toast?.('Cierre general actualizado', 'success');
+    } catch {
+      toast?.('No se pudo actualizar el cierre general', 'error');
+    }
+  };
 
   const idx = Math.min(sel, Math.max(0, tarjetas.length - 1));
   const t = tarjetas[idx];
@@ -249,8 +263,13 @@ export default function TarjetasPage() {
         <div className="tj-page">
           {encabezado}
           {cuerpo}
+          <p className="tj-sub">
+            Los gastos sin tarjeta usan el cierre general.{' '}
+            <button type="button" className="tj-link" onClick={() => setGeneral(true)}>¿Querés seguir usando el cierre general?</button>
+          </p>
         </div>
       </div>
+      {general && <CierreModal cierre={datos.cierre} onSave={guardarGeneral} onClose={() => setGeneral(false)} />}
       {alta && <AltaModal onClose={() => setAlta(false)} onAdd={addCard} />}
       {editando && t && <AltaModal key={t.id} inicial={t} onClose={() => setEditando(false)} onAdd={editCard} onDelete={delCard} />}
     </div>
