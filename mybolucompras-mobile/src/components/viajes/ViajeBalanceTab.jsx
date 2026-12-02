@@ -44,7 +44,7 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
       {/* ── TRANSFERENCIAS PENDIENTES ── */}
       {liquidacion.length > 0 && (
         <>
-          {sectionLabel('Quién le paga a quién', 'swap-horizontal-outline')}
+          {sectionLabel('Para quedar a mano', 'swap-horizontal-outline')}
           {liquidacion.map((t) => (
             <View key={`${t.de}-${t.hacia}`} style={[styles.transCard, { backgroundColor: surfaceBg, borderColor }]}>
               {/* Personas */}
@@ -91,14 +91,25 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
 
       {/* ── TODO SALDADO ── */}
       {liquidacion.length === 0 && porPersona.length > 0 && (
-        <View style={[styles.card, { backgroundColor: surfaceBg, borderColor, alignItems: 'center', padding: spacing.lg }]}>
-          <Ionicons name="checkmark-circle-outline" size={32} color={accentText(dark)} />
-          <Text style={[styles.sub, { color: subtextColor, marginTop: 8 }]}>Todo está saldado</Text>
+        <View style={[styles.card, styles.saldado, { backgroundColor: surfaceBg, borderColor }]}>
+          <View style={[styles.saldadoIc, { backgroundColor: dark ? '#15472F' : '#E4EEE6' }]}>
+            <Ionicons name="checkmark-circle" size={26} color={accentText(dark)} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.nombre, { color: textColor, fontWeight: '800' }]}>Todo saldado</Text>
+            <Text style={[styles.sub, { color: subtextColor }]}>Nadie le debe nada a nadie.</Text>
+          </View>
         </View>
       )}
 
       {/* ── CUÁNTO PUSO CADA UNO ── */}
-      {sectionLabel('Cuánto puso cada uno', 'people-outline')}
+      {porPersona.length === 0 && (
+        <View style={{ alignItems: 'center', paddingTop: 60, gap: 8 }}>
+          <Ionicons name="swap-horizontal-outline" size={36} color={subtextColor} />
+          <Text style={[styles.nombre, { color: textColor }]}>Sin movimientos todavía</Text>
+        </View>
+      )}
+      {porPersona.length > 0 && sectionLabel('Cuánto puso cada uno', 'people-outline')}
       {porPersona.map(p => {
         const color = participantColor(p.userId);
         const netoPositive = p.neto > 0;
@@ -115,13 +126,12 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
                 {netoPositive ? '+$' : p.neto < 0 ? '-$' : '$'}{formatMontoEuropeo(Math.abs(p.neto))}
               </Text>
             </View>
-            <Text style={[styles.sub, { color: subtextColor, marginTop: 0, marginBottom: spacing.xs }]}>Pagó ${formatMontoEuropeo(p.total)} total</Text>
             <View style={[styles.barBg, { backgroundColor: barBgColor }]}>
               <View style={[styles.bar, { width: `${(p.total / maxTotal) * 100}%`, backgroundColor: color }]} />
             </View>
             <View style={styles.barLegend}>
-              <Text style={[styles.barLeg, { color: subtextColor }]}>$0</Text>
-              <Text style={[styles.barLeg, { color: subtextColor }]}>${formatMontoEuropeo(maxTotal)}</Text>
+              <Text style={[styles.barLeg, { color: subtextColor }]}>Pagó ${formatMontoEuropeo(p.total)}</Text>
+              <Text style={[styles.barLeg, { color: subtextColor }]}>{p.neto > 0.01 ? 'le deben' : p.neto < -0.01 ? 'debe' : 'al día'}</Text>
             </View>
           </View>
         );
@@ -133,11 +143,11 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
           {sectionLabel('Pagos registrados', 'receipt-outline')}
           {pagos.map(p => (
             <View key={p.id} style={[styles.pagoRow, { backgroundColor: surfaceBg, borderColor }]}>
-              <View style={[styles.avatar, { backgroundColor: participantColor(p.pagadorId), width: 28, height: 28, borderRadius: 14 }]}>
-                <Text style={[styles.avatarText, { fontSize: 11 }]}>{getNombre(p.pagadorId)[0]?.toUpperCase()}</Text>
+              <View style={[styles.avatar, { backgroundColor: '#10B98122', width: 26, height: 26, borderRadius: 13 }]}>
+                <Ionicons name="checkmark" size={14} color="#10B981" />
               </View>
-              <Text style={[styles.pagoNames, { color: textColor }]}>
-                {getNombre(p.pagadorId)} → {getNombre(p.receptorId)}
+              <Text style={[styles.pagoNames, { color: textColor }]} numberOfLines={1}>
+                {getNombre(p.pagadorId).split(' ')[0]} → {getNombre(p.receptorId).split(' ')[0]}
               </Text>
               <View style={[styles.pagoBadge, { backgroundColor: '#10B98118' }]}>
                 <Text style={styles.pagoMonto}>${formatMontoEuropeo(p.monto)}</Text>
@@ -176,7 +186,9 @@ const styles = StyleSheet.create({
   barBg: { height: 6, borderRadius: 4, overflow: 'hidden', marginBottom: 4 },
   bar: { height: 6, borderRadius: 4 },
   barLegend: { flexDirection: 'row', justifyContent: 'space-between' },
-  barLeg: { fontSize: 10 },
+  barLeg: { fontSize: 12, fontWeight: '600' },
+  saldado: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  saldadoIc: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   // ── Transferencias pendientes ──
   transCard: {
     borderRadius: 14, borderWidth: 1,

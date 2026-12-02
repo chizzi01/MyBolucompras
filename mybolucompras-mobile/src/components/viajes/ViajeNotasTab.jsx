@@ -81,6 +81,14 @@ export default function ViajeNotasTab({ viaje, dark }) {
     </View>
   );
 
+  const isDone = (item) => item.tipo === 'personal'
+    ? (item.completadosPor ?? []).includes(user?.id)
+    : viaje.participantes.length > 0 && viaje.participantes.every(p => (item.completadosPor ?? []).includes(p.userId));
+  const lista = checklist.filter(i => i.tipo === checklistTab);
+  const hechos = lista.filter(isDone).length;
+  const pct = lista.length ? Math.round((hechos / lista.length) * 100) : 0;
+  const countTipo = (k) => checklist.filter(i => i.tipo === k).length;
+
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: bg }}>
@@ -91,27 +99,37 @@ export default function ViajeNotasTab({ viaje, dark }) {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: bg }} contentContainerStyle={{ padding: spacing.md, paddingBottom: 40 }}>
-      {sectionHeader(checklistTab === 'general' ? 'QUÉ LLEVAR' : 'MIS COSAS', () => setShowItemInput(v => !v))}
-
-      <View style={styles.checklistTabsRow}>
-        <TouchableOpacity
-          style={[styles.checklistTabBtn, checklistTab === 'general' && styles.checklistTabBtnActive]}
-          onPress={() => { setChecklistTab('general'); setShowItemInput(false); setNuevoItem(''); }}
-          activeOpacity={0.7}
-        >
-          <Text style={[styles.checklistTabText, { color: subtextColor }, checklistTab === 'general' && styles.checklistTabTextActive]}>
-            General
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.checklistTabBtn, checklistTab === 'personal' && styles.checklistTabBtnActive]}
-          onPress={() => { setChecklistTab('personal'); setShowItemInput(false); setNuevoItem(''); }}
-          activeOpacity={0.7}
-        >
-          <Text style={[styles.checklistTabText, { color: subtextColor }, checklistTab === 'personal' && styles.checklistTabTextActive]}>
-            Personal
-          </Text>
-        </TouchableOpacity>
+      <View style={[styles.cardHead, { backgroundColor: surfaceBg }]}>
+        <View style={styles.headRow}>
+          <Ionicons name="list-outline" size={18} color={accentText(dark)} />
+          <Text style={[styles.headTitle, { color: textColor }]}>Qué llevar</Text>
+          <Text style={[styles.headAside, { color: subtextColor }]}>{hechos}/{lista.length} listos</Text>
+          {activo && (
+            <TouchableOpacity onPress={() => setShowItemInput(v => !v)} hitSlop={8}>
+              <Ionicons name={showItemInput ? 'close-circle' : 'add-circle'} size={26} color={accentText(dark)} />
+            </TouchableOpacity>
+          )}
+        </View>
+        <View style={[styles.progressBg, { backgroundColor: dark ? '#245440' : '#DCE8DF' }]}>
+          <View style={[styles.progressFill, { width: `${pct}%` }]} />
+        </View>
+        <View style={[styles.seg, { backgroundColor: bg, borderColor: border }]}>
+          {[['general', 'Del grupo'], ['personal', 'Mía']].map(([k, label]) => {
+            const on = checklistTab === k;
+            return (
+              <TouchableOpacity
+                key={k}
+                style={[styles.segBtn, on && styles.checklistTabBtnActive]}
+                onPress={() => { setChecklistTab(k); setShowItemInput(false); setNuevoItem(''); }}
+                activeOpacity={0.7}
+              >
+                <Text style={[styles.checklistTabText, { color: subtextColor }, on && styles.checklistTabTextActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                  {label} {countTipo(k)}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
       </View>
 
       {showItemInput && activo && (
@@ -172,14 +190,17 @@ export default function ViajeNotasTab({ viaje, dark }) {
       })}
 
       {checklist.filter(item => item.tipo === checklistTab).length === 0 && (
-        <Text style={[styles.checklistEmpty, { color: subtextColor }]}>
-          {checklistTab === 'general' ? 'Sin ítems generales todavía' : 'Sin ítems personales todavía'}
-        </Text>
+        <View style={styles.emptyBox}>
+          <Ionicons name="checkbox-outline" size={30} color={subtextColor} />
+          <Text style={[styles.checklistEmpty, { color: subtextColor }]}>
+            {checklistTab === 'general' ? 'Nada en la lista del grupo todavía' : 'Nada en tu lista todavía'}
+          </Text>
+        </View>
       )}
 
       <View style={{ height: spacing.lg }} />
 
-      {sectionHeader('NOTAS DEL GRUPO', () => setShowNotaInput(v => !v))}
+      {sectionHeader('Notas del grupo', () => setShowNotaInput(v => !v))}
 
       {showNotaInput && activo && (
         <View style={styles.inputRow}>
@@ -201,7 +222,10 @@ export default function ViajeNotasTab({ viaje, dark }) {
       {notas.map(nota => (
         <View key={nota.id} style={[styles.notaCard, { backgroundColor: surfaceBg }]}>
           <View style={styles.notaHeader}>
-            <Text style={[styles.notaAutor, { color: participantColor(nota.createdBy) }]}>{nota.autorNombre}</Text>
+            <View style={[styles.notaAvatar, { backgroundColor: participantColor(nota.createdBy) }]}>
+              <Text style={styles.notaAvatarTxt}>{nota.autorNombre?.[0]?.toUpperCase()}</Text>
+            </View>
+            <Text style={[styles.notaAutor, { color: textColor }]} numberOfLines={1}>{nota.autorNombre}</Text>
             <Text style={[styles.notaTs, { color: subtextColor }]}>
               {new Date(nota.createdAt).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })}
             </Text>
@@ -214,17 +238,34 @@ export default function ViajeNotasTab({ viaje, dark }) {
           <Text style={[styles.notaTexto, { color: textColor }]}>{nota.texto}</Text>
         </View>
       ))}
+      {notas.length === 0 && (
+        <View style={styles.emptyBox}>
+          <Ionicons name="document-text-outline" size={30} color={subtextColor} />
+          <Text style={[styles.checklistEmpty, { color: subtextColor }]}>Todavía no hay notas</Text>
+        </View>
+      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
-  sectionLabel: { ...typography.captionMed, textTransform: 'uppercase', letterSpacing: 0.8 },
+  sectionLabel: { ...typography.captionMed, fontSize: 13 },
+  cardHead: { borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.sm, gap: spacing.sm },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headTitle: { ...typography.bodyBold, flex: 1 },
+  headAside: { fontSize: 12, fontWeight: '700' },
+  progressBg: { height: 6, borderRadius: 4, overflow: 'hidden' },
+  progressFill: { height: 6, borderRadius: 4, backgroundColor: '#10B981' },
+  seg: { flexDirection: 'row', padding: 4, gap: 4, borderRadius: 22, borderWidth: 1 },
+  segBtn: { flex: 1, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  emptyBox: { alignItems: 'center', gap: 6, paddingVertical: spacing.lg },
+  notaAvatar: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  notaAvatarTxt: { color: '#fff', fontSize: 11, fontWeight: '800' },
   inputRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
   input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 10, ...typography.body },
   addBtn: { backgroundColor: colors.primary, borderRadius: radius.md, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  checkItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.md, marginBottom: 6 },
+  checkItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: 12, borderRadius: radius.md, marginBottom: 6 },
   checkText: { ...typography.body },
   esperando: { fontSize: 11, color: '#F59E0B', marginTop: 2 },
   autor: { fontSize: 11 },
@@ -235,10 +276,10 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'transparent',
   },
   checklistTabBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  checklistTabText: { fontSize: 12, fontWeight: '600' },
+  checklistTabText: { fontSize: 13, fontWeight: '800' },
   checklistTabTextActive: { color: colors.onPrimary },
   checklistEmpty: { ...typography.body, textAlign: 'center', paddingVertical: spacing.md },
-  notaCard: { borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.sm },
+  notaCard: { borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.sm },
   notaHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: 6 },
   notaAutor: { ...typography.captionMed, fontWeight: '700', flex: 1 },
   notaTs: { fontSize: 11 },

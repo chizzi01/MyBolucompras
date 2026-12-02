@@ -94,6 +94,16 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
 
   const actividadesDelDia = sortActividades(actividades.filter(a => a.fecha === selectedIso));
 
+  const selIdx = Math.max(0, dias.findIndex(d => d.iso === selectedIso));
+  const selDateTxt = selectedIso
+    ? parseISODate(selectedIso).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })
+    : '';
+  const porDia = useMemo(() => {
+    const m = {};
+    actividades.forEach(a => { m[a.fecha] = (m[a.fecha] || 0) + 1; });
+    return m;
+  }, [actividades]);
+
   const abrirNueva = () => { setEditingActividad(null); setShowModal(true); };
   const abrirEditar = (act) => { setEditingActividad(act); setShowModal(true); };
 
@@ -187,6 +197,9 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
                   <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.diaChipLabel, { color: chipTextColor }]}>{dia.label}</Text>
                   <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.diaChipDate, { color: chipSubTextColor }]}>{dia.dateLabel}</Text>
                   {isToday && !isSelected && <View style={styles.todayDot} />}
+                  {(porDia[dia.iso] || 0) > 0 && (
+                    <View style={styles.countBadge}><Text style={styles.countTxt}>{porDia[dia.iso]}</Text></View>
+                  )}
                 </TouchableOpacity>
               </Animated.View>
             </View>
@@ -203,11 +216,19 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
         </LinearGradient>
       </Animated.ScrollView>
 
-      <View style={styles.sectionHeader}>
-        <Text style={[styles.sectionLabel, { color: subtextColor }]}>ITINERARIO</Text>
+      <View style={styles.dayHead}>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.dayTitle, { color: textColor }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+            {selDateTxt}
+          </Text>
+          <Text style={[styles.daySub, { color: subtextColor }]}>
+            Día {selIdx + 1} de {dias.length} · {actividadesDelDia.length} actividad{actividadesDelDia.length !== 1 ? 'es' : ''}
+          </Text>
+        </View>
         {activo && (
-          <TouchableOpacity onPress={abrirNueva}>
-            <Ionicons name="add-circle-outline" size={22} color={accentText(dark)} />
+          <TouchableOpacity style={styles.addPill} onPress={abrirNueva} activeOpacity={0.8}>
+            <Ionicons name="add" size={18} color={colors.onPrimary} />
+            <Text style={styles.addPillTxt}>Actividad</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -217,7 +238,11 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
       ) : (
         <ScrollView contentContainerStyle={{ padding: spacing.md, paddingTop: 0, paddingBottom: 40 }}>
           {actividadesDelDia.length === 0 && (
-            <Text style={[styles.emptyDia, { color: subtextColor }]}>Sin actividades para este día</Text>
+            <View style={styles.diaLibre}>
+              <Ionicons name="calendar-outline" size={30} color={subtextColor} />
+              <Text style={[styles.emptyTitle, { color: textColor, marginTop: 6 }]}>Día libre</Text>
+              <Text style={[styles.emptySubtitle, { color: subtextColor }]}>Todavía no hay planes para este día.</Text>
+            </View>
           )}
           {actividadesDelDia.map(act => (
             <TouchableOpacity
@@ -226,8 +251,8 @@ export default function ViajeCalendarioTab({ viaje, dark }) {
               onPress={() => activo && abrirEditar(act)}
               activeOpacity={activo ? 0.7 : 1}
             >
-              <View style={styles.actHoraBox}>
-                <Text style={[styles.actHoraText, { color: accentText(dark) }]}>{act.hora || 'Todo el día'}</Text>
+              <View style={[styles.actHoraBox, { backgroundColor: dark ? '#15472F' : '#E4EEE6' }]}>
+                <Text style={[styles.actHoraText, { color: accentText(dark) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{act.hora || 'Todo el día'}</Text>
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.actTitulo, { color: textColor }]}>{act.titulo}</Text>
@@ -273,9 +298,17 @@ const styles = StyleSheet.create({
   diaChipDate: { fontSize: 11, marginTop: 2 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.md, marginBottom: spacing.sm },
   sectionLabel: { ...typography.captionMed, textTransform: 'uppercase', letterSpacing: 0.8 },
+  dayHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, marginBottom: spacing.sm },
+  dayTitle: { ...typography.h3, textTransform: 'capitalize' },
+  daySub: { fontSize: 12, fontWeight: '600', marginTop: 2 },
+  addPill: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 38, paddingLeft: 10, paddingRight: 14, borderRadius: 19, backgroundColor: colors.primary },
+  addPillTxt: { color: colors.onPrimary, fontSize: 13, fontWeight: '800' },
+  diaLibre: { alignItems: 'center', paddingVertical: spacing.xl },
+  countBadge: { position: 'absolute', top: -6, right: -4, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  countTxt: { fontSize: 10, fontWeight: '900', color: colors.onPrimary },
   emptyDia: { ...typography.body, textAlign: 'center', paddingVertical: spacing.md },
-  actCard: { flexDirection: 'row', gap: spacing.sm, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.sm },
-  actHoraBox: { minWidth: 64, alignItems: 'center', justifyContent: 'center' },
+  actCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.sm },
+  actHoraBox: { width: 68, height: 40, borderRadius: 12, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
   actHoraText: { fontSize: 12, fontWeight: '700', color: colors.primary },
   actTitulo: { ...typography.bodyMed },
   actUbicacionRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
