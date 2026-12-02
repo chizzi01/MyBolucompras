@@ -53,8 +53,8 @@ function Card({ t, i, pos, sel, editando, onPick }) {
         opacity: tf([0, 0.4, 0.72, 1, 0.72, 0.4, 0]),
         transform: [
           { perspective: 1200 },
-          { translateX: tf(OFFS.map(k => k * STEP)) },
-          { rotateY: tf(OFFS.map(k => `${-k * 38}deg`)) },
+          { translateX: tf(OFFS.map(k => -k * STEP)) },
+          { rotateY: tf(OFFS.map(k => `${k * 38}deg`)) },
           { scale: tf([0.86, 0.86, 0.86, 1, 0.86, 0.86, 0.86]) },
         ],
       }]}
