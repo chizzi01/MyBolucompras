@@ -34,7 +34,8 @@ function PersonaGroupCard({ grupo, compensacion, mydata, onMarkPaid, onMarkAllPa
   const sim = getCurrencySymbol(moneda);
   const isAcreedor = deuda0.esAcreedor;
   const isPagadas = deuda0.pagado;
-  const pendientes = grupo.deudas.filter(d => !d.pagado && deudaEntraEsteMes(d, mydata));
+  // "Pagar todo" solo actúa sobre la misma dirección que muestra la card (nunca mezcla lo que debo con lo que me deben).
+  const pendientes = grupo.deudas.filter(d => !d.pagado && deudaEntraEsteMes(d, mydata) && d.esAcreedor === isAcreedor);
   // Una sola semántica: verde a mi favor / cobrado, rojo debo.
   const accentColor = isPagadas || isAcreedor ? colors.positive : colors.negative;
   const textColor = dark ? colors.text.dark : colors.text.light;
@@ -330,7 +331,8 @@ export default function DeudoresScreen({ navigation }) {
   };
 
   const handleMarkAllPaid = (grupo) => {
-    const pendientes = grupo.deudas.filter(d => !d.pagado && deudaEntraEsteMes(d, mydata));
+    const dir0 = grupo.deudas[0]?.esAcreedor;
+    const pendientes = grupo.deudas.filter(d => !d.pagado && deudaEntraEsteMes(d, mydata) && d.esAcreedor === dir0);
     if (pendientes.length === 0) return;
     const nombre = pendientes[0].nombre;
     const nombreUsuario = user?.user_metadata?.nombre || user?.email || 'Alguien';

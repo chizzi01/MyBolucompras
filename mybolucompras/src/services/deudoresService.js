@@ -129,12 +129,14 @@ export const deudoresService = {
       // fecha_deuda/fecha acotan a la deuda correspondiente cuando hay varias con el mismo monto,
       // pero si no tenemos una fecha normalizada (deuda dateless o legacy) no podemos filtrar por
       // ella: un string vacío produce `eq.` en PostgREST, que Postgres rechaza como fecha inválida.
+      const soyAcreedor = deudaActual.esAcreedor ?? true;
       let deudaOtroQuery = supabase
         .from('deudores')
         .update({ pagado: true, fecha_pago: today })
         .eq('user_id', otroUserId)
         .eq('compartido_con_user_id', user.id)
-        .eq('monto', monto);
+        .eq('monto', monto)
+        .eq('es_acreedor', !soyAcreedor); // solo el espejo de esta deuda (dirección opuesta)
       if (fechaDeudaISO) deudaOtroQuery = deudaOtroQuery.eq('fecha_deuda', fechaDeudaISO);
 
       let gastoOtroQuery = supabase
@@ -156,10 +158,10 @@ export const deudoresService = {
       const results = await Promise.all([
         // Deuda del otro usuario — sin filtro pagado=false para que el re-marcado mensual funcione.
         deudaOtroQuery,
-        // Gasto del otro usuario
-        gastoOtroQuery,
-        // Mi gasto si existe
-        gastoMioQuery,
+        // Gasto del otro usuario (solo existe cuando yo soy el acreedor)
+        soyAcreedor ? gastoOtroQuery : { error: null },
+        // Mi gasto solo existe cuando yo soy el deudor (si soy acreedor es mi compra original)
+        soyAcreedor ? { error: null } : gastoMioQuery,
       ]);
       results.forEach(({ error: e }) => { if (e) throw e; });
     }

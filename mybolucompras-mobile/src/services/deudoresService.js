@@ -198,12 +198,19 @@ async function marcarPorFiltros(id, deudaActual, user, today, mydata) {
       }, mydata))
       .map(g => g.id);
     const upd = { pagado: true, fecha_pago: today };
+    // Solo el espejo de ESTA deuda: dirección opuesta. Sin esto, una deuda del otro hacia mí
+    // (mismo monto y fecha) se marcaba pagada junto con la mía.
+    const soyAcreedor = deudaActual.esAcreedor ?? true;
     const res = await Promise.all([
       supabase.from('deudores').update(upd).eq('user_id', otroUserId)
-        .eq('compartido_con_user_id', user.id).eq('monto', monto).eq('fecha_deuda', fecha),
-      supabase.from('gastos').update(upd).eq('user_id', otroUserId)
-        .eq('compartido_con_user_id', user.id).eq('precio', monto).eq('fecha', fecha),
-      ids.length ? supabase.from('gastos').update(upd).in('id', ids) : { error: null },
+        .eq('compartido_con_user_id', user.id).eq('monto', monto).eq('fecha_deuda', fecha)
+        .eq('es_acreedor', !soyAcreedor),
+      // Los gastos espejo del otro solo existen cuando yo soy el acreedor.
+      soyAcreedor
+        ? supabase.from('gastos').update(upd).eq('user_id', otroUserId)
+            .eq('compartido_con_user_id', user.id).eq('precio', monto).eq('fecha', fecha)
+        : { error: null },
+      !soyAcreedor && ids.length ? supabase.from('gastos').update(upd).in('id', ids) : { error: null },
     ]);
     const fallo = res.find(r => r.error);
     if (fallo) throw fallo.error;
