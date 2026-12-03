@@ -11,7 +11,6 @@ import { useViajeDetalle } from '../hooks/queries/useViajeDetalle';
 import { colors, accentText } from '../constants/theme';
 import { formatMontoEuropeo, formatRangoFechas } from '../utils/formatters';
 import ViajeGastosTab from '../components/viajes/ViajeGastosTab';
-import ViajeBalanceTab from '../components/viajes/ViajeBalanceTab';
 import ViajeNotasTab from '../components/viajes/ViajeNotasTab';
 import ViajeOpcionesSheet from '../components/viajes/ViajeOpcionesSheet';
 import ViajeCalendarioTab from '../components/viajes/ViajeCalendarioTab';
@@ -19,7 +18,6 @@ import { getEstadoViaje } from '../components/viajes/ViajeCard';
 
 const TABS = [
   { label: 'Gastos', icon: 'cash-outline' },
-  { label: 'Balance', icon: 'swap-horizontal-outline' },
   { label: 'Notas', icon: 'checkmark-circle-outline' },
   { label: 'Calendario', icon: 'calendar-outline' },
 ];
@@ -27,8 +25,8 @@ const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6
 const MAX_AVATARS = 4;
 const ESTADO_UI = {
   curso: { label: 'En curso', icon: 'radio-button-on', bg: '#92FF5F', fg: '#0F3B27' },
-  proximo: { label: 'Próximo', icon: 'calendar-outline', bg: '#0B5C63', fg: '#FFFFFF' },
-  finalizado: { label: 'Finalizado', icon: 'checkmark-circle-outline', bg: 'rgba(18,22,20,0.85)', fg: '#FFFFFF' },
+  proximo: { label: 'Próximo', icon: 'calendar-outline', bg: '#60A5FA', fg: '#0B1F4D' },
+  finalizado: { label: 'Finalizado', icon: 'checkmark-circle-outline', bg: '#E5E7EB', fg: '#374151' },
 };
 
 export default function ViajeDetailScreen() {
@@ -200,6 +198,7 @@ export default function ViajeDetailScreen() {
         <ViajeGastosTab
           viaje={viaje}
           gastos={gastos}
+          pagos={pagos}
           onGastoAdded={refetch}
           participantColor={participantColor}
           dark={dark}
@@ -208,23 +207,12 @@ export default function ViajeDetailScreen() {
         />
       )}
       {tabIdx === 1 && (
-        <ViajeBalanceTab
-          viaje={viaje}
-          gastos={gastos}
-          pagos={pagos}
-          participantColor={participantColor}
-          dark={dark}
-          onRefresh={refetch}
-          refreshing={isRefetching}
-        />
-      )}
-      {tabIdx === 2 && (
         <ViajeNotasTab
           viaje={viaje}
           dark={dark}
         />
       )}
-      {tabIdx === 3 && (
+      {tabIdx === 2 && (
         <ViajeCalendarioTab
           viaje={viaje}
           dark={dark}

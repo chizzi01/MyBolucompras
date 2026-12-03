@@ -7,7 +7,7 @@ import { colors, spacing, typography, accentText } from '../../constants/theme';
 import { formatMontoEuropeo } from '../../utils/formatters';
 import RegistrarPagoModal from './RegistrarPagoModal';
 
-export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor, dark, onRefresh, refreshing }) {
+export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor, dark, onRefresh, refreshing, embedded }) {
   const [pagoModal, setPagoModal] = useState(null);
 
   const bg = dark ? colors.background.dark : colors.background.light;
@@ -35,12 +35,17 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
     </View>
   );
 
+  const Wrap = embedded ? View : ScrollView;
+  const wrapProps = embedded
+    ? { style: { marginBottom: spacing.md } }
+    : {
+        style: { flex: 1, backgroundColor: bg },
+        contentContainerStyle: { padding: spacing.md, paddingBottom: 40 },
+        refreshControl: <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={accentText(dark)} colors={[accentText(dark)]} />,
+      };
+
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: bg }}
-      contentContainerStyle={{ padding: spacing.md, paddingBottom: 40 }}
-      refreshControl={<RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={accentText(dark)} colors={[accentText(dark)]} />}
-    >
+    <Wrap {...wrapProps}>
       {/* ── TRANSFERENCIAS PENDIENTES ── */}
       {liquidacion.length > 0 && (
         <>
@@ -165,7 +170,7 @@ export default function ViajeBalanceTab({ viaje, gastos, pagos, participantColor
         transaccion={pagoModal}
         dark={dark}
       />
-    </ScrollView>
+    </Wrap>
   );
 }
 

@@ -32,7 +32,7 @@ import CountUp from '../components/CountUp';
 const PARTICIPANT_COLORS = ['#0E7C86', '#2F6FDB', '#C2410C', '#BE185D', '#7C3AED', '#1F7A3D'];
 const MAX_AVATARS = 5;
 const EMPTY = [];
-const TABS = [[LuWallet, 'Gastos'], [LuScale, 'Balance'], [LuCalendarDays, 'Calendario'], [LuSquareCheck, 'Notas']];
+const TABS = [[LuWallet, 'Gastos'], [LuCalendarDays, 'Calendario'], [LuSquareCheck, 'Notas']];
 
 const money = (n, dec = 2) => Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 const firstName = (s) => (s || '').split(' ')[0];
@@ -522,6 +522,7 @@ function TabNotas({ viaje, currentUserId }) {
   const notas = data?.notas ?? EMPTY;
   const [nuevoItem, setNuevoItem] = useState('');
   const [nuevaNota, setNuevaNota] = useState('');
+  const [qItem, setQItem] = useState('');
   const [checklistTab, setChecklistTab] = useState('general'); // 'general' | 'personal'
   const [busy, setBusy] = useState(false);
 
@@ -591,11 +592,12 @@ function TabNotas({ viaje, currentUserId }) {
     if (item.tipo === 'personal') return cp.includes(currentUserId);
     return viaje.participantes.length > 0 && viaje.participantes.every(p => cp.includes(p.userId));
   };
-  const checklistFiltrado = checklist
-    .filter(item => item.tipo === checklistTab)
+  const qi = qItem.trim().toLowerCase();
+  const checklistTipo = checklist.filter(item => item.tipo === checklistTab);
+  const checklistFiltrado = (qi ? checklistTipo.filter(i => i.texto.toLowerCase().includes(qi)) : checklistTipo)
     .sort((a, b) => Number(isDone(a)) - Number(isDone(b)));
-  const hechos = checklistFiltrado.filter(isDone).length;
-  const pct = checklistFiltrado.length ? Math.round((hechos / checklistFiltrado.length) * 100) : 0;
+  const hechos = checklistTipo.filter(isDone).length;
+  const pct = checklistTipo.length ? Math.round((hechos / checklistTipo.length) * 100) : 0;
   const countTipo = (t) => checklist.filter(i => i.tipo === t).length;
 
   return (
@@ -604,7 +606,7 @@ function TabNotas({ viaje, currentUserId }) {
       <section className="vd-card vd-check-card">
         <header className="vd-card-head">
           <LuListChecks size={16} aria-hidden="true" /> Qué llevar
-          <span className="vd-card-head-aside">{hechos}/{checklistFiltrado.length} listos</span>
+          <span className="vd-card-head-aside">{hechos}/{checklistTipo.length} listos</span>
         </header>
         <div className="vd-progress" aria-hidden="true"><div style={{ width: `${pct}%` }} /></div>
 
@@ -627,6 +629,14 @@ function TabNotas({ viaje, currentUserId }) {
             />
             <button type="submit" className="vd-add-btn" disabled={!nuevoItem.trim() || busy} aria-label="Agregar ítem"><LuPlus size={18} /></button>
           </form>
+        )}
+
+        {checklistTipo.length > 0 && (
+          <label className="vd-search">
+            <LuSearch size={16} aria-hidden="true" />
+            <input value={qItem} onChange={e => setQItem(e.target.value)} placeholder="Buscar en la lista…" aria-label="Buscar ítem" />
+            {qItem && <button type="button" onClick={() => setQItem('')} aria-label="Limpiar búsqueda"><LuX size={14} /></button>}
+          </label>
         )}
 
         <ul className="vd-checklist">
@@ -666,7 +676,7 @@ function TabNotas({ viaje, currentUserId }) {
 
         {checklistFiltrado.length === 0 && (
           <div className="vd-empty is-sm">
-            <div className="vd-empty-sub">{checklistTab === 'general' ? 'La lista del grupo está vacía.' : 'Tu lista está vacía.'}</div>
+            <div className="vd-empty-sub">{checklistTipo.length > 0 ? 'Ningún ítem coincide.' : checklistTab === 'general' ? 'La lista del grupo está vacía.' : 'Tu lista está vacía.'}</div>
           </div>
         )}
       </section>
@@ -858,7 +868,7 @@ export default function ViajeDetallePage() {
   const overflowCount = viaje.participantes.length - MAX_AVATARS;
   const balanceClass = miBalance > 0.01 ? 'pos' : miBalance < -0.01 ? 'neg' : '';
   const checklistPend = (notasQuery.data?.checklist ?? []).filter(i => i.tipo === 'general' && !viaje.participantes.every(p => (i.completadosPor ?? []).includes(p.userId))).length;
-  const tabCounts = [gastos.length, liquidacion.length, actividadesQuery.data?.length ?? 0, checklistPend];
+  const tabCounts = [gastos.length, actividadesQuery.data?.length ?? 0, checklistPend];
   const fmt = (n) => money(n);
 
   return (
@@ -995,12 +1005,9 @@ export default function ViajeDetallePage() {
               <TabGastos viaje={viaje} gastos={gastos} pagos={pagos} onGastoDeleted={invalidarGastos} onRefresh={invalidarPagos} onAdd={() => setGastoModal(true)} />
             )}
             {tabIdx === 1 && (
-              <TabBalance viaje={viaje} gastos={gastos} pagos={pagos} onRefresh={invalidarPagos} />
-            )}
-            {tabIdx === 2 && (
               <TabCalendario viaje={viaje} currentUserId={user?.id} activo={activo} />
             )}
-            {tabIdx === 3 && (
+            {tabIdx === 2 && (
               <TabNotas viaje={viaje} currentUserId={user?.id} />
             )}
           </div>

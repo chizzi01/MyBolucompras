@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import ViajeBalanceTab from './ViajeBalanceTab';
 import { View, Text, TextInput, ScrollView, FlatList, TouchableOpacity, StyleSheet, RefreshControl, Animated, PanResponder } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
@@ -137,7 +138,7 @@ function SwipeableGastoRow({ g, activo, surfaceBg, textColor, subtextColor, bord
   );
 }
 
-export default function ViajeGastosTab({ viaje, gastos, onGastoAdded, participantColor, dark, onRefresh, refreshing }) {
+export default function ViajeGastosTab({ viaje, gastos, pagos, onGastoAdded, participantColor, dark, onRefresh, refreshing }) {
   const navigation = useNavigation();
   const activo = viaje.estado === 'activo';
   const { eliminar } = useViajeGastoMutations(viaje.id);
@@ -218,6 +219,7 @@ export default function ViajeGastosTab({ viaje, gastos, onGastoAdded, participan
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={gastos.length > 0 ? (
           <View style={{ gap: spacing.sm }}>
+            <ViajeBalanceTab embedded viaje={viaje} gastos={gastos} pagos={pagos} participantColor={participantColor} dark={dark} onRefresh={onRefresh} />
             <View style={[styles.search, { backgroundColor: surfaceBg, borderColor: borderSoft }]}>
               <Ionicons name="search" size={16} color={subtextColor} />
               <TextInput

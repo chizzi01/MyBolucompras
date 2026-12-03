@@ -1,6 +1,7 @@
 // src/components/viajes/ViajeCard.jsx
 import React from 'react';
-import { View, Text, TouchableOpacity, ImageBackground } from 'react-native';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { Grayscale } from 'react-native-color-matrix-image-filters';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius, typography, fonts } from '../../constants/theme';
@@ -21,15 +22,17 @@ export function getEstadoViaje(v) {
 const diasHasta = (f) => Math.round((Date.parse(f) - Date.parse(hoyISO())) / 86400000);
 
 const GRADS = {
-  curso: ['#1F6A46', '#0F3B27', '#0A2A1B'],
-  proximo: ['#0B5C63', '#0F3B27'],
-  finalizado: ['#3A4440', '#232B28'],
+  curso: ['#2E9B4F', '#0F5A33', '#0A2A1B'],
+  proximo: ['#3B82F6', '#1E40AF', '#172554'],
+  finalizado: ['#6B6B6B', '#3F3F3F', '#232323'],
 };
 const CHIP = {
   curso: { bg: '#92FF5F', fg: '#0F3B27' },
-  proximo: { bg: '#0B5C63', fg: '#FFFFFF' },
-  finalizado: { bg: 'rgba(18,22,20,0.85)', fg: '#FFFFFF' },
+  proximo: { bg: '#60A5FA', fg: '#0B1F4D' },
+  finalizado: { bg: '#E5E7EB', fg: '#374151' },
 };
+const ACCENT = { curso: '#2E9B4F', proximo: '#3B82F6', finalizado: '#9CA3AF' };
+const TINT = { curso: 'rgba(16,185,129,0.18)', proximo: 'rgba(59,130,246,0.30)', finalizado: 'transparent' };
 
 function Chip({ bg, fg, icon, children }) {
   return (
@@ -104,9 +107,9 @@ export default function ViajeCard({ viaje, onPress, dark }) {
   return (
     <TouchableOpacity
       style={{
-        backgroundColor: surface, borderRadius: radius.lg, borderWidth: est === 'curso' ? 2 : 1,
-        borderColor: est === 'curso' ? colors.primary : borde, marginBottom: spacing.md, overflow: 'hidden',
-        opacity: est === 'finalizado' ? 0.82 : 1,
+        backgroundColor: surface, borderRadius: radius.lg, borderWidth: est === 'finalizado' ? 1 : 2,
+        borderColor: est === 'finalizado' ? borde : ACCENT[est], marginBottom: spacing.md, overflow: 'hidden',
+        opacity: est === 'finalizado' ? 0.88 : 1,
       }}
       onPress={onPress}
       activeOpacity={0.85}
@@ -114,10 +117,17 @@ export default function ViajeCard({ viaje, onPress, dark }) {
       accessibilityLabel={`Viaje ${viaje.titulo}, ${chipTxt}. ${tieneMonto ? `Gastado ${gastadoTxt}. ${netoTxt}` : ''}`}
     >
       {viaje.imagenUrl ? (
-        <ImageBackground source={{ uri: viaje.imagenUrl }} resizeMode="cover">
+        <View>
+          {(() => {
+            const img = <Image source={{ uri: viaje.imagenUrl }} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />;
+            return est === 'finalizado'
+              ? <Grayscale style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>{img}</Grayscale>
+              : img;
+          })()}
           <LinearGradient colors={['rgba(0,0,0,0.4)', 'rgba(0,0,0,0.05)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+          {est !== 'finalizado' && <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: TINT[est] }} />}
           {cover}
-        </ImageBackground>
+        </View>
       ) : (
         <LinearGradient colors={GRADS[est]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>{cover}</LinearGradient>
       )}

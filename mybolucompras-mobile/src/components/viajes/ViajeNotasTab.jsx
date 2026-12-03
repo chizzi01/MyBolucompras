@@ -28,6 +28,7 @@ export default function ViajeNotasTab({ viaje, dark }) {
   const [showItemInput, setShowItemInput] = useState(false);
   const [showNotaInput, setShowNotaInput] = useState(false);
   const [checklistTab, setChecklistTab] = useState('general');
+  const [qItem, setQItem] = useState('');
 
   const activo = viaje.estado === 'activo';
   const { checklist, notas, loading } = useViajeNotas(viaje.id);
@@ -85,6 +86,8 @@ export default function ViajeNotasTab({ viaje, dark }) {
     ? (item.completadosPor ?? []).includes(user?.id)
     : viaje.participantes.length > 0 && viaje.participantes.every(p => (item.completadosPor ?? []).includes(p.userId));
   const lista = checklist.filter(i => i.tipo === checklistTab);
+  const qi = qItem.trim().toLowerCase();
+  const listaFiltrada = qi ? lista.filter(i => i.texto.toLowerCase().includes(qi)) : lista;
   const hechos = lista.filter(isDone).length;
   const pct = lista.length ? Math.round((hechos / lista.length) * 100) : 0;
   const countTipo = (k) => checklist.filter(i => i.tipo === k).length;
@@ -149,7 +152,26 @@ export default function ViajeNotasTab({ viaje, dark }) {
         </View>
       )}
 
-      {checklist.filter(item => item.tipo === checklistTab).map(item => {
+      {lista.length > 0 && (
+        <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: spacing.sm, backgroundColor: surfaceBg, borderColor: border }]}>
+          <Ionicons name="search" size={16} color={subtextColor} />
+          <TextInput
+            style={{ flex: 1, color: textColor, padding: 0 }}
+            placeholder="Buscar en la lista"
+            placeholderTextColor={subtextColor}
+            value={qItem}
+            onChangeText={setQItem}
+            returnKeyType="search"
+          />
+          {!!qItem && (
+            <TouchableOpacity onPress={() => setQItem('')} hitSlop={8}>
+              <Ionicons name="close-circle" size={16} color={subtextColor} />
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+
+      {listaFiltrada.map(item => {
         const esPersonal = item.tipo === 'personal';
         const completadosPor = item.completadosPor ?? [];
         const completadoPorMi = completadosPor.includes(user?.id);
@@ -189,11 +211,11 @@ export default function ViajeNotasTab({ viaje, dark }) {
         );
       })}
 
-      {checklist.filter(item => item.tipo === checklistTab).length === 0 && (
+      {listaFiltrada.length === 0 && (
         <View style={styles.emptyBox}>
           <Ionicons name="checkbox-outline" size={30} color={subtextColor} />
           <Text style={[styles.checklistEmpty, { color: subtextColor }]}>
-            {checklistTab === 'general' ? 'Nada en la lista del grupo todavía' : 'Nada en tu lista todavía'}
+            {lista.length > 0 ? 'Ningún ítem coincide' : checklistTab === 'general' ? 'Nada en la lista del grupo todavía' : 'Nada en tu lista todavía'}
           </Text>
         </View>
       )}
