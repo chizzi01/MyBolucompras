@@ -513,6 +513,8 @@ function TabCalendario({ viaje, currentUserId, activo }) {
 }
 
 // ── Tab Notas ───────────────────────────────
+const norm = (t) => (t ?? '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
 function TabNotas({ viaje, currentUserId }) {
   const addToast = useToast();
   const activo = viaje.estado === 'activo';
@@ -554,6 +556,10 @@ function TabNotas({ viaje, currentUserId }) {
   const handleAgregarItem = async (e) => {
     e?.preventDefault();
     if (!nuevoItem.trim() || busy) return;
+    if (checklist.some(i => i.tipo === checklistTab && norm(i.texto) === norm(nuevoItem))) {
+      addToast(`"${nuevoItem.trim()}" ya está en la lista`, 'error');
+      return;
+    }
     setBusy(true);
     try {
       await viajeNotasService.agregarItem(viaje.id, nuevoItem.trim(), currentUserId, checklistTab);
@@ -592,9 +598,10 @@ function TabNotas({ viaje, currentUserId }) {
     if (item.tipo === 'personal') return cp.includes(currentUserId);
     return viaje.participantes.length > 0 && viaje.participantes.every(p => cp.includes(p.userId));
   };
-  const qi = qItem.trim().toLowerCase();
+  const qi = norm(nuevoItem) || norm(qItem);
   const checklistTipo = checklist.filter(item => item.tipo === checklistTab);
-  const checklistFiltrado = (qi ? checklistTipo.filter(i => i.texto.toLowerCase().includes(qi)) : checklistTipo)
+  const yaExiste = !!norm(nuevoItem) && checklistTipo.some(i => norm(i.texto) === norm(nuevoItem));
+  const checklistFiltrado = (qi ? checklistTipo.filter(i => norm(i.texto).includes(qi)) : checklistTipo)
     .sort((a, b) => Number(isDone(a)) - Number(isDone(b)));
   const hechos = checklistTipo.filter(isDone).length;
   const pct = checklistTipo.length ? Math.round((hechos / checklistTipo.length) * 100) : 0;
@@ -629,6 +636,9 @@ function TabNotas({ viaje, currentUserId }) {
             />
             <button type="submit" className="vd-add-btn" disabled={!nuevoItem.trim() || busy} aria-label="Agregar ítem"><LuPlus size={18} /></button>
           </form>
+        )}
+        {activo && yaExiste && (
+          <div className="vd-dup-hint" role="alert">Ya está en la lista</div>
         )}
 
         {checklistTipo.length > 0 && (

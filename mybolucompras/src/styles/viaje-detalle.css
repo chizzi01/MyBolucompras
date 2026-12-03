@@ -533,3 +533,4 @@
 @media (max-width: 520px) { .vd-gm-amount-input input { font-size: 38px; } .vd-gm-mode span { font-size: 12px; } }
 .vd-check-card > .vd-search { margin-top: var(--space-3); flex: none; }
 .vd-check-card > .vd-checklist { margin-top: var(--space-3); }
+.vd-dup-hint { margin-top: var(--space-2); font-size: 12px; font-weight: 700; color: var(--color-error); }

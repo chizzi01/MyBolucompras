@@ -14,6 +14,8 @@ import { colors, spacing, radius, typography, accentText } from '../../constants
 
 const PARTICIPANT_COLORS = ['#2E9B4F', '#3FB6B0', '#F59E0B', '#FF7036', '#8B5CF6', '#EC4899'];
 
+const norm = (t) => (t ?? '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
 export default function ViajeNotasTab({ viaje, dark }) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -48,6 +50,10 @@ export default function ViajeNotasTab({ viaje, dark }) {
 
   const handleAgregarItem = () => {
     if (!nuevoItem.trim()) return;
+    if (checklist.some(i => i.tipo === checklistTab && norm(i.texto) === norm(nuevoItem))) {
+      Alert.alert('Ya está en la lista', `"${nuevoItem.trim()}" ya existe en ${checklistTab === 'general' ? 'la lista del grupo' : 'tu lista'}.`);
+      return;
+    }
     agregarItem.mutate({ texto: nuevoItem.trim(), tipo: checklistTab }, {
       onSuccess: () => { setNuevoItem(''); setShowItemInput(false); },
       onError: (err) => Alert.alert('Error', err.message),
@@ -86,8 +92,9 @@ export default function ViajeNotasTab({ viaje, dark }) {
     ? (item.completadosPor ?? []).includes(user?.id)
     : viaje.participantes.length > 0 && viaje.participantes.every(p => (item.completadosPor ?? []).includes(p.userId));
   const lista = checklist.filter(i => i.tipo === checklistTab);
-  const qi = qItem.trim().toLowerCase();
-  const listaFiltrada = qi ? lista.filter(i => i.texto.toLowerCase().includes(qi)) : lista;
+  const qi = norm(nuevoItem) || norm(qItem);
+  const listaFiltrada = qi ? lista.filter(i => norm(i.texto).includes(qi)) : lista;
+  const yaExiste = !!norm(nuevoItem) && lista.some(i => norm(i.texto) === norm(nuevoItem));
   const hechos = lista.filter(isDone).length;
   const pct = lista.length ? Math.round((hechos / lista.length) * 100) : 0;
   const countTipo = (k) => checklist.filter(i => i.tipo === k).length;
@@ -101,7 +108,7 @@ export default function ViajeNotasTab({ viaje, dark }) {
   }
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: bg }} contentContainerStyle={{ padding: spacing.md, paddingBottom: 40 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: bg }} contentContainerStyle={{ padding: spacing.md, paddingBottom: showItemInput || showNotaInput ? 320 : 40 }} keyboardShouldPersistTaps="handled">
       <View style={[styles.cardHead, { backgroundColor: surfaceBg }]}>
         <View style={styles.headRow}>
           <Ionicons name="list-outline" size={18} color={accentText(dark)} />
@@ -134,6 +141,13 @@ export default function ViajeNotasTab({ viaje, dark }) {
           })}
         </View>
       </View>
+
+      {showItemInput && yaExiste && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.sm }}>
+          <Ionicons name="alert-circle" size={15} color={colors.error} />
+          <Text style={{ color: colors.error, fontSize: 13, fontWeight: '700' }}>Ya está en la lista</Text>
+        </View>
+      )}
 
       {showItemInput && activo && (
         <View style={styles.inputRow}>
