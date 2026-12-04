@@ -4,7 +4,7 @@ import { formatARS } from '../utils/formatters';
 import { useNavigate } from 'react-router-dom';
 import CountUp from './CountUp';
 import { useTarjetas } from '../hooks/useTarjetas';
-import { proximoCierre } from '../utils/cicloTarjeta';
+import { proximoCierre, cicloTarjeta, urgenciaVenc } from '../utils/cicloTarjeta';
 
 // Nombre corto para mostrar bajo el cierre: "Galicia •4821".
 export const nombreCierre = (t) => `${t.banco} •${t.ultimos4}`;
@@ -18,6 +18,10 @@ function KpiRow({ mydata, totalGastado, onFondosClick }) {
   const { tarjetas } = useTarjetas();
   const prox = proximoCierre(tarjetas);
   const dias = prox ? prox.ciclo.diasAlCierre : null;
+  // Vencimiento a pagar más cercano (puede ser del resumen que ya cerró).
+  const mejor = tarjetas.map(tarjeta => ({ tarjeta, ciclo: cicloTarjeta(tarjeta, new Date()) }))
+    .reduce((m, x) => (!m || x.ciclo.diasAlProximoVenc < m.ciclo.diasAlProximoVenc ? x : m), null);
+  const venc = mejor && { tarjeta: mejor.tarjeta, fecha: mejor.ciclo.proximoVencimiento, urg: urgenciaVenc(mejor.ciclo.diasAlProximoVenc) };
   const fondosTotal = Number(mydata?.fondos || 0);
   const usadoPct = fondosTotal > 0 ? Math.round((gastadoArs / fondosTotal) * 100) : null;
   const usadoTone = usadoPct === null ? '' : usadoPct >= 100 ? ' is-danger' : usadoPct >= 80 ? ' is-warn' : '';
@@ -67,6 +71,11 @@ function KpiRow({ mydata, totalGastado, onFondosClick }) {
               <div className="kpi-sub">{dias === 0 ? 'Cierra hoy' : `Faltan ${dias} día${dias === 1 ? '' : 's'}`}</div>
             )}
             {prox && <div className="kpi-sub">{nombreCierre(prox.tarjeta)}</div>}
+            {venc && (
+              <div className="kpi-venc" style={{ background: venc.urg.bg, color: venc.urg.fg }}>
+                {venc.urg.texto} · {venc.fecha.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })} · {nombreCierre(venc.tarjeta)}
+              </div>
+            )}
           </div>
           {cicloPct !== null && (
             <div className="kpi-ring" aria-hidden="true">

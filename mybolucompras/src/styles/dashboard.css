@@ -405,6 +405,7 @@
 .kpi-value { font-family: var(--font-display); font-size: 26px; font-variant-numeric: tabular-nums; }
 .kpi-value-lg { font-size: 34px; }
 .kpi-sub { font-size: 13px; color: var(--color-text-secondary); }
+.kpi-venc { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
 .kpi-negative { color: var(--color-error); }
 .kpi-card-hero {
   border: 0; color: var(--color-on-primary);

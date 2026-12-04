@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { fonts } from '../constants/theme';
 import useReduceMotion from './anim/useReduceMotion';
-import { cicloTarjeta } from '../utils/cicloTarjeta';
+import { cicloTarjeta, urgenciaVenc } from '../utils/cicloTarjeta';
 
 // Degradés del board V2 Tarjetas. fg = color de texto sobre la tarjeta (contraste >= 4.5).
 export const COLORES_TARJETA = {
@@ -45,6 +45,7 @@ const Dato = ({ l, v, c }) => (
 function Card({ t, i, pos, sel, editando, onPick }) {
   const c = colorTarjeta(t);
   const x = cicloTarjeta(t, new Date());
+  const urg = urgenciaVenc(x.diasAlProximoVenc);
   const tf = out => pos.interpolate({ inputRange: OFFS.map(k => i + k), outputRange: out, extrapolate: 'clamp' });
   return (
     <Animated.View
@@ -88,8 +89,13 @@ function Card({ t, i, pos, sel, editando, onPick }) {
             <View style={[st.pan, { backgroundColor: c.pan }]}>
               <Dato l="CIERRE" v={fechaCorta(x.proximoCierre)} c={c.fg} />
               <View style={{ width: 1, backgroundColor: c.fg, opacity: 0.22 }} />
-              <Dato l="VENCE" v={fechaCorta(x.vencimiento)} c={c.fg} />
-              <Text style={{ marginLeft: 'auto', alignSelf: 'center', color: c.fg, fontSize: 9, fontFamily: fonts.extrabold, textAlign: 'right' }}>{enDias(x.diasAlCierre)}</Text>
+              <Dato l="VENCE" v={fechaCorta(x.proximoVencimiento)} c={c.fg} />
+              <View style={{ marginLeft: 'auto', alignSelf: 'center', alignItems: 'flex-end', gap: 3 }}>
+                <Text style={{ color: c.fg, fontSize: 9, fontFamily: fonts.extrabold, textAlign: 'right' }}>{x.diasAlCierre === 0 ? 'Cierra hoy' : `Cierra ${enDias(x.diasAlCierre)}`}</Text>
+                <View style={{ backgroundColor: urg.bg, borderRadius: 9999, paddingHorizontal: 7, paddingVertical: 2 }}>
+                  <Text style={{ color: urg.fg, fontSize: 9, fontFamily: fonts.extrabold }}>{urg.texto}</Text>
+                </View>
+              </View>
             </View>
             <View style={{ justifyContent: 'flex-end', paddingBottom: 2 }}><RedLogo red={t.red} fg={c.fg} /></View>
           </View>

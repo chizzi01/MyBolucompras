@@ -11,7 +11,7 @@ import { useTheme } from '../context/ThemeContext';
 import { getCuotasRestantes, montoMensualDeuda, round2 } from '../utils/cuotas';
 import { getGastosMes, getCostoMes, calcularTotalesPorMoneda, formatAmountShort, getRangoMeses } from '../utils/proyeccion';
 import { aUI } from '../hooks/useTarjetasUI';
-import { cicloTarjeta } from '../utils/cicloTarjeta';
+import { cicloTarjeta, urgenciaVenc } from '../utils/cicloTarjeta';
 import { getCurrencySymbol } from '../utils/formatters';
 import { colors, spacing, radius, typography, fonts, TAB_BAR_CLEARANCE, accentText } from '../constants/theme';
 import ProfileAvatarButton from '../components/nav/ProfileAvatarButton';
@@ -322,16 +322,20 @@ export default function DashboardScreen({ navigation }) {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {mydata.tarjetas.map(t => {
               const x = cicloTarjeta(aUI(t), new Date());
+              const urg = urgenciaVenc(x.diasAlProximoVenc);
               return (
                 <TouchableOpacity
                   key={t.id}
                   style={[s.reporteBtn, { borderColor: border, backgroundColor: surf, paddingVertical: 8, gap: 8 }]}
                   onPress={() => navigation.navigate('TarjetasCierres', { tarjetaId: t.id })}
                   accessibilityRole="button"
-                  accessibilityLabel={`Cierre de ${t.banco}: ${x.diasAlCierre === 0 ? 'hoy' : `en ${x.diasAlCierre} días`}`}
+                  accessibilityLabel={`${t.banco}: cierre ${x.diasAlCierre === 0 ? 'hoy' : `en ${x.diasAlCierre} días`}. ${urg.texto}`}
                 >
                   <Ionicons name="card-outline" size={16} color={accent} />
                   <Text style={[s.reporteTxt, { color: text, fontSize: 13 }]}>{t.banco} · Cierre {x.diasAlCierre === 0 ? 'hoy' : `en ${x.diasAlCierre}d`}</Text>
+                  <View style={{ backgroundColor: urg.bg, borderRadius: 9999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                    <Text style={{ color: urg.fg, fontSize: 11, fontWeight: '800' }}>{urg.texto}</Text>
+                  </View>
                 </TouchableOpacity>
               );
             })}

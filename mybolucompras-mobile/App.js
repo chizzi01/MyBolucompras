@@ -57,6 +57,7 @@ import PendientesComprasScreen from './src/screens/PendientesComprasScreen';
 import PresupuestosScreen from './src/screens/PresupuestosScreen';
 import CierreChecker from './src/components/CierreChecker';
 import ModoViajeChecker from './src/components/ModoViajeChecker';
+import VencimientoNotifier from './src/components/VencimientoNotifier';
 import ModoPreviaTabBar from './src/components/nav/ModoPreviaTabBar';
 
 const Tab = createBottomTabNavigator();
@@ -140,6 +141,7 @@ function RootNavigator() {
               <DataGate dark={dark}>
               <CierreChecker />
               <ModoViajeChecker />
+              <VencimientoNotifier />
               <ViajesProvider>
               <DeudoresProvider>
                 <RealtimeProvider>

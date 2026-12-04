@@ -31,7 +31,8 @@
 .tcr-lbl { font-size: 10px; font-weight: 800; letter-spacing: .9px; opacity: .8; }
 .tcr-val { font-family: var(--font-display); font-size: 19px; line-height: 1.1; }
 .tcr-sep { width: 1px; background: currentColor; opacity: .22; }
-.tcr-dias { margin-left: auto; align-self: center; font-size: 11px; font-weight: 800; text-align: right; line-height: 1.2; }
+.tcr-dias { margin-left: auto; align-self: center; font-size: 11px; font-weight: 800; text-align: right; line-height: 1.2; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.tcr-venc { padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap; }
 .tcr-visa { align-self: flex-end; padding-bottom: 2px; font-family: var(--font-display); font-style: italic; font-size: 18px; letter-spacing: -.5px; }
 .tcr-mc { align-self: flex-end; position: relative; width: 38px; height: 24px; margin-bottom: 2px; }
 .tcr-mc i { position: absolute; top: 0; width: 24px; height: 24px; border-radius: 9999px; }

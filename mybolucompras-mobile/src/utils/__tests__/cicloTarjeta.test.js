@@ -6,6 +6,15 @@ const d = (y, m, day) => new Date(y, m - 1, day, 12);
 const f = x => `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`;
 
 describe('cicloTarjeta', () => {
+  it('próximo vencimiento: el del resumen ya cerrado mientras no pasó, si no el del próximo cierre', () => {
+    const a = cicloTarjeta({ cierreDia: 24, vencDias: 15 }, d(2026, 12, 3));
+    expect(f(a.proximoVencimiento)).toBe('2026-12-9');
+    expect(a.diasAlProximoVenc).toBe(6);
+    const b = cicloTarjeta({ cierreDia: 24, vencDias: 15 }, d(2026, 12, 10));
+    expect(f(b.proximoVencimiento)).toBe('2027-1-8');
+    expect(cicloTarjeta({ cierreDia: 24, vencDias: 15 }, d(2026, 12, 9)).diasAlProximoVenc).toBe(0);
+  });
+
   it('cierre 31 en febrero no bisiesto clampa al 28', () => {
     const c = cicloTarjeta({ cierreDia: 31, vencDias: 10 }, d(2025, 2, 10));
     expect(f(c.proximoCierre)).toBe('2025-2-28');

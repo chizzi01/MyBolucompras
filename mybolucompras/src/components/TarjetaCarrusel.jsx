@@ -1,6 +1,6 @@
 import React from 'react';
 import { LuChevronLeft, LuChevronRight, LuNfc } from 'react-icons/lu';
-import { cicloTarjeta } from '../utils/cicloTarjeta';
+import { cicloTarjeta, urgenciaVenc } from '../utils/cicloTarjeta';
 import '../styles/tarjetas-carrusel.css';
 
 // Degradés por color de tarjeta (board V2). `acc` = acento (resplandor, selección), `fg` = texto sobre el degradé.
@@ -51,6 +51,7 @@ export default function TarjetaCarrusel({ tarjetas, sel, onSelect, valores = {},
             const o = i - sel, a = Math.abs(o), c = colorDe(t);
             const v = valores[t.id] || t;
             const ciclo = cicloTarjeta(v, new Date());
+            const urg = urgenciaVenc(ciclo.diasAlProximoVenc);
             const activa = a === 0;
             return (
               <div key={t.id} className={`tcr-card${activa ? ' on' : ''}`} role="button" tabIndex={0}
@@ -83,8 +84,11 @@ export default function TarjetaCarrusel({ tarjetas, sel, onSelect, valores = {},
                     <div className="tcr-glass" style={{ background: c.pan }}>
                       <div><span className="tcr-lbl">CIERRE</span><span className="tcr-val">{fechaCorta(ciclo.proximoCierre)}</span></div>
                       <span className="tcr-sep" aria-hidden="true" />
-                      <div><span className="tcr-lbl">VENCE</span><span className="tcr-val">{fechaCorta(ciclo.vencimiento)}</span></div>
-                      <span className="tcr-dias">{ciclo.diasAlCierre === 0 ? 'Cierra hoy' : enDias(ciclo.diasAlCierre)}</span>
+                      <div><span className="tcr-lbl">VENCE</span><span className="tcr-val">{fechaCorta(ciclo.proximoVencimiento)}</span></div>
+                      <span className="tcr-dias">
+                        {ciclo.diasAlCierre === 0 ? 'Cierra hoy' : `Cierra ${enDias(ciclo.diasAlCierre)}`}
+                        <span className="tcr-venc" style={{ background: urg.bg, color: urg.fg }}>{urg.texto}</span>
+                      </span>
                     </div>
                     <Red red={t.red} />
                   </div>

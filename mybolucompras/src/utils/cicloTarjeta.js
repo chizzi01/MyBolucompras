@@ -19,8 +19,12 @@ export function cicloTarjeta({ cierreDia, vencDias }, hoy = new Date()) {
   const siguienteCierre = mk(y, m + 1, cierreDia);
   const vencimiento = addD(proximoCierre, vencDias);
   const duracion = dias(proximoCierre, ultimoCierre);
+  // Próximo vencimiento a pagar: el del resumen ya cerrado si todavía no pasó, si no el del que cierra.
+  const vencAnterior = addD(ultimoCierre, vencDias);
+  const proximoVencimiento = vencAnterior >= h ? vencAnterior : vencimiento;
   return {
-    proximoCierre, vencimiento, ultimoCierre,
+    proximoCierre, vencimiento, ultimoCierre, proximoVencimiento,
+    diasAlProximoVenc: dias(proximoVencimiento, h),
     diasAlCierre: dias(proximoCierre, h),
     diasAlVencimiento: dias(vencimiento, h),
     duracion,
@@ -31,6 +35,15 @@ export function cicloTarjeta({ cierreDia, vencDias }, hoy = new Date()) {
     vencimiento2: addD(siguienteCierre, vencDias),
     error: validarFechasTarjeta({ cierre: iso(proximoCierre), vencimiento: iso(vencimiento) }),
   };
+}
+
+// Color y texto según cercanía del vencimiento: hoy rojo, ≤3 naranja, ≤7 amarillo, resto verde.
+export function urgenciaVenc(n) {
+  const texto = n === 0 ? 'Vence hoy' : `Vence en ${n} ${n === 1 ? 'día' : 'días'}`;
+  if (n <= 0) return { bg: '#E5484D', fg: '#FFFFFF', texto };
+  if (n <= 3) return { bg: '#FF7036', fg: '#0F3B27', texto };
+  if (n <= 7) return { bg: '#F4C95D', fg: '#0F3B27', texto };
+  return { bg: '#92FF5F', fg: '#0F3B27', texto };
 }
 
 // Tarjeta (o cierre general) con el cierre más próximo: { tarjeta, ciclo } o null si no hay.
