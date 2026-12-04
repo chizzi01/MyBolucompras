@@ -40,7 +40,7 @@ export const deudoresService = {
     // gastos.fecha is NOT NULL, so the "gastos" counterpart row still needs a fallback date.
     // deudores.fecha_deuda is nullable — leave fechaISO itself as-is (possibly falsy) so the
     // counterpart's deuda row matches the owner's row (mapToDB also stores null when dateless).
-    const fechaGastoISO = fechaISO || new Date().toISOString().split('T')[0];
+    const fechaGastoISO = fechaISO || new Date().toLocaleDateString('en-CA');
 
     const gastoParaOtro = {
       es_fijo: finalDeuda.isFijo ?? false,
@@ -111,7 +111,7 @@ export const deudoresService = {
 
   async marcarPagada(id, deudaActual) {
     const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toLocaleDateString('en-CA');
 
     const { error } = await supabase
       .from('deudores')

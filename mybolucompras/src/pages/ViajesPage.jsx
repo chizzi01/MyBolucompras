@@ -20,13 +20,13 @@ const MAX_AVATARS = 4;
 // Estado derivado: cerrado = finalizado; activo con inicio futuro = próximo; resto en curso.
 function getEstado(v) {
   if (v.estado === 'cerrado') return 'finalizado';
-  const hoy = new Date().toISOString().slice(0, 10);
+  const hoy = new Date().toLocaleDateString('en-CA');
   return v.fechaDesde && v.fechaDesde > hoy ? 'proximo' : 'curso';
 }
 
 // Días hasta el inicio (solo próximos). Fechas YYYY-MM-DD comparadas en UTC.
 function diasHasta(fecha) {
-  const hoy = new Date().toISOString().slice(0, 10);
+  const hoy = new Date().toLocaleDateString('en-CA');
   return Math.round((Date.parse(fecha) - Date.parse(hoy)) / 86400000);
 }
 

@@ -11,7 +11,8 @@ import ModoViajeModal from './ModoViajeModal';
 import { useToast } from './Toast';
 
 function toISODate(date) {
-  return date.toISOString().split('T')[0];
+  // Fecha local (en-CA = YYYY-MM-DD). toISOString daba la fecha UTC: de noche en Argentina ya era "mañana".
+  return date.toLocaleDateString('en-CA');
 }
 
 export default function ModoViajeChecker() {

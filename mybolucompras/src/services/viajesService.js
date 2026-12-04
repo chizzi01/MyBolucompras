@@ -76,7 +76,7 @@ export const viajesService = {
       throw new Error(`Saldos pendientes: ${nombres}`);
     }
 
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toLocaleDateString('en-CA');
     const summaryRows = viaje.participantes
       .map(p => {
         const share = gastos

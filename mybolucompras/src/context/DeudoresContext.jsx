@@ -59,7 +59,7 @@ export function useDeudores() {
     if (!deudaEntraEsteMes(deudaActual, mydata)) {
       throw new Error('No se puede marcar como pagada una deuda que todavía no entra este mes');
     }
-    const fechaPago = new Date().toISOString().split('T')[0].split('-').reverse().join('/');
+    const fechaPago = new Date().toLocaleDateString('en-CA').split('-').reverse().join('/');
     const rollback = optimisticUpdate(queryClient, key, (prev = EMPTY) =>
       prev.map(d => d.id === id ? { ...d, pagado: true, fechaPago } : d));
     try {
