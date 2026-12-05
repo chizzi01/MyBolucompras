@@ -19,3 +19,8 @@ export const MONEDAS = [
   { code: 'GBP', symbol: '£',    label: 'Libra Esterlina' },
   { code: 'JPY', symbol: '¥',    label: 'Yen Japonés' },
 ];
+
+// Medio de pago "Tarjeta" = la red (Visa/MasterCard/Amex); el banco (incl. Mercado Pago) va aparte.
+export const MEDIOS_SIN_TARJETA = ['Efectivo', 'Transferencia'];
+export const MEDIO_POR_RED = { visa: 'Visa', mastercard: 'MasterCard', amex: 'American Express' };
+export const REDES_TARJETA = Object.values(MEDIO_POR_RED);

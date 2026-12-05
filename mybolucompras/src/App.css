@@ -3435,3 +3435,7 @@ button:hover { box-shadow: none; }
 .faq-item p:hover { color: var(--color-text-secondary); }
 .faq-item h3:hover { color: var(--color-text-primary); }
 @media (prefers-reduced-motion: reduce) { .faq-item, .faq-item h3, .faq-item p { transition: none; } }
+
+.mf-tarjeta-chip { display: inline-flex; align-items: center; gap: 8px; }
+.mf-tarjeta-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--color-text-muted); flex: none; }
+.mf-tarjeta-chip.active .mf-tarjeta-dot { border-color: var(--color-on-primary); }

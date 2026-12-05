@@ -10,11 +10,12 @@ import { FaMoneyBill1Wave } from "react-icons/fa6";
 import { FaMoneyBillTransfer } from "react-icons/fa6";
 import { BsCreditCard2Front } from "react-icons/bs";
 import { CiBank } from "react-icons/ci";
+import { colorDe } from './TarjetaCarrusel';
 import { nombreTarjeta } from "../services/tarjetasService";
 import { SiAmericanexpress, SiMastercard, SiVisa } from "react-icons/si";
 import { CirclePicker } from 'react-color';
 import { parsePrecio, formatARS, parseFecha, getCurrencySymbol } from '../utils/formatters';
-import { BANCOS, MEDIOS_DE_PAGO, MONEDAS } from '../constants/catalogos';
+import { BANCOS, MEDIOS_DE_PAGO, MONEDAS, MEDIOS_SIN_TARJETA, MEDIO_POR_RED, REDES_TARJETA } from '../constants/catalogos';
 import { useTheme } from '../context/ThemeContext';
 
 /* Estilos MUI — usan CSS variables para respetar dark/light mode */
@@ -169,6 +170,28 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
   const tarjetas = mydata?.tarjetas ?? [];
   const bancosDisponibles = mydata?.bancosHabilitados?.length > 0 ? mydata.bancosHabilitados : BANCOS;
   const mediosDisponibles = mydata?.mediosHabilitados?.length > 0 ? mydata.mediosHabilitados : MEDIOS_DE_PAGO;
+  // "Mercado Pago" y otros bancos no son medios: si un gasto viejo lo trae como medio, es el banco.
+  const medioEsBanco = BANCOS.includes(formData.medio);
+  const modoPago = MEDIOS_SIN_TARJETA.includes(formData.medio) ? formData.medio : 'Tarjeta';
+  const redesDisponibles = (() => {
+    const hab = REDES_TARJETA.filter(r => mediosDisponibles.includes(r));
+    return hab.length ? hab : REDES_TARJETA;
+  })();
+  useEffect(() => {
+    if (modalType !== 'editar' || !medioEsBanco) return;
+    setFormData(f => ({ ...f, banco: f.banco || f.medio, medio: redesDisponibles[0] }));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const elegirModoPago = (m) => {
+    if (m === 'Tarjeta') {
+      const t = tarjetas.find(x => x.id === formData.tarjetaId) || tarjetas[0];
+      setFormData({ ...formData, medio: (t && MEDIO_POR_RED[t.red]) || (redesDisponibles.includes(formData.medio) ? formData.medio : redesDisponibles[0]),
+        tarjetaId: t?.id || '', banco: t?.banco || formData.banco });
+    } else {
+      setFormData({ ...formData, medio: m, tipo: 'debito', cuotas: 1, tarjetaId: '', banco: m === 'Efectivo' ? '' : formData.banco });
+    }
+  };
+  const elegirTarjeta = (t) => setFormData({ ...formData, tarjetaId: t.id, banco: t.banco || formData.banco, medio: MEDIO_POR_RED[t.red] || formData.medio });
   const [selectedCurrency, setSelectedCurrency] = useState(formData.moneda || mydata?.monedaPreferida || 'ARS');
 
   // Actualiza la moneda en el formData y el estado local
@@ -300,25 +323,48 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                   </div>
                 </div>
 
-                {/* ── 3. Medio + Banco ── */}
-                <div className="mf-row">
-                  <div className="mf-field">
-                    <div className="mf-label">Medio de pago {showHelperText && !formData.medio && <span className="mf-error">*</span>}</div>
-                    <select className="mf-select" value={formData.medio} onChange={e => setFormData({ ...formData, medio: e.target.value })}>
-                      <option value="">Seleccionar…</option>
-                      {mediosDisponibles.map(m => <option key={m} value={m}>{m}</option>)}
-                    </select>
+                {/* ── 3. Pagás con (medio + tarjeta + banco unificados) ── */}
+                <div className="mf-section-full">
+                  <div className="mf-label">Pagás con {showHelperText && !formData.medio && <span className="mf-error">*</span>}</div>
+                  <div className="mf-pill-row">
+                    {[
+                      { key: 'Tarjeta',       icon: <FaCreditCard size={16} />,         label: 'Tarjeta' },
+                      { key: 'Efectivo',      icon: <FaMoneyBill1Wave size={16} />,     label: 'Efectivo' },
+                      { key: 'Transferencia', icon: <FaMoneyBillTransfer size={16} />,  label: 'Transferencia' },
+                    ].filter(op => op.key === 'Tarjeta' || mediosDisponibles.includes(op.key)).map(op => (
+                      <button key={op.key} type="button" className={`mf-pill-btn${modoPago === op.key ? ' active' : ''}`}
+                        aria-pressed={modoPago === op.key} onClick={() => elegirModoPago(op.key)}>
+                        {op.icon} {op.label}
+                      </button>
+                    ))}
                   </div>
-                  {formData.tipo === 'credito' && !formData.isFijo && tarjetas.length > 0 ? (
-                    <div className="mf-field">
-                      <div className="mf-label">Tarjeta</div>
-                      <select className="mf-select" value={formData.tarjetaId || ''}
-                        onChange={e => setFormData({ ...formData, tarjetaId: e.target.value, banco: tarjetas.find(t => t.id === e.target.value)?.banco || formData.banco })}>
-                        <option value="">Sin tarjeta</option>
-                        {tarjetas.map(t => <option key={t.id} value={t.id}>{nombreTarjeta(t)}</option>)}
-                      </select>
+                  {modoPago === 'Tarjeta' && tarjetas.length > 0 && (
+                    <div className="mf-cuotas-row" style={{ marginTop: 8 }} role="group" aria-label="Tarjeta">
+                      {tarjetas.map(t => (
+                        <button key={t.id} type="button" className={`mf-cuota-chip mf-tarjeta-chip${formData.tarjetaId === t.id ? ' active' : ''}`}
+                          aria-pressed={formData.tarjetaId === t.id} onClick={() => elegirTarjeta(t)}>
+                          <span className="mf-tarjeta-dot" style={{ background: colorDe(t).bg }} />
+                          {nombreTarjeta(t)}
+                        </button>
+                      ))}
+                      <button type="button" className={`mf-cuota-chip${!formData.tarjetaId ? ' active' : ''}`}
+                        aria-pressed={!formData.tarjetaId} onClick={() => setFormData({ ...formData, tarjetaId: '' })}>
+                        Otra
+                      </button>
                     </div>
-                  ) : (
+                  )}
+                </div>
+                {modoPago !== 'Efectivo' && !formData.tarjetaId && (
+                  <div className="mf-row">
+                    {modoPago === 'Tarjeta' && (
+                      <div className="mf-field">
+                        <div className="mf-label">Red</div>
+                        <select className="mf-select" value={formData.medio} onChange={e => setFormData({ ...formData, medio: e.target.value })}>
+                          {!redesDisponibles.includes(formData.medio) && <option value={formData.medio}>Seleccionar…</option>}
+                          {redesDisponibles.map(m => <option key={m} value={m}>{m}</option>)}
+                        </select>
+                      </div>
+                    )}
                     <div className="mf-field">
                       <div className="mf-label">Banco</div>
                       <select className="mf-select" value={formData.banco} onChange={e => setFormData({ ...formData, banco: e.target.value })}>
@@ -326,8 +372,8 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                         {bancosDisponibles.map(b => <option key={b} value={b}>{b}</option>)}
                       </select>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
                 {formData.tipo === 'credito' && !formData.isFijo && !formData.tarjetaId && (
                   <p style={{ margin: 0, fontSize: 12, color: 'var(--color-text-secondary)' }}>Sin tarjeta: se usa el cierre general</p>
                 )}
@@ -378,7 +424,7 @@ function Modal({ data, formData, totalGastado, setFormData, mydata, setMyData, s
                         const active = formData.tipo === op.key;
                         return (
                           <button key={op.key} type="button" className={`mf-pill-btn${active ? ' active' : ''}`}
-                            onClick={() => setFormData({ ...formData, tipo: op.key, cuotas: op.key === 'debito' ? 1 : formData.cuotas, tarjetaId: op.key === 'credito' ? (formData.tarjetaId || tarjetas[0]?.id || '') : '' })}>
+                            onClick={() => setFormData({ ...formData, tipo: op.key, cuotas: op.key === 'debito' ? 1 : formData.cuotas, tarjetaId: op.key === 'credito' ? (formData.tarjetaId || tarjetas[0]?.id || '') : formData.tarjetaId })}>
                             {op.icon} {op.label}
                           </button>
                         );

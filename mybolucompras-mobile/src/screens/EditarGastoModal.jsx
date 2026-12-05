@@ -11,7 +11,9 @@ import { useConfiguracion } from '../hooks/queries/useConfiguracion';
 import { useGastoMutations } from '../hooks/mutations/useGastoMutations';
 import { useConfiguracionMutations } from '../hooks/mutations/useConfiguracionMutations';
 import { colors, spacing, radius, typography, accentText } from '../constants/theme';
-import { BANCOS, MEDIOS_DE_PAGO } from '../constants/catalogos';
+import { BANCOS, MEDIOS_DE_PAGO, MEDIOS_SIN_TARJETA, MEDIO_POR_RED, REDES_TARJETA } from '../constants/catalogos';
+import { colorTarjeta } from '../components/TarjetaCarrusel';
+import { nombreTarjeta } from '../services/tarjetasService';
 import EtiquetaSelector from '../components/EtiquetaSelector';
 import { parsePrecio, formatPrecioLive, getCurrencySymbol } from '../utils/formatters';
 import { userService } from '../services/userService';
@@ -35,6 +37,12 @@ export default function EditarGastoScreen({ route, navigation }) {
     ? mydata.bancosHabilitados
     : BANCOS;
 
+  const tarjetas = mydata.tarjetas ?? [];
+  const redesDisponibles = (() => {
+    const hab = REDES_TARJETA.filter(r => mediosDisponibles.includes(r));
+    return hab.length ? hab : REDES_TARJETA;
+  })();
+
   const initPrecioDisplay = () => {
     const num = parsePrecio(gasto.precio);
     if (!num) return '';
@@ -50,9 +58,11 @@ export default function EditarGastoScreen({ route, navigation }) {
   const [form, setForm] = useState({
     objeto: gasto.objeto,
     fecha: gasto.fecha,
-    medio: gasto.medio,
+    // "Mercado Pago" y otros bancos no son medios: si un gasto viejo lo trae como medio, es el banco.
+    medio: BANCOS.includes(gasto.medio) ? redesDisponibles[0] : gasto.medio,
     tipo: MEDIOS_SOLO_DEBITO.includes(gasto.medio) ? 'debito' : (gasto.tipo || 'debito'),
-    banco: gasto.banco || '',
+    banco: gasto.banco || (BANCOS.includes(gasto.medio) ? gasto.medio : ''),
+    tarjetaId: gasto.tarjetaId || '',
     cuotas: String(gasto.cuotas),
     cantidad: String(gasto.cantidad),
     precio: String(parsePrecio(gasto.precio)),
@@ -115,9 +125,26 @@ export default function EditarGastoScreen({ route, navigation }) {
     if (key === 'medio' && MEDIOS_SOLO_DEBITO.includes(val)) {
       next.tipo = 'debito';
       next.cuotas = '1';
+      next.tarjetaId = '';
+      if (val === 'Efectivo') next.banco = '';
+    }
+    // Crédito: la tarjeta (con su cierre/vto) reemplaza al banco; por defecto la primera.
+    if (key === 'tipo' && val === 'credito' && tarjetas.length && !next.tarjetaId) {
+      next.tarjetaId = tarjetas[0].id; next.banco = tarjetas[0].banco; next.medio = MEDIO_POR_RED[tarjetas[0].red] || next.medio;
     }
     return next;
   });
+
+  const modoPago = MEDIOS_SOLO_DEBITO.includes(form.medio) ? form.medio : 'Tarjeta';
+  const elegirModo = (m) => {
+    if (m !== 'Tarjeta') return set('medio', m);
+    setForm(prev => {
+      const t = tarjetas.find(x => x.id === prev.tarjetaId) || tarjetas[0];
+      return { ...prev, tarjetaId: t?.id || '', banco: t?.banco || prev.banco,
+        medio: (t && MEDIO_POR_RED[t.red]) || (redesDisponibles.includes(prev.medio) ? prev.medio : redesDisponibles[0]) };
+    });
+  };
+  const elegirTarjeta = (t) => setForm(prev => ({ ...prev, tarjetaId: t.id, banco: t.banco || prev.banco, medio: MEDIO_POR_RED[t.red] || prev.medio }));
 
   const handlePrecioChange = (val) => {
     const { display, cleanValue } = formatPrecioLive(val, form.moneda);
@@ -209,11 +236,54 @@ export default function EditarGastoScreen({ route, navigation }) {
           <Label text="Fecha (DD/MM/AAAA)" dark={dark} />
           <TextInput style={s.input} value={form.fecha} onChangeText={v => set('fecha', v)} keyboardType="numeric" placeholderTextColor={dark ? '#4F6F5E' : '#6F8F7E'} />
 
-          <Label text="Medio de pago" dark={dark} />
-          <MiniSelect options={mediosDisponibles} value={form.medio} onChange={v => set('medio', v)} dark={dark} inputStyle={s.input} />
+          <Label text="Pagás con" dark={dark} />
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            {[
+              { key: 'Tarjeta', icon: 'card-outline' },
+              { key: 'Efectivo', icon: 'cash-outline' },
+              { key: 'Transferencia', icon: 'swap-horizontal-outline' },
+            ].filter(op => op.key === 'Tarjeta' || mediosDisponibles.includes(op.key)).map(op => {
+              const activo = modoPago === op.key;
+              return (
+                <TouchableOpacity key={op.key} style={[s.tipoBtn, activo && s.tipoBtnActive]} onPress={() => elegirModo(op.key)} activeOpacity={0.7}
+                  accessibilityRole="button" accessibilityState={{ selected: activo }}>
+                  <Ionicons name={op.icon} size={18} color={activo ? colors.onPrimary : (dark ? colors.textSecondary.dark : colors.textSecondary.light)} />
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[s.tipoBtnText, activo && s.tipoBtnTextActive]}>{op.key}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
-          <Label text="Banco" dark={dark} />
-          <MiniSelect options={['', ...bancosDisponibles]} value={form.banco} onChange={v => set('banco', v)} dark={dark} inputStyle={s.input} placeholder="Sin banco" />
+          {modoPago === 'Tarjeta' && tarjetas.length > 0 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingTop: spacing.sm }} keyboardShouldPersistTaps="handled">
+              {tarjetas.map(t => {
+                const activo = form.tarjetaId === t.id;
+                return (
+                  <TouchableOpacity key={t.id} style={[s.tarjetaChip, activo && s.tipoBtnActive]} onPress={() => elegirTarjeta(t)} activeOpacity={0.7}
+                    accessibilityRole="button" accessibilityState={{ selected: activo }}>
+                    <View style={[s.tarjetaDot, { backgroundColor: colorTarjeta(t).grad[1] }, activo && { borderColor: colors.onPrimary }]} />
+                    <Text style={[s.tipoBtnText, activo && s.tipoBtnTextActive]}>{nombreTarjeta(t)}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+              <TouchableOpacity style={[s.tarjetaChip, !form.tarjetaId && s.tipoBtnActive]} onPress={() => set('tarjetaId', '')} activeOpacity={0.7}>
+                <Text style={[s.tipoBtnText, !form.tarjetaId && s.tipoBtnTextActive]}>Otra</Text>
+              </TouchableOpacity>
+            </ScrollView>
+          )}
+
+          {modoPago !== 'Efectivo' && !form.tarjetaId && (
+            <>
+              {modoPago === 'Tarjeta' && (
+                <>
+                  <Label text="Red" dark={dark} />
+                  <MiniSelect options={redesDisponibles} value={form.medio} onChange={v => set('medio', v)} dark={dark} inputStyle={s.input} />
+                </>
+              )}
+              <Label text="Banco" dark={dark} />
+              <MiniSelect options={['', ...bancosDisponibles]} value={form.banco} onChange={v => set('banco', v)} dark={dark} inputStyle={s.input} placeholder="Sin banco" />
+            </>
+          )}
 
           {form.isFijo && (
             <View style={{ flexDirection: 'row', gap: spacing.sm }}>
@@ -443,6 +513,8 @@ const styles = (dark) => StyleSheet.create({
   modeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   modeBtnText: { ...typography.captionMed, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   modeBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
+  tarjetaChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.full, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light, backgroundColor: dark ? '#08261A' : '#F7F9F7' },
+  tarjetaDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5, borderColor: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   recentPill: { backgroundColor: dark ? '#0F3826' : '#E4EEE6', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: dark ? colors.border.dark : colors.border.light },
   recentPillText: { ...typography.caption, color: dark ? colors.textSecondary.dark : colors.textSecondary.light },
   shareCardDisabled: { opacity: 0.8, backgroundColor: dark ? '#0F3826' : '#F7F9F7' },
