@@ -123,7 +123,7 @@ function tripProgress(dias) {
 }
 
 // ── Tab Gastos ──────────────────────────────
-function TabGastos({ viaje, gastos, pagos, onGastoDeleted, onRefresh, onAdd }) {
+function TabGastos({ viaje, gastos, pagos, currentUserId, onGastoDeleted, onRefresh, onAdd, onEdit }) {
   const addToast = useToast();
   const activo = viaje.estado === 'activo';
   const [q, setQ] = useState('');
@@ -193,8 +193,21 @@ function TabGastos({ viaje, gastos, pagos, onGastoDeleted, onRefresh, onAdd }) {
                 {grp.items.map(item => {
                   const n = item.participantes.length || viaje.participantes.length;
                   const solo = item.modoSplit === 'solo';
+                  // RLS vg_update: solo quien pagó puede editar el gasto.
+                  const editable = activo && item.pagadoPor === currentUserId;
                   return (
-                    <div key={item.id} className="vd-gasto">
+                    <div
+                      key={item.id}
+                      className={`vd-gasto${editable ? ' is-editable' : ''}`}
+                      {...(editable ? {
+                        role: 'button',
+                        tabIndex: 0,
+                        title: 'Editar gasto',
+                        'aria-label': `Editar ${item.objeto}`,
+                        onClick: () => onEdit(item),
+                        onKeyDown: (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onEdit(item); } },
+                      } : {})}
+                    >
                       <Avatar name={item.pagadorNombre} color={getColor(viaje.participantes, item.pagadoPor)} size={38} />
                       <div className="vd-gasto-body">
                         <div className="vd-gasto-objeto">{item.objeto}</div>
@@ -209,7 +222,7 @@ function TabGastos({ viaje, gastos, pagos, onGastoDeleted, onRefresh, onAdd }) {
                         {!solo && n > 1 && <div className="vd-gasto-ppp">{getCurrencySymbol(item.moneda)}{money(item.precio / n)} c/u</div>}
                       </div>
                       {activo && (
-                        <button className="vd-row-del" onClick={() => handleDelete(item)} title="Eliminar" aria-label={`Eliminar ${item.objeto}`}>
+                        <button type="button" className="vd-row-del" onClick={(e) => { e.stopPropagation(); handleDelete(item); }} title="Eliminar" aria-label={`Eliminar ${item.objeto}`}>
                           <LuTrash2 size={15} />
                         </button>
                       )}
@@ -772,6 +785,7 @@ export default function ViajeDetallePage() {
   const [editModal, setEditModal] = useState(false);
   const [galeriaModal, setGaleriaModal] = useState(false);
   const [gastoModal, setGastoModal] = useState(false);
+  const [gastoEdit, setGastoEdit] = useState(null);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -852,6 +866,18 @@ export default function ViajeDetallePage() {
     } catch {
       addToast('Error al agregar el gasto', 'error');
       throw new Error('save failed');
+    }
+  };
+
+  const handleEditGasto = async (gastoData, splitConfig) => {
+    try {
+      await viajeGastosService.editarGasto(gastoEdit.id, gastoData, splitConfig, viaje.participantes);
+      setGastoEdit(null);
+      addToast('Gasto actualizado', 'success');
+      invalidarGastos();
+    } catch {
+      addToast('Error al editar el gasto', 'error');
+      throw new Error('edit failed');
     }
   };
 
@@ -1012,7 +1038,7 @@ export default function ViajeDetallePage() {
 
           <div key={tabIdx} className="vd-tab-panel" role="tabpanel">
             {tabIdx === 0 && (
-              <TabGastos viaje={viaje} gastos={gastos} pagos={pagos} onGastoDeleted={invalidarGastos} onRefresh={invalidarPagos} onAdd={() => setGastoModal(true)} />
+              <TabGastos viaje={viaje} gastos={gastos} pagos={pagos} currentUserId={user?.id} onGastoDeleted={invalidarGastos} onRefresh={invalidarPagos} onAdd={() => setGastoModal(true)} onEdit={setGastoEdit} />
             )}
             {tabIdx === 1 && (
               <TabCalendario viaje={viaje} currentUserId={user?.id} activo={activo} />
@@ -1040,6 +1066,17 @@ export default function ViajeDetallePage() {
           currentUserId={user?.id}
           onClose={() => setGastoModal(false)}
           onSave={handleSaveGasto}
+        />
+      )}
+
+      {gastoEdit && (
+        <ViajeGastoModal
+          key={gastoEdit.id}
+          viaje={viaje}
+          gasto={gastoEdit}
+          currentUserId={user?.id}
+          onClose={() => setGastoEdit(null)}
+          onSave={handleEditGasto}
         />
       )}
 

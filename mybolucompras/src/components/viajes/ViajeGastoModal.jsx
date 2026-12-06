@@ -1,5 +1,5 @@
 // src/components/viajes/ViajeGastoModal.jsx
-// Alta de gasto de viaje. Datos alineados con mobile (viajeGastosService.agregarGasto):
+// Alta y edición (prop `gasto`) de gasto de viaje. Datos alineados con mobile (viajeGastosService.agregarGasto):
 // - pagado_por siempre es el usuario actual (RLS vg_insert exige pagado_por = auth.uid()).
 // - modo_split: 'todos' | 'algunos' (incluye siempre al usuario) | 'solo' (solo yo).
 // - moneda: 'ARS' | 'USD' (columna viaje_gastos.moneda).
@@ -31,7 +31,8 @@ function defaultFecha(desde, hasta) {
   return hoy;
 }
 
-export default function ViajeGastoModal({ viaje, currentUserId, onClose, onSave }) {
+export default function ViajeGastoModal({ viaje, currentUserId, gasto = null, onClose, onSave }) {
+  const editando = !!gasto;
   const { mydata } = useData();
   const calc = useCalculator();
   const participantes = viaje.participantes || [];
@@ -39,13 +40,17 @@ export default function ViajeGastoModal({ viaje, currentUserId, onClose, onSave 
   const hasta = viaje.fechaHasta ? String(viaje.fechaHasta).slice(0, 10) : '';
   const etiquetas = mydata?.etiquetas || [];
 
-  const [objeto, setObjeto] = useState('');
-  const [precioTxt, setPrecioTxt] = useState('');
-  const [moneda, setMoneda] = useState(mydata?.monedaPreferida === 'USD' ? 'USD' : 'ARS');
-  const [fecha, setFecha] = useState(() => defaultFecha(desde, hasta));
-  const [modoSplit, setModoSplit] = useState(participantes.length > 1 ? 'todos' : 'solo');
-  const [algunos, setAlgunos] = useState([currentUserId]);
-  const [etiqueta, setEtiqueta] = useState('');
+  const [objeto, setObjeto] = useState(() => gasto?.objeto || '');
+  const [precioTxt, setPrecioTxt] = useState(() => (gasto?.precio ? String(gasto.precio).replace('.', ',') : ''));
+  const [moneda, setMoneda] = useState(() => (gasto ? (gasto.moneda === 'USD' ? 'USD' : 'ARS') : (mydata?.monedaPreferida === 'USD' ? 'USD' : 'ARS')));
+  const [fecha, setFecha] = useState(() => (gasto?.fecha ? String(gasto.fecha).slice(0, 10) : defaultFecha(desde, hasta)));
+  const [modoSplit, setModoSplit] = useState(() => (gasto?.modoSplit || (participantes.length > 1 ? 'todos' : 'solo')));
+  const [algunos, setAlgunos] = useState(() => {
+    if (gasto?.modoSplit !== 'algunos') return [currentUserId];
+    const prev = (gasto.participantes || []).filter((id) => participantes.some((p) => p.userId === id));
+    return prev.includes(currentUserId) ? prev : [currentUserId, ...prev];
+  });
+  const [etiqueta, setEtiqueta] = useState(() => gasto?.etiqueta || '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const precioRef = useRef(null);
@@ -82,7 +87,8 @@ export default function ViajeGastoModal({ viaje, currentUserId, onClose, onSave 
     if (saving) return;
     if (!(precio > 0)) { setError('Ingresá un monto mayor a 0'); precioRef.current?.focus(); return; }
     if (!objeto.trim()) { setError('Poné una descripción'); return; }
-    if (fecha && !inRange(fecha)) { setError('La fecha está fuera del viaje'); return; }
+    // Al editar se respeta una fecha previa fuera de rango (p. ej. si cambiaron las fechas del viaje).
+    if (fecha && !inRange(fecha) && !(editando && fecha === String(gasto.fecha || '').slice(0, 10))) { setError('La fecha está fuera del viaje'); return; }
     if (modoSplit === 'algunos' && algunos.length < 2) { setError('Elegí con quién dividirlo'); return; }
     setSaving(true);
     setError('');
@@ -92,7 +98,7 @@ export default function ViajeGastoModal({ viaje, currentUserId, onClose, onSave 
         { modoSplit, participanteIds: ids },
       );
     } catch {
-      setError('No se pudo agregar el gasto. Probá de nuevo.');
+      setError(editando ? 'No se pudieron guardar los cambios. Probá de nuevo.' : 'No se pudo agregar el gasto. Probá de nuevo.');
       setSaving(false);
     }
   };
@@ -103,7 +109,7 @@ export default function ViajeGastoModal({ viaje, currentUserId, onClose, onSave 
         <header className="vd-gm-head">
           <span className="vd-gm-head-ic"><LuReceipt size={20} /></span>
           <div className="vd-gm-head-txt">
-            <h2 id="vd-gm-title">Nuevo gasto</h2>
+            <h2 id="vd-gm-title">{editando ? 'Editar gasto' : 'Nuevo gasto'}</h2>
             <span>{viaje.emoji} {viaje.titulo}</span>
           </div>
           <button type="button" className="vd-icon-btn" onClick={onClose} aria-label="Cerrar"><LuX size={18} /></button>
@@ -213,7 +219,9 @@ export default function ViajeGastoModal({ viaje, currentUserId, onClose, onSave 
         <footer className="vd-gm-foot">
           <button type="button" className="btn-ghost" onClick={onClose} disabled={saving}>Cancelar</button>
           <button type="submit" className="vd-btn-primary" disabled={saving}>
-            {saving ? 'Agregando…' : precio > 0 ? `Agregar ${sym}${money(precio)}` : 'Agregar gasto'}
+            {editando
+              ? (saving ? 'Guardando…' : 'Guardar cambios')
+              : (saving ? 'Agregando…' : precio > 0 ? `Agregar ${sym}${money(precio)}` : 'Agregar gasto')}
           </button>
         </footer>
       </form>

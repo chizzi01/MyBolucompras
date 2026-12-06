@@ -63,6 +63,39 @@ export const viajeGastosService = {
     if (error) throw error;
   },
 
+  // Edición: RLS vg_update exige pagado_por = auth.uid(), así que solo quien pagó puede editar.
+  // pagado_por no se toca; el usuario actual siempre participa en 'algunos'.
+  async editarGasto(gastoId, gastoData, splitConfig, viajeParticipantes) {
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
+    if (!user) throw new Error('No autenticado');
+
+    const { modoSplit, participanteIds } = splitConfig;
+    if (modoSplit === 'algunos' && !participanteIds?.length) {
+      throw new Error('Elegí al menos un participante para dividir el gasto');
+    }
+    const participantesIds = modoSplit === 'todos'
+      ? viajeParticipantes.map(p => p.userId)
+      : modoSplit === 'algunos'
+        ? participanteIds
+        : [user.id];
+
+    const fechaISO = gastoData.fecha?.includes('/')
+      ? gastoData.fecha.split('/').reverse().join('-')
+      : (gastoData.fecha || null);
+
+    const { data, error } = await supabase.from('viaje_gastos').update({
+      objeto: gastoData.objeto,
+      precio: Number(gastoData.precio),
+      fecha: fechaISO,
+      etiqueta: gastoData.etiqueta || null,
+      modo_split: modoSplit,
+      participantes: participantesIds,
+      moneda: gastoData.moneda || 'ARS',
+    }).eq('id', gastoId).select('id');
+    if (error) throw error;
+    if (!data?.length) throw new Error('No tenés permiso para editar este gasto');
+  },
+
   async eliminarGasto(gastoId) {
     const { error } = await supabase.from('viaje_gastos').delete().eq('id', gastoId);
     if (error) throw error;

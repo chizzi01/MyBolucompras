@@ -14,6 +14,14 @@ export function useViajeGastoMutations(viajeId) {
     },
   });
 
+  const editar = useMutation({
+    mutationFn: ({ gastoId, gastoData, splitConfig, viajeParticipantes }) =>
+      viajeGastosService.editarGasto(gastoId, gastoData, splitConfig, viajeParticipantes),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['viaje-gastos', viajeId] });
+    },
+  });
+
   const eliminar = useMutation({
     mutationFn: (gastoId) => viajeGastosService.eliminarGasto(gastoId),
     onSettled: () => {
@@ -21,5 +29,5 @@ export function useViajeGastoMutations(viajeId) {
     },
   });
 
-  return { agregar, eliminar };
+  return { agregar, editar, eliminar };
 }
