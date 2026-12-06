@@ -7,6 +7,8 @@ import { colors, spacing, radius, typography, accentText } from '../../constants
 import { formatMontoEuropeo } from '../../utils/formatters';
 import { useViajeGastoMutations } from '../../hooks/mutations/useViajeGastoMutations';
 import { useModal } from '../../hooks/useModal';
+import { useAuth } from '../../context/AuthContext';
+import EditarViajeGastoModal from './EditarViajeGastoModal';
 
 const DELETE_WIDTH = 68;
 
@@ -63,7 +65,7 @@ function groupGastos(gastos) {
   return items;
 }
 
-function SwipeableGastoRow({ g, activo, surfaceBg, textColor, subtextColor, borderColor, dark, onDelete, participantColor, viaje }) {
+function SwipeableGastoRow({ g, activo, editable, surfaceBg, textColor, subtextColor, borderColor, dark, onDelete, onEdit, participantColor, viaje }) {
   const translateX = useRef(new Animated.Value(0)).current;
   const [open, setOpen] = useState(false);
 
@@ -114,7 +116,14 @@ function SwipeableGastoRow({ g, activo, surfaceBg, textColor, subtextColor, bord
         style={{ transform: [{ translateX }], flex: 1, backgroundColor: surfaceBg }}
         {...(activo ? panResponder.panHandlers : {})}
       >
-        <View style={[styles.item, { backgroundColor: surfaceBg, borderColor }]}>
+        <TouchableOpacity
+          activeOpacity={editable || open ? 0.7 : 1}
+          disabled={!editable && !open}
+          onPress={() => (open ? close() : onEdit(g))}
+          accessibilityRole={editable ? 'button' : undefined}
+          accessibilityLabel={editable ? `Editar ${g.objeto}` : undefined}
+          style={[styles.item, { backgroundColor: surfaceBg, borderColor }]}
+        >
           <View style={[styles.avatar, { backgroundColor: color }]}>
             <Text style={styles.avatarText}>{initial}</Text>
           </View>
@@ -132,7 +141,7 @@ function SwipeableGastoRow({ g, activo, surfaceBg, textColor, subtextColor, bord
               <Text style={[styles.ppp, { color: accentText(dark) }]}>${formatMontoEuropeo(g.precio / n)} c/u</Text>
             )}
           </View>
-        </View>
+        </TouchableOpacity>
       </Animated.View>
     </View>
   );
@@ -142,6 +151,8 @@ export default function ViajeGastosTab({ viaje, gastos, pagos, onGastoAdded, par
   const navigation = useNavigation();
   const activo = viaje.estado === 'activo';
   const { eliminar } = useViajeGastoMutations(viaje.id);
+  const { user } = useAuth();
+  const [gastoEdit, setGastoEdit] = useState(null);
   const { showModal, modal } = useModal();
   const bg = dark ? colors.background.dark : colors.background.light;
   const surfaceBg = dark ? '#0F3826' : '#fff';
@@ -197,6 +208,8 @@ export default function ViajeGastosTab({ viaje, gastos, pagos, onGastoAdded, par
         borderColor={borderColor}
         dark={dark}
         onDelete={handleDeleteGasto}
+        editable={activo && item.pagadoPor === user?.id}
+        onEdit={setGastoEdit}
         participantColor={participantColor}
         viaje={viaje}
       />
@@ -275,6 +288,14 @@ export default function ViajeGastosTab({ viaje, gastos, pagos, onGastoAdded, par
           <Text style={styles.fabText}>Agregar gasto</Text>
         </TouchableOpacity>
       )}
+      <EditarViajeGastoModal
+        visible={!!gastoEdit}
+        gasto={gastoEdit}
+        viaje={viaje}
+        currentUserId={user?.id}
+        dark={dark}
+        onClose={() => setGastoEdit(null)}
+      />
       {modal}
     </View>
   );

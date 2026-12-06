@@ -246,6 +246,9 @@
 .vd-gasto { display: flex; align-items: center; gap: var(--space-3); padding: 12px var(--space-4); transition: background-color .15s; }
 .vd-gasto + .vd-gasto { border-top: 1px solid var(--color-border-soft, var(--color-border)); }
 .vd-gasto:hover { background: var(--color-row-hover, var(--color-surface-hover)); }
+.vd-gasto.is-editable { cursor: pointer; }
+.vd-gasto.is-editable:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-primary)); outline-offset: -2px; }
+.vd-gasto.is-editable:active { background: var(--color-row-hover, var(--color-surface-hover)); }
 .vd-gasto-body { flex: 1; min-width: 0; }
 .vd-gasto-objeto { font-size: 14.5px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vd-gasto-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12.5px; color: var(--color-text-muted); }
