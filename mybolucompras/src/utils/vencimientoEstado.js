@@ -1,38 +1,18 @@
-import { useEffect, useState } from 'react';
 import { cicloTarjeta } from './cicloTarjeta';
 
-// Estado del aviso de cada vencimiento, por tarjeta y fecha de vencimiento (solo en este dispositivo):
+// Estado del recordatorio de vencimiento, guardado en la tarjeta (tarjetas.venc_aviso_estado / _fecha):
 // - 'pagado':  "Ya pagué" → se muestra como pagada y no se avisa hasta el próximo resumen.
 // - 'omitido': "No volver a recordar" → no se avisa hasta el próximo resumen.
-// "Recordar más tarde" no se guarda: vuelve a aparecer la próxima vez que se abra la app.
-// La clave incluye la fecha de vencimiento, así que el próximo resumen arranca sin estado.
-const EVENTO = 'venc-estado';
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const clave = (tarjetaId, venc) => `venc-estado-${tarjetaId}-${iso(venc)}`;
+// Solo vale para el vencimiento de vencAvisoFecha: con el próximo resumen vuelve a avisar.
+// "Recordar más tarde" no se guarda.
+export const isoVenc = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export function estadoVenc(tarjetaId, venc) {
-  try { return localStorage.getItem(clave(tarjetaId, venc)); } catch { return null; }
-}
-
-export function marcarVenc(tarjetaId, venc, estado) {
-  try { localStorage.setItem(clave(tarjetaId, venc), estado); } catch { /* sin storage */ }
-  window.dispatchEvent(new Event(EVENTO));
-}
+export const estadoVenc = (tarjeta, venc) =>
+  (tarjeta?.vencAvisoEstado && tarjeta.vencAvisoFecha === isoVenc(venc) ? tarjeta.vencAvisoEstado : null);
 
 // Ciclo + si el próximo vencimiento ya está pagado. Una tarjeta pagada ordena por el vencimiento siguiente.
 export function cicloConEstado(tarjeta, hoy = new Date()) {
   const ciclo = cicloTarjeta(tarjeta, hoy);
-  const pagada = estadoVenc(tarjeta.id, ciclo.proximoVencimiento) === 'pagado';
+  const pagada = estadoVenc(tarjeta, ciclo.proximoVencimiento) === 'pagado';
   return { ciclo, pagada, diasOrden: pagada ? ciclo.diasAlVencimiento : ciclo.diasAlProximoVenc };
-}
-
-// Re-renderiza al marcar un vencimiento (desde el modal) para que badges y orden se actualicen.
-export function useVencEstados() {
-  const [, setV] = useState(0);
-  useEffect(() => {
-    const on = () => setV(v => v + 1);
-    window.addEventListener(EVENTO, on);
-    window.addEventListener('storage', on);
-    return () => { window.removeEventListener(EVENTO, on); window.removeEventListener('storage', on); };
-  }, []);
 }

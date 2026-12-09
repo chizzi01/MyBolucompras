@@ -4,7 +4,7 @@ import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTarjetasUI } from '../hooks/useTarjetasUI';
 import { cicloTarjeta } from '../utils/cicloTarjeta';
-import { cargarVencEstados, estadoVenc } from '../utils/vencimientoEstado';
+import { estadoVenc } from '../utils/vencimientoEstado';
 
 const HORA_AVISO = 9;
 const PREFIJO = 'venc-';
@@ -16,7 +16,6 @@ async function programar(tarjetas) {
   const { status } = await Notifications.getPermissionsAsync();
   if (status !== 'granted') return;
 
-  await cargarVencEstados();
   const previas = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(previas.filter(n => n.identifier.startsWith(PREFIJO))
     .map(n => Notifications.cancelScheduledNotificationAsync(n.identifier)));
@@ -28,7 +27,7 @@ async function programar(tarjetas) {
     const fechas = [x.proximoVencimiento, x.vencimiento, x.vencimiento2].filter(f => f >= hoy);
     for (const f of new Set(fechas.map(d => d.getTime()))) {
       const dia = new Date(f);
-      if (estadoVenc(t.id, dia)) continue; // "Ya pagué" / "No volver a recordar" para ese vencimiento
+      if (estadoVenc(t, dia)) continue; // "Ya pagué" / "No volver a recordar" para ese vencimiento
       const id = `${PREFIJO}${t.id}-${iso(dia)}`;
       let cuando = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), HORA_AVISO);
       if (cuando <= ahora) {
@@ -52,7 +51,9 @@ async function programar(tarjetas) {
 
 export default function VencimientoNotifier() {
   const { tarjetas } = useTarjetasUI();
-  const clave = tarjetas.map(t => `${t.id}:${t.cierreDia}:${t.vencDias}`).join('|');
+  // Incluye el estado del recordatorio: al marcar "Ya pagué"/"No volver a recordar" (acá o en otro
+  // dispositivo) se reprograma y se cancela la notificación de ese vencimiento.
+  const clave = tarjetas.map(t => `${t.id}:${t.cierreDia}:${t.vencDias}:${t.vencAvisoEstado}:${t.vencAvisoFecha}`).join('|');
 
   useEffect(() => {
     if (Platform.OS === 'web' || !tarjetas.length) return;

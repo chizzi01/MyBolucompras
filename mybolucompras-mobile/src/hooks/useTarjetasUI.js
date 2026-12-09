@@ -33,5 +33,7 @@ export function useTarjetasUI() {
   const actualizarFechas = useCallback((id, fechas) => act.mutateAsync({ id, patch: fechas }), [act]);
   const copiarATodas = useCallback(v => copiar.mutateAsync({ ids: raw.map(t => t.id), patch: aPatch(v) }), [copiar, raw]);
   const borrar = useCallback(id => bor.mutateAsync(id), [bor]);
-  return { tarjetas, actualizar, agregar, editar, actualizarFechas, copiarATodas, borrar, loading: isLoading, error: isError, refetch };
+  // Recordatorio del día de vencimiento: 'pagado' | 'omitido' para el vencimiento `venc` (Date). Optimista.
+  const marcarAvisoVenc = useCallback((id, venc, estado) => act.mutateAsync({ id, patch: { vencAvisoEstado: estado, vencAvisoFecha: iso(venc) } }), [act]);
+  return { tarjetas, actualizar, agregar, editar, actualizarFechas, copiarATodas, borrar, marcarAvisoVenc, loading: isLoading, error: isError, refetch };
 }

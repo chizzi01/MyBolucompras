@@ -67,6 +67,9 @@ export function mapFromDB(row) {
     cierreAnterior: row.cierre_anterior || '',
     vencimientoAnterior: row.vencimiento_anterior || '',
     orden: row.orden ?? 0,
+    // Recordatorio de vencimiento: 'pagado' | 'omitido' para el vencimiento de vencAvisoFecha (ISO).
+    vencAvisoEstado: row.venc_aviso_estado || null,
+    vencAvisoFecha: row.venc_aviso_fecha || null,
   };
 }
 
@@ -81,6 +84,8 @@ const DB_FIELDS = {
   cierreAnterior: ['cierre_anterior', v => v || null],
   vencimientoAnterior: ['vencimiento_anterior', v => v || null],
   orden: ['orden', v => Number(v) || 0],
+  vencAvisoEstado: ['venc_aviso_estado', v => v || null],
+  vencAvisoFecha: ['venc_aviso_fecha', v => v || null],
 };
 
 export function mapToDB(patch) {

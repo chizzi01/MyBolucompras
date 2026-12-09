@@ -12,7 +12,7 @@ import { getCuotasRestantes, montoMensualDeuda, round2 } from '../utils/cuotas';
 import { getGastosMes, getCostoMes, calcularTotalesPorMoneda, formatAmountShort, getRangoMeses } from '../utils/proyeccion';
 import { aUI } from '../hooks/useTarjetasUI';
 import { urgenciaVenc } from '../utils/cicloTarjeta';
-import { cicloConEstado, useVencEstados } from '../utils/vencimientoEstado';
+import { cicloConEstado } from '../utils/vencimientoEstado';
 import { getCurrencySymbol } from '../utils/formatters';
 import { colors, spacing, radius, typography, fonts, TAB_BAR_CLEARANCE, accentText } from '../constants/theme';
 import ProfileAvatarButton from '../components/nav/ProfileAvatarButton';
@@ -34,7 +34,6 @@ import ProyeccionModal from '../components/ProyeccionModal';
 export default function DashboardScreen({ navigation }) {
   const { gastos } = useGastos();
   const { mydata } = useConfiguracion();
-  useVencEstados();
   const { deudas } = useDeudas();
   const { dark } = useTheme();
   const s = styles(dark);

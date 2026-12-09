@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import CountUp from './CountUp';
 import { useTarjetas } from '../hooks/useTarjetas';
 import { proximoCierre, urgenciaVenc } from '../utils/cicloTarjeta';
-import { cicloConEstado, useVencEstados } from '../utils/vencimientoEstado';
+import { cicloConEstado } from '../utils/vencimientoEstado';
 
 // Nombre corto para mostrar bajo el cierre: "Galicia •4821".
 export const nombreCierre = (t) => `${t.banco} •${t.ultimos4}`;
@@ -17,7 +17,6 @@ function KpiRow({ mydata, totalGastado, onFondosClick }) {
   const fondos = (mydata?.fondos || 0) - gastadoArs;
   const navigate = useNavigate();
   const { tarjetas } = useTarjetas();
-  useVencEstados();
   const prox = proximoCierre(tarjetas);
   const dias = prox ? prox.ciclo.diasAlCierre : null;
   // Vencimiento a pagar más cercano (puede ser del resumen que ya cerró). Si está pagado, cuenta el siguiente.

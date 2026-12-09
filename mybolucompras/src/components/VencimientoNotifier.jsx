@@ -16,7 +16,7 @@ function avisar(tarjetas) {
   const hoy = iso(ahora);
   const vencen = tarjetas.filter(t => {
     const x = cicloTarjeta(t, ahora);
-    return x.diasAlProximoVenc === 0 && !estadoVenc(t.id, x.proximoVencimiento) && !localStorage.getItem(`venc-aviso-${t.id}-${hoy}`);
+    return x.diasAlProximoVenc === 0 && !estadoVenc(t, x.proximoVencimiento) && !localStorage.getItem(`venc-aviso-${t.id}-${hoy}`);
   });
   if (!vencen.length) return;
 
@@ -30,7 +30,7 @@ function avisar(tarjetas) {
 
 export default function VencimientoNotifier() {
   const { tarjetas } = useTarjetas();
-  const clave = tarjetas.map(t => `${t.id}:${t.cierreDia}:${t.vencDias}`).join('|');
+  const clave = tarjetas.map(t => `${t.id}:${t.cierreDia}:${t.vencDias}:${t.vencAvisoEstado}:${t.vencAvisoFecha}`).join('|');
 
   useEffect(() => {
     if (!tarjetas.length) return undefined;

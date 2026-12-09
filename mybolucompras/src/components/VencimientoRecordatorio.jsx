@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { LuCreditCard, LuX } from 'react-icons/lu';
 import { useTarjetas } from '../hooks/useTarjetas';
 import { cicloTarjeta } from '../utils/cicloTarjeta';
-import { estadoVenc, marcarVenc } from '../utils/vencimientoEstado';
+import { estadoVenc } from '../utils/vencimientoEstado';
+import { useToast } from './Toast';
 import '../styles/modal.css';
 
 // "Recordar más tarde": solo por esta sesión; la próxima vez que se abra la app vuelve a aparecer.
@@ -11,25 +12,27 @@ const fechaLarga = d => d.toLocaleDateString('es-AR', { weekday: 'long', day: 'n
 
 // Al entrar, el día que vence el resumen de una tarjeta, pregunta qué hacer (una tarjeta por vez).
 export default function VencimientoRecordatorio() {
-  const { tarjetas } = useTarjetas();
+  const { tarjetas, marcarAvisoVenc } = useTarjetas();
+  const addToast = useToast();
   const [cola, setCola] = useState([]);
   const dialogRef = useRef(null);
-  const firma = tarjetas.map(t => `${t.id}:${t.cierreDia}:${t.vencDias}`).join('|');
+  const firma = tarjetas.map(t => `${t.id}:${t.cierreDia}:${t.vencDias}:${t.vencAvisoEstado}:${t.vencAvisoFecha}`).join('|');
 
   useEffect(() => {
     const hoy = new Date();
     setCola(tarjetas
       .map(t => { const c = cicloTarjeta(t, hoy); return { t, venc: c.proximoVencimiento, dias: c.diasAlProximoVenc }; })
-      .filter(x => x.dias === 0 && !pospuestas.has(x.t.id) && !estadoVenc(x.t.id, x.venc)));
+      .filter(x => x.dias === 0 && !pospuestas.has(x.t.id) && !estadoVenc(x.t, x.venc)));
   }, [firma]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const actual = cola[0];
 
   const resolver = (accion) => {
     if (!actual) return;
-    if (accion === 'despues') pospuestas.add(actual.t.id);
-    else marcarVenc(actual.t.id, actual.venc, accion);
-    setCola(c => c.slice(1));
+    if (accion === 'despues') { pospuestas.add(actual.t.id); setCola(c => c.slice(1)); return; }
+    // Optimista: la tarjeta sale de la cola al actualizarse el cache; si falla, vuelve a aparecer.
+    marcarAvisoVenc(actual.t.id, actual.venc, accion)
+      .catch(() => addToast('No se pudo guardar. Probá de nuevo.', 'error'));
   };
 
   const resolverRef = useRef(resolver);

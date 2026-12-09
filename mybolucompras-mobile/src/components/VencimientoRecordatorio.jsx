@@ -1,34 +1,35 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Notifications from 'expo-notifications';
 import { useTheme } from '../context/ThemeContext';
 import { useTarjetasUI } from '../hooks/useTarjetasUI';
 import { cicloTarjeta } from '../utils/cicloTarjeta';
-import { cargarVencEstados, estadoVenc, marcarVenc } from '../utils/vencimientoEstado';
+import { estadoVenc } from '../utils/vencimientoEstado';
 import { colors, radius, spacing, typography } from '../constants/theme';
 
 const ROJO = '#E5484D';
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const fechaLarga = d => d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 // Al entrar, el día que vence el resumen de una tarjeta, pregunta qué hacer (una tarjeta por vez).
 // "Recordar más tarde" dura hasta que la app pasa a segundo plano: al volver a entrar, aparece de nuevo.
+// "Ya pagué" / "No volver a recordar" se guardan en la tarjeta (base de datos), así valen en todos los dispositivos.
 export default function VencimientoRecordatorio() {
   const { dark } = useTheme();
-  const { tarjetas } = useTarjetasUI();
+  const { tarjetas, marcarAvisoVenc, refetch } = useTarjetasUI();
+  const [errorGuardar, setErrorGuardar] = useState(false);
   const [cola, setCola] = useState([]);
   const [entrada, setEntrada] = useState(0);
   const pospuestas = useRef(new Set());
-  const firma = tarjetas.map(t => `${t.id}:${t.cierreDia}:${t.vencDias}`).join('|');
+  const firma = tarjetas.map(t => `${t.id}:${t.cierreDia}:${t.vencDias}:${t.vencAvisoEstado}:${t.vencAvisoFecha}`).join('|');
 
-  // Cada vuelta desde segundo plano cuenta como una nueva entrada.
+  // Cada vuelta desde segundo plano cuenta como una nueva entrada (y trae lo marcado en otro dispositivo).
   useEffect(() => {
     let previo = AppState.currentState;
     const sub = AppState.addEventListener('change', estado => {
       if (estado === 'active' && previo !== 'active') {
         pospuestas.current.clear();
         setEntrada(e => e + 1);
+        refetch?.();
       }
       previo = estado;
     });
@@ -36,29 +37,21 @@ export default function VencimientoRecordatorio() {
   }, []);
 
   useEffect(() => {
-    if (!tarjetas.length) { setCola([]); return undefined; }
-    let vivo = true;
-    cargarVencEstados().then(() => {
-      if (!vivo) return;
-      const hoy = new Date();
-      setCola(tarjetas
-        .map(t => { const c = cicloTarjeta(t, hoy); return { t, venc: c.proximoVencimiento, dias: c.diasAlProximoVenc }; })
-        .filter(x => x.dias === 0 && !pospuestas.current.has(x.t.id) && !estadoVenc(x.t.id, x.venc)));
-    });
-    return () => { vivo = false; };
+    const hoy = new Date();
+    setCola(tarjetas
+      .map(t => { const c = cicloTarjeta(t, hoy); return { t, venc: c.proximoVencimiento, dias: c.diasAlProximoVenc }; })
+      .filter(x => x.dias === 0 && !pospuestas.current.has(x.t.id) && !estadoVenc(x.t, x.venc)));
   }, [firma, entrada]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const actual = cola[0];
 
   const resolver = (accion) => {
     if (!actual) return;
-    if (accion === 'despues') pospuestas.current.add(actual.t.id);
-    else {
-      marcarVenc(actual.t.id, actual.venc, accion);
-      // Ya resuelto: no hace falta la notificación programada para ese vencimiento.
-      Notifications.cancelScheduledNotificationAsync(`venc-${actual.t.id}-${iso(actual.venc)}`).catch(() => {});
-    }
-    setCola(c => c.slice(1));
+    setErrorGuardar(false);
+    if (accion === 'despues') { pospuestas.current.add(actual.t.id); setCola(c => c.slice(1)); return; }
+    // Optimista: la tarjeta sale de la cola al actualizarse el cache y VencimientoNotifier cancela
+    // su notificación. Si falla, el cache vuelve atrás y el modal reaparece con el aviso de error.
+    marcarAvisoVenc(actual.t.id, actual.venc, accion).catch(() => setErrorGuardar(true));
   };
 
   if (!actual) return null;
@@ -77,6 +70,7 @@ export default function VencimientoRecordatorio() {
             Vence el resumen de <Text style={s.bold}>{t.banco}</Text> terminada en <Text style={s.bold}>{t.ultimos4}</Text> ({fechaLarga(venc)}). No te olvides de pagarlo.
           </Text>
           {cola.length > 1 && <Text style={s.count}>1 de {cola.length} tarjetas que vencen hoy</Text>}
+          {errorGuardar && <Text style={s.error}>No se pudo guardar. Probá de nuevo.</Text>}
 
           <TouchableOpacity style={s.primaryBtn} onPress={() => resolver('pagado')} activeOpacity={0.85} accessibilityRole="button">
             <Ionicons name="checkmark-circle" size={18} color={colors.onPrimary} />
@@ -124,6 +118,7 @@ const styles = (dark) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
   },
   secondaryText: { color: dark ? colors.text.dark : colors.text.light, fontWeight: '700', fontSize: 15 },
+  error: { color: colors.error, fontSize: 13, fontWeight: '600', marginTop: spacing.sm, textAlign: 'center' },
   linkBtn: { marginTop: spacing.xs, minHeight: 44, paddingHorizontal: spacing.md, justifyContent: 'center' },
   linkText: { color: dark ? colors.textSecondary.dark : colors.textSecondary.light, fontSize: 14, fontWeight: '600' },
 });
