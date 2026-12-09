@@ -49,8 +49,8 @@ export default function VencimientoRecordatorio() {
     if (!actual) return;
     setErrorGuardar(false);
     if (accion === 'despues') { pospuestas.current.add(actual.t.id); setCola(c => c.slice(1)); return; }
-    // Optimista: la tarjeta sale de la cola al actualizarse el cache y VencimientoNotifier cancela
-    // su notificación. Si falla, el cache vuelve atrás y el modal reaparece con el aviso de error.
+    // Optimista: la tarjeta sale de la cola al actualizarse el cache. Con el estado guardado, el push
+    // de Supabase no se manda. Si falla, el cache vuelve atrás y el modal reaparece con el aviso de error.
     marcarAvisoVenc(actual.t.id, actual.venc, accion).catch(() => setErrorGuardar(true));
   };
 

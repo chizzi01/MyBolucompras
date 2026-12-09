@@ -291,6 +291,7 @@ function AppWithTheme() {
     if (!data || !user || appLocked || !navigationRef.isReady()) return;
     if (data.screen === 'Gastos') navigationRef.navigate('Gastos');
     else if (data.screen === 'Deudores') navigationRef.navigate('Deudores');
+    else if (data.screen === 'Dashboard') navigationRef.navigate('Dashboard');
     pendiente.current = null;
   }, [user, appLocked]);
 
