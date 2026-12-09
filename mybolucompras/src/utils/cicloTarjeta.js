@@ -38,7 +38,9 @@ export function cicloTarjeta({ cierreDia, vencDias }, hoy = new Date()) {
 }
 
 // Color y texto según cercanía del vencimiento: hoy rojo, ≤3 naranja, ≤7 amarillo, resto verde.
-export function urgenciaVenc(n) {
+// pagada: el usuario marcó "Ya pagué" para este vencimiento.
+export function urgenciaVenc(n, pagada = false) {
+  if (pagada) return { bg: '#92FF5F', fg: '#0F3B27', texto: 'Pagada ✓' };
   const texto = n === 0 ? 'Vence hoy' : `Vence en ${n} ${n === 1 ? 'día' : 'días'}`;
   if (n <= 0) return { bg: '#E5484D', fg: '#FFFFFF', texto };
   if (n <= 3) return { bg: '#FF7036', fg: '#0F3B27', texto };

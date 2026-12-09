@@ -58,6 +58,7 @@ import PresupuestosScreen from './src/screens/PresupuestosScreen';
 import CierreChecker from './src/components/CierreChecker';
 import ModoViajeChecker from './src/components/ModoViajeChecker';
 import VencimientoNotifier from './src/components/VencimientoNotifier';
+import VencimientoRecordatorio from './src/components/VencimientoRecordatorio';
 import ModoPreviaTabBar from './src/components/nav/ModoPreviaTabBar';
 
 const Tab = createBottomTabNavigator();
@@ -142,6 +143,7 @@ function RootNavigator() {
               <CierreChecker />
               <ModoViajeChecker />
               <VencimientoNotifier />
+              <VencimientoRecordatorio />
               <ViajesProvider>
               <DeudoresProvider>
                 <RealtimeProvider>
@@ -289,6 +291,7 @@ function AppWithTheme() {
     if (!data || !user || appLocked || !navigationRef.isReady()) return;
     if (data.screen === 'Gastos') navigationRef.navigate('Gastos');
     else if (data.screen === 'Deudores') navigationRef.navigate('Deudores');
+    else if (data.screen === 'Dashboard') navigationRef.navigate('Dashboard');
     pendiente.current = null;
   }, [user, appLocked]);
 

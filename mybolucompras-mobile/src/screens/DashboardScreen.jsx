@@ -11,7 +11,8 @@ import { useTheme } from '../context/ThemeContext';
 import { getCuotasRestantes, montoMensualDeuda, round2 } from '../utils/cuotas';
 import { getGastosMes, getCostoMes, calcularTotalesPorMoneda, formatAmountShort, getRangoMeses } from '../utils/proyeccion';
 import { aUI } from '../hooks/useTarjetasUI';
-import { cicloTarjeta, urgenciaVenc } from '../utils/cicloTarjeta';
+import { urgenciaVenc } from '../utils/cicloTarjeta';
+import { cicloConEstado } from '../utils/vencimientoEstado';
 import { getCurrencySymbol } from '../utils/formatters';
 import { colors, spacing, radius, typography, fonts, TAB_BAR_CLEARANCE, accentText } from '../constants/theme';
 import ProfileAvatarButton from '../components/nav/ProfileAvatarButton';
@@ -320,9 +321,12 @@ export default function DashboardScreen({ navigation }) {
 
         {mydata?.tarjetas?.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            {mydata.tarjetas.map(t => {
-              const x = cicloTarjeta(aUI(t), new Date());
-              const urg = urgenciaVenc(x.diasAlProximoVenc);
+            {mydata.tarjetas
+              .map(t => ({ t, ...cicloConEstado(aUI(t)) }))
+              // De la que vence más pronto a la más lejana (las pagadas cuentan desde su próximo resumen).
+              .sort((a, b) => a.diasOrden - b.diasOrden)
+              .map(({ t, ciclo: x, pagada }) => {
+              const urg = urgenciaVenc(x.diasAlProximoVenc, pagada);
               return (
                 <TouchableOpacity
                   key={t.id}

@@ -73,5 +73,8 @@ export function useTarjetas() {
     return nueva;
   };
 
-  return { tarjetas: todas, actualizar, actualizarFechas, copiarATodas, agregar, loading };
+  // Recordatorio del día de vencimiento: 'pagado' | 'omitido' para el vencimiento `venc` (Date).
+  const marcarAvisoVenc = (id, venc, estado) => aplicar([{ id, patch: { vencAvisoEstado: estado, vencAvisoFecha: iso(venc) } }]);
+
+  return { tarjetas: todas, actualizar, actualizarFechas, copiarATodas, agregar, marcarAvisoVenc, loading };
 }

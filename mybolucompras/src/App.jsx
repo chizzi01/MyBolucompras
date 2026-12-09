@@ -8,6 +8,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import UpdateNotification from './components/UpdateNotification';
 import ModoViajeChecker from './components/ModoViajeChecker';
 import VencimientoNotifier from './components/VencimientoNotifier';
+import VencimientoRecordatorio from './components/VencimientoRecordatorio';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ToastProvider } from './components/Toast';
 import AnimatedBackground from './components/AnimatedBackground';
@@ -43,6 +44,7 @@ function ProtectedLayout() {
         <RealtimeSync />
         <ModoViajeChecker />
         <VencimientoNotifier />
+        <VencimientoRecordatorio />
         <Outlet />
       </DataProvider>
     </ProtectedRoute>
