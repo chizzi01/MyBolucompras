@@ -1,6 +1,7 @@
 import React from 'react';
 import { LuChevronLeft, LuChevronRight, LuNfc } from 'react-icons/lu';
 import { cicloTarjeta, urgenciaVenc } from '../utils/cicloTarjeta';
+import { estadoVenc, useVencEstados } from '../utils/vencimientoEstado';
 import '../styles/tarjetas-carrusel.css';
 
 // Degradés por color de tarjeta (board V2). `acc` = acento (resplandor, selección), `fg` = texto sobre el degradé.
@@ -25,6 +26,7 @@ function Red({ red }) {
 // tarjetas: [{id,banco,red,ultimos4,color,cierreDia,vencDias}]. `valores` = {[id]:{cierreDia,vencDias}} borradores
 // (datos en vivo mientras se edita); `sucias` = Set de ids con cambios sin guardar.
 export default function TarjetaCarrusel({ tarjetas, sel, onSelect, valores = {}, sucias }) {
+  useVencEstados();
   const n = tarjetas.length;
   const ir = (i) => onSelect(Math.max(0, Math.min(n - 1, i)));
   const onKey = (e) => {
@@ -51,7 +53,7 @@ export default function TarjetaCarrusel({ tarjetas, sel, onSelect, valores = {},
             const o = i - sel, a = Math.abs(o), c = colorDe(t);
             const v = valores[t.id] || t;
             const ciclo = cicloTarjeta(v, new Date());
-            const urg = urgenciaVenc(ciclo.diasAlProximoVenc);
+            const urg = urgenciaVenc(ciclo.diasAlProximoVenc, estadoVenc(t.id, ciclo.proximoVencimiento) === 'pagado');
             const activa = a === 0;
             return (
               <div key={t.id} className={`tcr-card${activa ? ' on' : ''}`} role="button" tabIndex={0}

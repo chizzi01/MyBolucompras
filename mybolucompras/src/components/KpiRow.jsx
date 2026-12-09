@@ -4,7 +4,8 @@ import { formatARS } from '../utils/formatters';
 import { useNavigate } from 'react-router-dom';
 import CountUp from './CountUp';
 import { useTarjetas } from '../hooks/useTarjetas';
-import { proximoCierre, cicloTarjeta, urgenciaVenc } from '../utils/cicloTarjeta';
+import { proximoCierre, urgenciaVenc } from '../utils/cicloTarjeta';
+import { cicloConEstado, useVencEstados } from '../utils/vencimientoEstado';
 
 // Nombre corto para mostrar bajo el cierre: "Galicia •4821".
 export const nombreCierre = (t) => `${t.banco} •${t.ultimos4}`;
@@ -16,12 +17,15 @@ function KpiRow({ mydata, totalGastado, onFondosClick }) {
   const fondos = (mydata?.fondos || 0) - gastadoArs;
   const navigate = useNavigate();
   const { tarjetas } = useTarjetas();
+  useVencEstados();
   const prox = proximoCierre(tarjetas);
   const dias = prox ? prox.ciclo.diasAlCierre : null;
-  // Vencimiento a pagar más cercano (puede ser del resumen que ya cerró).
-  const mejor = tarjetas.map(tarjeta => ({ tarjeta, ciclo: cicloTarjeta(tarjeta, new Date()) }))
-    .reduce((m, x) => (!m || x.ciclo.diasAlProximoVenc < m.ciclo.diasAlProximoVenc ? x : m), null);
-  const venc = mejor && { tarjeta: mejor.tarjeta, fecha: mejor.ciclo.proximoVencimiento, urg: urgenciaVenc(mejor.ciclo.diasAlProximoVenc) };
+  // Vencimiento a pagar más cercano (puede ser del resumen que ya cerró). Si está pagado, cuenta el siguiente.
+  const mejor = tarjetas.map(tarjeta => ({ tarjeta, ...cicloConEstado(tarjeta) }))
+    .reduce((m, x) => (!m || x.diasOrden < m.diasOrden ? x : m), null);
+  const venc = mejor && (mejor.pagada
+    ? { tarjeta: mejor.tarjeta, fecha: mejor.ciclo.vencimiento, urg: urgenciaVenc(mejor.ciclo.diasAlVencimiento) }
+    : { tarjeta: mejor.tarjeta, fecha: mejor.ciclo.proximoVencimiento, urg: urgenciaVenc(mejor.ciclo.diasAlProximoVenc) });
   const fondosTotal = Number(mydata?.fondos || 0);
   const usadoPct = fondosTotal > 0 ? Math.round((gastadoArs / fondosTotal) * 100) : null;
   const usadoTone = usadoPct === null ? '' : usadoPct >= 100 ? ' is-danger' : usadoPct >= 80 ? ' is-warn' : '';

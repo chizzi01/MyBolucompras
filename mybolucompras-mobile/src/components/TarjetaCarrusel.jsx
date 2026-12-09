@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { fonts } from '../constants/theme';
 import useReduceMotion from './anim/useReduceMotion';
 import { cicloTarjeta, urgenciaVenc } from '../utils/cicloTarjeta';
+import { estadoVenc, useVencEstados } from '../utils/vencimientoEstado';
 
 // Degradés del board V2 Tarjetas. fg = color de texto sobre la tarjeta (contraste >= 4.5).
 export const COLORES_TARJETA = {
@@ -44,8 +45,9 @@ const Dato = ({ l, v, c }) => (
 
 function Card({ t, i, pos, sel, editando, onPick }) {
   const c = colorTarjeta(t);
+  useVencEstados();
   const x = cicloTarjeta(t, new Date());
-  const urg = urgenciaVenc(x.diasAlProximoVenc);
+  const urg = urgenciaVenc(x.diasAlProximoVenc, estadoVenc(t.id, x.proximoVencimiento) === 'pagado');
   const tf = out => pos.interpolate({ inputRange: OFFS.map(k => i + k), outputRange: out, extrapolate: 'clamp' });
   return (
     <Animated.View

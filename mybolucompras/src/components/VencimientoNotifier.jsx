@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTarjetas } from '../hooks/useTarjetas';
 import { cicloTarjeta } from '../utils/cicloTarjeta';
+import { estadoVenc } from '../utils/vencimientoEstado';
 
 const HORA_AVISO = 9;
 const REVISAR_MS = 60 * 60 * 1000;
@@ -15,7 +16,7 @@ function avisar(tarjetas) {
   const hoy = iso(ahora);
   const vencen = tarjetas.filter(t => {
     const x = cicloTarjeta(t, ahora);
-    return x.diasAlProximoVenc === 0 && !localStorage.getItem(`venc-aviso-${t.id}-${hoy}`);
+    return x.diasAlProximoVenc === 0 && !estadoVenc(t.id, x.proximoVencimiento) && !localStorage.getItem(`venc-aviso-${t.id}-${hoy}`);
   });
   if (!vencen.length) return;
 
