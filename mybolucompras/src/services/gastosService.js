@@ -143,6 +143,8 @@ export function mapGastoFromDB(row) {
     compartidoConUserId: row.compartido_con_user_id || null,
     primeraCuota: row.primera_cuota || null,
     tarjetaId: row.tarjeta_id || null,
+    viajeId: row.viaje_id || null,
+    viajeNombre: row.viaje_nombre || null,
   };
 }
 

@@ -136,7 +136,7 @@ const bpStyles = StyleSheet.create({
     fontSize: 20,
   },
   stubText: {
-    color: '#CFF1D2',
+    color: '#051A12',
     fontSize: 9,
     fontWeight: '700',
     textTransform: 'uppercase',

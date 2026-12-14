@@ -5,6 +5,7 @@ import { Select, MenuItem, InputLabel, FormControl, Button, IconButton, ListItem
 import Papa from 'papaparse';
 import { useNavigate } from 'react-router-dom';
 import { SkTableRows } from './Skeleton';
+import EtiquetaIcon from './EtiquetaIcon';
 import {
     LuArrowDown, LuArrowLeftRight, LuArrowUp, LuArrowUpDown, LuBanknote, LuCalendar, LuChevronDown,
     LuCreditCard, LuFileSpreadsheet, LuInbox, LuLandmark, LuLayers, LuListFilter, LuClock,
@@ -137,6 +138,12 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
     useEffect(() => {
         countFilters();
     }, [filterType, filterBank, filterMedio, filterEtiqueta, filterMoneda]);
+
+    const etiquetasUnicas = useMemo(() => {
+        const vistas = new Map();
+        (mydata?.etiquetas || []).forEach(e => { if (e?.nombre && !vistas.has(e.nombre)) vistas.set(e.nombre, e); });
+        return [...vistas.values()];
+    }, [mydata?.etiquetas]);
 
     const ahora = new Date();
     const mesActual = ahora.toLocaleString('es-ES', { month: 'long' });
@@ -454,6 +461,11 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                                             Entra en {mesSiguiente}
                                                         </span>
                                                     )}
+                                                    {item.viajeId && (
+                                                        <span className="bbt-viaje" title={`Gasto de viaje: ${item.viajeNombre || ''}`}>
+                                                            ✈️ {item.viajeNombre || 'Viaje'}
+                                                        </span>
+                                                    )}
                                                     {item.compartidoConNombre && (
                                                         <span className="bbt-shared">
                                                             <LuUsers size={12} aria-hidden="true" />
@@ -486,22 +498,30 @@ function Table({ data, mydata, openModal, total, filters, uniqueBanks, uniqueMed
                                                         inputProps={{ 'aria-label': `Grupo de ${item.objeto}` }}
                                                         renderValue={(v) => (
                                                             <span className="bbt-chip-label">
-                                                                <span className="bbt-chip-dot" />
+                                                                {v ? (
+                                                                    <EtiquetaIcon
+                                                                        size={18}
+                                                                        color={colorEtiqueta}
+                                                                        icono={etiquetasUnicas.find(e => e.nombre === v)?.icono}
+                                                                    />
+                                                                ) : <span className="bbt-chip-dot" />}
                                                                 {v || 'Sin grupo'}
                                                             </span>
                                                         )}
                                                         sx={SX_CHIP}
                                                     >
                                                         <MenuItem value=""><em>None</em></MenuItem>
-                                                        {[...new Set((mydata?.etiquetas || []).map(e => e?.nombre).filter(Boolean))].map((etiqueta, i) => (
-                                                            <MenuItem key={i} value={etiqueta}>
-                                                                <ListItemText primary={etiqueta} sx={{
+                                                        {etiquetasUnicas.map((et) => (
+                                                            <MenuItem key={et.nombre} value={et.nombre} sx={{ gap: '10px' }}>
+                                                                <EtiquetaIcon icono={et.icono} color={et.color} />
+                                                                <ListItemText primary={et.nombre} sx={{
                                                                     '& .MuiListItemText-primary': { fontSize: '12px', padding: 0, margin: 0 },
                                                                 }} />
                                                                 <IconButton
                                                                     size="small"
-                                                                    aria-label={`Eliminar grupo ${etiqueta}`}
-                                                                    onClick={() => openModal('eliminarEtiqueta', item, etiqueta)}
+                                                                    aria-label={`Eliminar grupo ${et.nombre}`}
+                                                                    onClick={() => openModal('eliminarEtiqueta', item, et.nombre)}
+                                                                    sx={{ ml: 'auto' }}
                                                                 >
                                                                     <LuTrash2 size={15} />
                                                                 </IconButton>

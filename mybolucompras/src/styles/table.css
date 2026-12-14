@@ -806,6 +806,22 @@ table.modern-table {
   font-weight: 600;
 }
 
+.bbt-root .bbt-viaje {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  max-width: 180px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-radius: 999px;
+  background: #92FF5F;
+  color: #051A12;
+  font-size: 11px;
+  font-weight: 700;
+}
+
 /* Precio */
 .bbt-root .bbt-precio { font-weight: 700; }
 .bbt-root .bbt-precio.is-fijo { color: var(--color-primary); }
