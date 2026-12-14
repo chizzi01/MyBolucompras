@@ -269,7 +269,9 @@ export default function AgregarScreen() {
       let avisoPendiente = '';
       if (pendiente && gastoCreado?.id) {
         try {
-          await confirmarPendienteMutation.mutateAsync({ id: pendiente.id, gastoId: gastoCreado.id });
+          // gasto de viaje: su id es de viaje_gastos, no de gastos (FK de gasto_id) → null.
+          const gastoIdFK = selectedViaje && viajeToggleOn ? null : gastoCreado.id;
+          await confirmarPendienteMutation.mutateAsync({ id: pendiente.id, gastoId: gastoIdFK });
         } catch (err) {
           console.warn('[AgregarScreen] Error confirmando pendiente:', err?.message);
           avisoPendiente = ' La notificación detectada no se pudo marcar como confirmada y puede seguir en la bandeja.';
