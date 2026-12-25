@@ -3,7 +3,13 @@ package com.chizzi.bloqueoreels;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.time.LocalDate;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.LongSupplier;
 
 /** Preferencias y contador, compartidos entre la pantalla y el servicio. */
@@ -38,6 +44,45 @@ final class Ajustes {
     void setDiagnostico(boolean valor) {
         prefs.edit().putBoolean("diagnostico", valor).apply();
         if (!valor) ultimaPantalla = null;
+    }
+
+    /** Apps que eligió la persona, por paquete. */
+    Map<String, AppElegida> apps() {
+        Map<String, AppElegida> apps = new LinkedHashMap<>();
+        try {
+            JSONObject o = new JSONObject(prefs.getString("apps", "{}"));
+            for (Iterator<String> i = o.keys(); i.hasNext(); ) {
+                String paquete = i.next();
+                apps.put(paquete, AppElegida.deJson(o.getJSONObject(paquete)));
+            }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+        return apps;
+    }
+
+    void guardarApp(String paquete, AppElegida app) {
+        Map<String, AppElegida> apps = apps();
+        apps.put(paquete, app);
+        guardar(apps);
+    }
+
+    void quitarApp(String paquete) {
+        Map<String, AppElegida> apps = apps();
+        apps.remove(paquete);
+        guardar(apps);
+    }
+
+    private void guardar(Map<String, AppElegida> apps) {
+        try {
+            JSONObject o = new JSONObject();
+            for (Map.Entry<String, AppElegida> e : apps.entrySet()) {
+                o.put(e.getKey(), e.getValue().aJson());
+            }
+            prefs.edit().putString("apps", o.toString()).apply();
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     void apagarPor(int minutos) {

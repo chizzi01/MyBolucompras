@@ -29,7 +29,7 @@ final class Notificacion {
                 .setSmallIcon(R.drawable.ic_frente)
                 .setColor(Estilo.FONDO)
                 .setContentTitle(diagnostico || resta > 0
-                        ? "Bloqueo desactivado" : "Bloqueo de reels activo")
+                        ? "Bloqueo desactivado" : "Bloqueo activo")
                 .setContentText(diagnostico ? "El modo diagnóstico está prendido"
                         : resta > 0 ? "Vuelve solo a las " + DateFormat.getTimeFormat(c)
                                 .format(new Date(Ajustes.hora.getAsLong() + resta))

@@ -1,15 +1,21 @@
 package com.chizzi.bloqueoreels;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 
 /** Colores y piezas visuales compartidas por la pantalla principal y el aviso. */
@@ -83,6 +89,66 @@ final class Estilo {
         v.setTextColor(texto);
         Drawable d = forma(v.getContext(), relleno, borde, radio);
         v.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40808080), d, null));
+    }
+
+    static void pintarOpcion(TextView v, boolean elegida) {
+        pintar(v, elegida ? LIMA : FONDO, elegida ? LIMA : BORDE, elegida ? FONDO : TEXTO, 16);
+        v.setSelected(elegida);
+    }
+
+    interface AlCambiar { void valor(boolean v); }
+
+    static Switch interruptor(Context c, String nombre, String detalle, boolean valor,
+                              AlCambiar alCambiar) {
+        Switch s = new Switch(c);
+        s.setText(dosLineas(nombre, detalle));
+        s.setTextSize(17);
+        s.setTextColor(TEXTO);
+        s.setMinHeight(dp(c, 60));
+        s.setSwitchPadding(dp(c, 16));
+        s.setSwitchMinWidth(dp(c, 54));
+        s.setTrackDrawable(c.getDrawable(R.drawable.interruptor_pista));
+        s.setThumbDrawable(c.getDrawable(R.drawable.interruptor_perilla));
+        s.setTrackTintList(null);
+        s.setThumbTintList(null);
+        s.setBackground(null);
+        s.setChecked(valor);
+        s.setOnCheckedChangeListener((v, nuevo) -> alCambiar.valor(nuevo));
+        return s;
+    }
+
+    private static CharSequence dosLineas(String nombre, String detalle) {
+        SpannableString t = new SpannableString(nombre + "\n" + detalle);
+        int desde = nombre.length() + 1;
+        t.setSpan(new ForegroundColorSpan(TENUE), desde, t.length(), 0);
+        t.setSpan(new RelativeSizeSpan(0.82f), desde, t.length(), 0);
+        return t;
+    }
+
+    /** Fila con ícono y nombre de una app; se completa con llenarFilaApp. */
+    static LinearLayout filaApp(Context c) {
+        LinearLayout f = new LinearLayout(c);
+        f.setGravity(Gravity.CENTER_VERTICAL);
+        f.setMinimumHeight(dp(c, 64));
+        f.setPadding(dp(c, 20), 0, dp(c, 20), 0);
+        f.addView(new ImageView(c), new LinearLayout.LayoutParams(dp(c, 42), dp(c, 42)));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        p.leftMargin = dp(c, 14);
+        f.addView(texto(c, "", 17, TEXTO), p);
+        return f;
+    }
+
+    static void llenarFilaApp(LinearLayout fila, String paquete, String nombre, String detalle) {
+        ImageView icono = (ImageView) fila.getChildAt(0);
+        try {
+            icono.setImageDrawable(fila.getContext().getPackageManager()
+                    .getApplicationIcon(paquete));
+        } catch (PackageManager.NameNotFoundException e) {
+            icono.setImageDrawable(null);
+        }
+        ((TextView) fila.getChildAt(1)).setText(
+                detalle == null ? nombre : dosLineas(nombre, detalle));
     }
 
     private static GradientDrawable forma(Context c, int relleno, int borde, float radio) {

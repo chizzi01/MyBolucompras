@@ -194,7 +194,7 @@ public class ServicioTest {
     @Test public void notificaMientrasEstaActivo() {
         NotificationManager nm = s.getSystemService(NotificationManager.class);
         Notification n = shadowOf(nm).getNotification(Notificacion.ID);
-        assertEquals("Bloqueo de reels activo", n.extras.getString(Notification.EXTRA_TITLE));
+        assertEquals("Bloqueo activo", n.extras.getString(Notification.EXTRA_TITLE));
         s.onDestroy();
         assertEquals(0, shadowOf(nm).size());
     }
@@ -212,7 +212,7 @@ public class ServicioTest {
         assertEquals(List.of(), s.acciones);
         // Sin ningún evento nuevo de la app.
         pasar(20);
-        assertEquals("Bloqueo de reels activo", titulo());
+        assertEquals("Bloqueo activo", titulo());
         assertEquals(List.of(ATRAS), s.acciones);
     }
 
@@ -221,8 +221,75 @@ public class ServicioTest {
         evento();
         new Ajustes(s).reactivar();
         pasar(1);
-        assertEquals("Bloqueo de reels activo", titulo());
+        assertEquals("Bloqueo activo", titulo());
         assertEquals(List.of(ATRAS), s.acciones);
+    }
+
+    private static final String JUEGO = "com.ejemplo.juego";
+
+    private void elegirJuego(AppElegida a) {
+        s.paquete = JUEGO;
+        s.reels = false;
+        new Ajustes(s).guardarApp(JUEGO, a);
+        evento();
+    }
+
+    @Test public void unaAppElegidaPidePuzzleYDespuesCuentaElTiempo() {
+        AppElegida a = new AppElegida();
+        a.minutos = 5;
+        a.alFinal = AppElegida.AlFinal.ESPERA;
+        a.minutosEspera = 5;
+        elegirJuego(a);
+        assertEquals(Control.Paso.PUZZLE, s.barrera.paso);
+        assertTrue(s.barrera.visible());
+
+        s.barrera.puzzle.resuelto();
+        assertFalse(s.barrera.visible());
+        pasar(280);
+        assertFalse(s.barrera.visible());
+        pasar(40);
+        assertTrue(s.barrera.visible());
+        assertEquals(Control.Paso.ESPERA, s.barrera.paso);
+
+        // Cumplida la espera, vuelve a pedir el puzzle.
+        pasar(310);
+        assertEquals(Control.Paso.PUZZLE, s.barrera.paso);
+        assertEquals(List.of(), s.acciones);
+    }
+
+    @Test public void cerrarLaBarreraVaAlInicioYSalirLaSaca() {
+        elegirJuego(new AppElegida());
+        s.barrera.cerrar.performClick();
+        pasar(5);
+        assertEquals(List.of(INICIO), s.acciones);
+        assertFalse(s.barrera.visible());
+
+        s.paquete = JUEGO;
+        evento();
+        assertTrue(s.barrera.visible());
+        s.paquete = "launcher";
+        pasar(2);
+        assertFalse(s.barrera.visible());
+    }
+
+    @Test public void apagadoNoPidePuzzleYLasNoElegidasPasan() {
+        new Ajustes(s).apagarPor(5);
+        elegirJuego(new AppElegida());
+        assertFalse(s.barrera.visible());
+        new Ajustes(s).reactivar();
+        pasar(1);
+        assertTrue(s.barrera.visible());
+        new Ajustes(s).quitarApp(JUEGO);
+        s.barrera.ocultar();
+        evento();
+        assertFalse(s.barrera.visible());
+    }
+
+    @Test public void arrancaBienAunqueEsteApagadoPorUnRato() {
+        new Ajustes(s).apagarPor(5);
+        Falso otro = org.robolectric.Robolectric.setupService(Falso.class);
+        otro.onServiceConnected();
+        assertFalse(otro.aviso.visible());
     }
 
     @Test public void vuelveAlFeedConUnSoloAtras() {

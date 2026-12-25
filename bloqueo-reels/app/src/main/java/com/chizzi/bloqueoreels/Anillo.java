@@ -52,6 +52,7 @@ final class Anillo extends View {
     void textos(String numero, String leyenda) {
         textoNumero = numero;
         textoLeyenda = leyenda;
+        ajustarNumero();
         setContentDescription(numero + " " + leyenda);
         invalidate();
     }
@@ -102,7 +103,16 @@ final class Anillo extends View {
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
         prepararColores();
-        numero.setTextSize(Math.min(w, h) * 0.32f);
+        ajustarNumero();
+    }
+
+    private void ajustarNumero() {
+        float lado = Math.min(getWidth(), getHeight());
+        numero.setTextSize(lado * 0.32f);
+        float ancho = numero.measureText(textoNumero);
+        if (ancho > lado * 0.52f) {
+            numero.setTextSize(numero.getTextSize() * lado * 0.52f / ancho);
+        }
     }
 
     private void prepararColores() {

@@ -1,15 +1,26 @@
 package com.chizzi.bloqueoreels;
 
 import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
 import android.widget.Toast;
 
-/** Mira las apps de Reglas y, si aparecen reels, vuelve atrás (o al inicio del celular). */
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * En las apps de Reglas, si aparecen reels, vuelve atrás (o al inicio del celular). En las que
+ * eligió la persona, pide un puzzle para entrar y limita el tiempo.
+ */
 public class BloqueoService extends AccessibilityService {
 
     private static final long ENTRE_REVISIONES_MS = 250;
@@ -23,13 +34,19 @@ public class BloqueoService extends AccessibilityService {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable revisar = this::revisar;
     private final Runnable tapar = this::tapar;
+    private final Runnable controlar = this::controlar;
     private final Runnable actualizarEstado = this::actualizarEstado;
     // Android guarda una referencia débil: tiene que ser un campo.
     private final SharedPreferences.OnSharedPreferenceChangeListener alCambiar = (p, clave) -> {
+        if ("apps".equals(clave)) leerApps();
         if ("apagado_hasta".equals(clave) || "diagnostico".equals(clave)) actualizarEstado();
     };
     private final ContadorScroll scroll = new ContadorScroll();
     AvisoPausa aviso;
+    Barrera barrera;
+    private Map<String, AppElegida> apps = Map.of();
+    private final Map<String, Control> controles = new HashMap<>();
+    private long proximoControl;
     Tapador tapador;
     private long proximaTapada;
     private Ajustes ajustes;
@@ -41,8 +58,6 @@ public class BloqueoService extends AccessibilityService {
     protected void onServiceConnected() {
         ajustes = new Ajustes(this);
         tapador = new Tapador(this);
-        ajustes.prefs.registerOnSharedPreferenceChangeListener(alCambiar);
-        actualizarEstado();
         // Al cerrar no se reinicia la cuenta: si vuelve enseguida, el aviso aparece de nuevo.
         aviso = new AvisoPausa(this,
                 () -> {
@@ -53,6 +68,19 @@ public class BloqueoService extends AccessibilityService {
                     aviso.ocultar();
                     scroll.reiniciar();
                 });
+        barrera = new Barrera(this,
+                () -> {
+                    barrera.ocultar();
+                    ejecutar(GLOBAL_ACTION_HOME);
+                    // Mientras la app termina de irse, que no aparezca de nuevo.
+                    programarControl(ESPERA_TRAS_BLOQUEO_MS);
+                },
+                this::puzzleResuelto,
+                this::controlar);
+        ajustes.prefs.registerOnSharedPreferenceChangeListener(alCambiar);
+        leerApps();
+        // Al final: usa todo lo de arriba.
+        actualizarEstado();
     }
 
     /** Al apagarlo por un rato y al volver: avisa, y si ya hay reels en pantalla los bloquea. */
@@ -64,19 +92,108 @@ public class BloqueoService extends AccessibilityService {
             handler.postDelayed(actualizarEstado, resta);
             aviso.ocultar();
             tapador.quitar();
+            barrera.ocultar();
         } else {
             programar();
             programarTapada(0);
+            programarControl(0);
         }
     }
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent evento) {
+        if (ajustes == null || evento.getPackageName() == null) return;
+        if (apps.containsKey(evento.getPackageName().toString())) programarControl(0);
         Reglas.App app = Reglas.deApp(evento.getPackageName());
-        if (ajustes == null || app == null) return;
+        if (app == null) return;
         if (evento.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED) contarScroll(app);
         programar();
         if (app.tapaFeed && ajustes.tapaFeed()) programarTapada(0);
+    }
+
+    /** Android sólo le avisa al servicio de las apps de Reglas y de las que eligió la persona. */
+    private void leerApps() {
+        apps = ajustes.apps();
+        controles.keySet().retainAll(apps.keySet());
+        AccessibilityServiceInfo info = getServiceInfo();
+        if (info != null) {
+            Set<String> paquetes = new HashSet<>(apps.keySet());
+            for (Reglas.App a : Reglas.APPS) paquetes.addAll(a.paquetes);
+            info.packageNames = paquetes.toArray(new String[0]);
+            setServiceInfo(info);
+        }
+        programarControl(0);
+    }
+
+    private void programarControl(long espera) {
+        handler.removeCallbacks(controlar);
+        proximoControl = Math.max(proximoControl, SystemClock.uptimeMillis() + espera);
+        handler.postAtTime(controlar, proximoControl);
+    }
+
+    /** Cada segundo mientras hay una app elegida en pantalla. */
+    private void controlar() {
+        handler.removeCallbacks(controlar);
+        if (SystemClock.uptimeMillis() < proximoControl) {
+            handler.postAtTime(controlar, proximoControl);
+            return;
+        }
+        if (ajustes.restaApagado() > 0 || ajustes.diagnostico()) {
+            barrera.ocultar();
+            return;
+        }
+        String paquete = elegidaEnPantalla();
+        if (paquete == null || !getSystemService(PowerManager.class).isInteractive()) return;
+
+        AppElegida app = apps.get(paquete);
+        Control control = controles.computeIfAbsent(paquete, p -> new Control(this, p));
+        long antes = control.resta(app);
+        Control.Paso paso = control.avanzar(app, Ajustes.hora.getAsLong());
+        if (paso == Control.Paso.LIBRE) {
+            barrera.ocultar();
+            if (app.minutos > 1 && antes > 60_000 && control.resta(app) <= 60_000) {
+                Toast.makeText(this, "Te queda 1 minuto", Toast.LENGTH_LONG).show();
+            }
+            programarControl(1000);
+            return;
+        }
+        // Desde acá, el reloj de la barrera vuelve a llamar cada segundo.
+        aviso.ocultar();
+        tapador.quitar();
+        if (!barrera.visible()) ajustes.sumarBloqueo();
+        barrera.mostrar(paquete, ElegirAppActivity.nombreDe(getPackageManager(), paquete),
+                paso, app, control);
+    }
+
+    /** También la encuentra si tiene encima la barra de notificaciones o el teclado. */
+    private String elegidaEnPantalla() {
+        if (apps.isEmpty()) return null;
+        AccessibilityNodeInfo raiz = getRootInActiveWindow();
+        if (raiz != null && raiz.getPackageName() != null
+                && apps.containsKey(raiz.getPackageName().toString())) {
+            return raiz.getPackageName().toString();
+        }
+        for (AccessibilityWindowInfo v : getWindows()) {
+            if (v.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+            raiz = v.getRoot();
+            if (raiz != null && raiz.getPackageName() != null
+                    && apps.containsKey(raiz.getPackageName().toString())) {
+                return raiz.getPackageName().toString();
+            }
+        }
+        return null;
+    }
+
+    private void puzzleResuelto(String paquete) {
+        AppElegida app = apps.get(paquete);
+        Control control = controles.get(paquete);
+        barrera.ocultar();
+        if (app == null || control == null) return;
+        control.puzzleResuelto(app, Ajustes.hora.getAsLong());
+        Toast.makeText(this, "Tenés " + Math.max(1, Math.round(control.resta(app) / 60_000f))
+                + " min", Toast.LENGTH_SHORT).show();
+        programar();
+        controlar();
     }
 
     private void programarTapada(long espera) {
@@ -89,7 +206,8 @@ public class BloqueoService extends AccessibilityService {
         AccessibilityNodeInfo raiz = getRootInActiveWindow();
         Reglas.App app = raiz == null ? null : Reglas.deApp(raiz.getPackageName());
         if (app == null || !app.tapaFeed || !ajustes.tapaFeed() || !ajustes.bloquea(app)
-                || ajustes.diagnostico() || ajustes.restaApagado() > 0 || aviso.visible() || Detector.hayReels(raiz, app)) {
+                || ajustes.diagnostico() || ajustes.restaApagado() > 0 || aviso.visible()
+                || barrera.visible() || Detector.hayReels(raiz, app)) {
             tapador.quitar();
             return;
         }
@@ -101,7 +219,7 @@ public class BloqueoService extends AccessibilityService {
     }
 
     private void contarScroll(Reglas.App app) {
-        if (aviso.visible() || !ajustes.pausa() || ajustes.diagnostico()
+        if (aviso.visible() || barrera.visible() || !ajustes.pausa() || ajustes.diagnostico()
                 || ajustes.restaApagado() > 0) return;
         int minutos = ajustes.minutosPausa();
         if (scroll.registrar(SystemClock.elapsedRealtime()) < minutos * 60_000L) return;
@@ -135,7 +253,7 @@ public class BloqueoService extends AccessibilityService {
             Ajustes.ultimaPantalla = Detector.describir(raiz);
             return;
         }
-        if (ajustes.restaApagado() > 0 || !ajustes.bloquea(app)
+        if (ajustes.restaApagado() > 0 || barrera.visible() || !ajustes.bloquea(app)
                 || !Detector.hayReels(raiz, app)) {
             intentos = 0;
             return;
@@ -172,6 +290,8 @@ public class BloqueoService extends AccessibilityService {
         Notificacion.quitar(this);
         if (aviso != null) aviso.ocultar();
         if (tapador != null) tapador.quitar();
+        handler.removeCallbacks(controlar);
+        if (barrera != null) barrera.ocultar();
         super.onDestroy();
     }
 }

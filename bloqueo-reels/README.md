@@ -1,6 +1,7 @@
-# Chau Reels
+# Basta
 
-App Android (10 o más nuevo) personal que te saca de los reels y te deja usar el resto de cada app.
+App Android (10 o más nuevo) personal contra las apps que sacan tiempo: te saca de los reels dejando
+el resto de cada app, y a las que elijas les pone un puzzle de entrada y minutos contados.
 
 | App | Qué bloquea | Cómo lo detecta |
 |---|---|---|
@@ -12,6 +13,13 @@ App Android (10 o más nuevo) personal que te saca de los reels y te deja usar e
 
 Es un servicio de accesibilidad: cuando ve la pantalla de reels aprieta "atrás", y si eso no
 alcanza va al inicio del celular. No tiene permiso de Internet.
+
+## Apps con límite
+
+Se agrega cualquier app instalada (menos Ajustes y el teléfono). Para entrar hay que resolver un puzzle
+al azar (cuentas, memoria u ordenar números); al salir menos de 2 minutos no lo vuelve a pedir. Cada app
+tiene sus minutos y su final: otro puzzle, esperar un rato o bloqueada hasta mañana. La lógica está en
+`Control.java`.
 
 ## Tapar los reels del feed (opcional, apagado de fábrica)
 
@@ -33,10 +41,10 @@ vuelve a cero tras esperar los 30 segundos o pasar 5 minutos sin scrollear.
 ## Instalar
 
 1. Pasar el APK al celular, abrirlo y aceptar "instalar apps desconocidas".
-2. Abrir **Chau Reels → Abrir Accesibilidad** y activar el servicio.
+2. Abrir **Basta → Abrir Accesibilidad** y activar el servicio.
 3. Si aparece "Configuración restringida" (Android 13+): **Info de la app → ⋮ → Permitir
    configuración restringida**, y repetir el paso 2.
-4. Recomendado: en Ajustes → Apps → Chau Reels → Batería, elegir "Sin restricciones".
+4. Recomendado: en Ajustes → Apps → Basta → Batería, elegir "Sin restricciones".
 
 ## Compilar
 

@@ -11,10 +11,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
-import android.text.SpannableString;
 import android.text.format.DateUtils;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -28,14 +25,15 @@ public class MainActivity extends Activity {
 
     private static final int[] MINUTOS = {1, 5, 10, 15, 20, 30, 45, 60};
     private static final int[] APAGADO = {5, 15, 30, Ajustes.MAX_MINUTOS_APAGADO};
-    private static final int POR_FILA = 4;
 
     private Ajustes ajustes;
     private Anillo anillo;
     private TextView estado;
     private View activacion;
     private View opcionesMinutos;
-    private final TextView[] fichas = new TextView[MINUTOS.length];
+    private Fichas fichas;
+    private Switch diagnosticoSwitch;
+    private LinearLayout elegidas;
     private Button compartir;
     private View tarjetaApagar;
     private Button apagar;
@@ -69,7 +67,8 @@ public class MainActivity extends Activity {
         raiz.addView(activacion, Estilo.ancho(this, 24));
         tarjetaApagar = seccionApagar();
         raiz.addView(tarjetaApagar, Estilo.ancho(this, 16));
-        raiz.addView(tarjetaApps(), Estilo.ancho(this, 24));
+        raiz.addView(tarjetaElegidas(), Estilo.ancho(this, 24));
+        raiz.addView(tarjetaApps(), Estilo.ancho(this, 16));
         raiz.addView(tarjetaPausa(), Estilo.ancho(this, 16));
         raiz.addView(tarjetaDiagnostico(), Estilo.ancho(this, 16));
 
@@ -95,7 +94,8 @@ public class MainActivity extends Activity {
     private View seccionApagar() {
         LinearLayout t = Estilo.columna(this);
         apagar = Estilo.boton(this, "", false, v -> {
-            if (ajustes.restaApagado() > 0) ajustes.reactivar();
+            if (ajustes.diagnostico()) diagnosticoSwitch.setChecked(false);
+            else if (ajustes.restaApagado() > 0) ajustes.reactivar();
             else eligiendoApagado = !eligiendoApagado;
             actualizar();
         });
@@ -104,37 +104,20 @@ public class MainActivity extends Activity {
         LinearLayout opciones = Estilo.tarjeta(this);
         opciones.addView(Estilo.texto(this, "¿Por cuántos minutos? Después se activa solo.",
                 15, Estilo.TENUE));
-        LinearLayout fila = new LinearLayout(this);
-        opciones.addView(fila, Estilo.ancho(this, 12));
-        for (int minutos : APAGADO) {
-            agregarFicha(fila, minutos, () -> {
-                ajustes.apagarPor(minutos);
-                eligiendoApagado = false;
-                actualizar();
-            });
-        }
+        opciones.addView(new Fichas(this, APAGADO, minutos -> {
+            ajustes.apagarPor(minutos);
+            eligiendoApagado = false;
+            actualizar();
+        }), Estilo.ancho(this, 4));
         opcionesApagado = opciones;
         t.addView(opciones, Estilo.ancho(this, 10));
         return t;
     }
 
-    private Button agregarFicha(LinearLayout fila, int minutos, Runnable accion) {
-        Button f = Estilo.boton(this, String.valueOf(minutos), false, v -> accion.run());
-        f.setContentDescription(minutos + " minutos");
-        f.setMinHeight(Estilo.dp(this, 48));
-        f.setMinimumWidth(0);
-        Estilo.pintar(f, Estilo.FONDO, Estilo.BORDE, Estilo.TEXTO, 16);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-        if (fila.getChildCount() > 0) p.leftMargin = Estilo.dp(this, 8);
-        fila.addView(f, p);
-        return f;
-    }
-
     private View tarjetaActivacion() {
         LinearLayout t = Estilo.tarjeta(this);
         t.addView(Estilo.titulo(this, "Falta activarlo", 20));
-        t.addView(Estilo.texto(this, "1. Abrí Accesibilidad, entrá a “Chau Reels” (puede estar en "
+        t.addView(Estilo.texto(this, "1. Abrí Accesibilidad, entrá a “Basta” (puede estar en "
                 + "“Apps instaladas” o “Apps descargadas”) y activalo.\n"
                 + "2. Si dice “Configuración restringida”, volvé acá, tocá “Info de la app”, "
                 + "después los tres puntitos de arriba a la derecha y “Permitir configuración "
@@ -150,14 +133,39 @@ public class MainActivity extends Activity {
         return t;
     }
 
+    private View tarjetaElegidas() {
+        LinearLayout t = Estilo.tarjeta(this);
+        t.addView(Estilo.titulo(this, "Apps con límite", 20));
+        t.addView(Estilo.texto(this, "Un juego o cualquier app que te saque tiempo: puzzle para "
+                + "entrar y minutos contados.", 15, Estilo.TENUE), Estilo.ancho(this, 8));
+        elegidas = Estilo.columna(this);
+        t.addView(elegidas, Estilo.ancho(this, 6));
+        t.addView(Estilo.boton(this, "Agregar una app", true,
+                v -> startActivity(new Intent(this, ElegirAppActivity.class))),
+                Estilo.ancho(this, 12));
+        return t;
+    }
+
+    private void listarElegidas() {
+        elegidas.removeAllViews();
+        ajustes.apps().forEach((paquete, app) -> {
+            LinearLayout fila = Estilo.filaApp(this);
+            fila.setPadding(0, 0, 0, 0);
+            Estilo.llenarFilaApp(fila, paquete,
+                    ElegirAppActivity.nombreDe(getPackageManager(), paquete), app.resumen());
+            fila.setOnClickListener(v -> startActivity(ConfigAppActivity.abrir(this, paquete)));
+            elegidas.addView(fila);
+        });
+    }
+
     private View tarjetaApps() {
         LinearLayout t = Estilo.tarjeta(this);
-        t.addView(Estilo.titulo(this, "Qué bloquear", 20));
+        t.addView(Estilo.titulo(this, "Reels y videos cortos", 20));
         for (Reglas.App app : Reglas.APPS) {
-            t.addView(interruptor(app.nombre, app.detalle, ajustes.bloquea(app),
+            t.addView(Estilo.interruptor(this, app.nombre, app.detalle, ajustes.bloquea(app),
                     valor -> ajustes.setBloquea(app, valor)), Estilo.ancho(this, 6));
         }
-        t.addView(interruptor("Tapar los reels del feed", "Cubre los reels y Shorts que aparecen "
+        t.addView(Estilo.interruptor(this, "Tapar los reels del feed", "Cubre los reels y Shorts que aparecen "
                 + "entre las publicaciones de Instagram, Facebook y YouTube", ajustes.tapaFeed(),
                 ajustes::setTapaFeed), Estilo.ancho(this, 6));
         return t;
@@ -166,7 +174,7 @@ public class MainActivity extends Activity {
     private View tarjetaPausa() {
         LinearLayout t = Estilo.tarjeta(this);
         t.addView(Estilo.titulo(this, "Pausa por scrollear mucho", 20));
-        t.addView(interruptor("Avisarme", "Cerrás la app o esperás " + AvisoPausa.ESPERA_S
+        t.addView(Estilo.interruptor(this, "Avisarme", "Cerrás la app o esperás " + AvisoPausa.ESPERA_S
                 + " segundos. Vuelve a cero tras 5 minutos sin scrollear.", ajustes.pausa(),
                 valor -> {
                     ajustes.setPausa(valor);
@@ -176,18 +184,11 @@ public class MainActivity extends Activity {
         LinearLayout opciones = Estilo.columna(this);
         opciones.addView(Estilo.texto(this, "Avisar después de (minutos)", 14, Estilo.TENUE),
                 Estilo.ancho(this, 8));
-        LinearLayout fila = null;
-        for (int i = 0; i < MINUTOS.length; i++) {
-            if (i % POR_FILA == 0) {
-                fila = new LinearLayout(this);
-                opciones.addView(fila, Estilo.ancho(this, 8));
-            }
-            int valor = MINUTOS[i];
-            fichas[i] = agregarFicha(fila, valor, () -> {
-                ajustes.setMinutosPausa(valor);
-                actualizar();
-            });
-        }
+        fichas = new Fichas(this, MINUTOS, valor -> {
+            ajustes.setMinutosPausa(valor);
+            actualizar();
+        });
+        opciones.addView(fichas);
         opcionesMinutos = opciones;
         t.addView(opciones);
         return t;
@@ -200,11 +201,12 @@ public class MainActivity extends Activity {
                 + "esperá unos segundos, volvé acá y compartí el resultado. Incluye fragmentos de "
                 + "la descripción de los videos, como el nombre de la cuenta.", 15, Estilo.TENUE),
                 Estilo.ancho(this, 8));
-        t.addView(interruptor("Modo diagnóstico", "Mientras está activo no se bloquea nada",
+        diagnosticoSwitch = Estilo.interruptor(this, "Modo diagnóstico", "Mientras está activo no se bloquea nada",
                 ajustes.diagnostico(), valor -> {
                     ajustes.setDiagnostico(valor);
                     actualizar();
-                }), Estilo.ancho(this, 6));
+                });
+        t.addView(diagnosticoSwitch, Estilo.ancho(this, 6));
         compartir = Estilo.boton(this, "Compartir última pantalla", false,
                 v -> compartirDiagnostico());
         t.addView(compartir, Estilo.ancho(this, 10));
@@ -214,6 +216,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        listarElegidas();
         actualizar();
     }
 
@@ -243,19 +246,14 @@ public class MainActivity extends Activity {
                         (resta + 999) / 1000)
                 : "Protección activa");
         Estilo.pintar(estado, Estilo.TARJETA, color, color, 24);
-        tarjetaApagar.setVisibility(activo && !diagnostico ? View.VISIBLE : View.GONE);
-        apagar.setText(apagado ? "Activar ahora"
+        tarjetaApagar.setVisibility(activo ? View.VISIBLE : View.GONE);
+        apagar.setText(diagnostico ? "Salir del diagnóstico" : apagado ? "Activar ahora"
                 : eligiendoApagado ? "Cancelar" : "Desactivar el bloqueo");
-        opcionesApagado.setVisibility(!apagado && eligiendoApagado ? View.VISIBLE : View.GONE);
+        opcionesApagado.setVisibility(!apagado && !diagnostico && eligiendoApagado
+                ? View.VISIBLE : View.GONE);
         activacion.setVisibility(activo ? View.GONE : View.VISIBLE);
 
-        for (int i = 0; i < MINUTOS.length; i++) {
-            boolean elegida = MINUTOS[i] == ajustes.minutosPausa();
-            Estilo.pintar(fichas[i], elegida ? Estilo.LIMA : Estilo.FONDO,
-                    elegida ? Estilo.LIMA : Estilo.BORDE,
-                    elegida ? Estilo.FONDO : Estilo.TEXTO, 16);
-            fichas[i].setSelected(elegida);
-        }
+        fichas.marcar(ajustes.minutosPausa());
         opcionesMinutos.setVisibility(ajustes.pausa() ? View.VISIBLE : View.GONE);
         compartir.setVisibility(diagnostico ? View.VISIBLE : View.GONE);
     }
@@ -280,30 +278,5 @@ public class MainActivity extends Activity {
         }
         startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
                 .setType("text/plain").putExtra(Intent.EXTRA_TEXT, pantalla), null));
-    }
-
-    private interface AlCambiar { void valor(boolean v); }
-
-    private Switch interruptor(String nombre, String detalle, boolean valor, AlCambiar alCambiar) {
-        SpannableString t = new SpannableString(nombre + "\n" + detalle);
-        int desde = nombre.length() + 1;
-        t.setSpan(new ForegroundColorSpan(Estilo.TENUE), desde, t.length(), 0);
-        t.setSpan(new RelativeSizeSpan(0.82f), desde, t.length(), 0);
-
-        Switch s = new Switch(this);
-        s.setText(t);
-        s.setTextSize(17);
-        s.setTextColor(Estilo.TEXTO);
-        s.setMinHeight(Estilo.dp(this, 60));
-        s.setSwitchPadding(Estilo.dp(this, 16));
-        s.setSwitchMinWidth(Estilo.dp(this, 54));
-        s.setTrackDrawable(getDrawable(R.drawable.interruptor_pista));
-        s.setThumbDrawable(getDrawable(R.drawable.interruptor_perilla));
-        s.setTrackTintList(null);
-        s.setThumbTintList(null);
-        s.setBackground(null);
-        s.setChecked(valor);
-        s.setOnCheckedChangeListener((v, nuevo) -> alCambiar.valor(nuevo));
-        return s;
     }
 }

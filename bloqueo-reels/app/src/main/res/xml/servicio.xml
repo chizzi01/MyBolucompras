@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- packageNames: Android sólo le avisa al servicio de estas apps. Mantener igual a Reglas.java. -->
+<!-- packageNames: Android sólo le avisa al servicio de estas apps. Mantener igual a Reglas.java;
+     las que elige la persona se suman desde BloqueoService. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
     android:accessibilityFeedbackType="feedbackGeneric"
