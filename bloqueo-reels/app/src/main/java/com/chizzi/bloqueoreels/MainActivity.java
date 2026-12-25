@@ -91,6 +91,9 @@ public class MainActivity extends Activity {
             t.addView(interruptor(app.nombre, app.detalle, ajustes.bloquea(app),
                     valor -> ajustes.setBloquea(app, valor)), Estilo.ancho(this, 6));
         }
+        t.addView(interruptor("Tapar los reels del feed", "Cubre los reels y Shorts que aparecen "
+                + "entre las publicaciones de Instagram, Facebook y YouTube", ajustes.tapaFeed(),
+                ajustes::setTapaFeed), Estilo.ancho(this, 6));
         return t;
     }
 
@@ -135,8 +138,9 @@ public class MainActivity extends Activity {
     private View tarjetaDiagnostico() {
         LinearLayout t = Estilo.tarjeta(this);
         t.addView(Estilo.titulo(this, "Si algo no se bloquea", 20));
-        t.addView(Estilo.texto(this, "Activá el diagnóstico, abrí los reels que no se bloquean, "
-                + "esperá unos segundos, volvé acá y compartí el resultado.", 15, Estilo.TENUE),
+        t.addView(Estilo.texto(this, "Activá el diagnóstico, abrí la pantalla con el reel que no se bloquea, "
+                + "esperá unos segundos, volvé acá y compartí el resultado. Incluye fragmentos de "
+                + "la descripción de los videos, como el nombre de la cuenta.", 15, Estilo.TENUE),
                 Estilo.ancho(this, 8));
         t.addView(interruptor("Modo diagnóstico", "Mientras está activo no se bloquea nada",
                 ajustes.diagnostico(), valor -> {

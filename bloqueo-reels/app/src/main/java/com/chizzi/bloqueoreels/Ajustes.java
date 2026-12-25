@@ -34,6 +34,14 @@ final class Ajustes {
         if (!valor) ultimaPantalla = null;
     }
 
+    boolean tapaFeed() {
+        return prefs.getBoolean("tapa_feed", false);
+    }
+
+    void setTapaFeed(boolean valor) {
+        prefs.edit().putBoolean("tapa_feed", valor).apply();
+    }
+
     boolean pausa() {
         return prefs.getBoolean("pausa", true);
     }

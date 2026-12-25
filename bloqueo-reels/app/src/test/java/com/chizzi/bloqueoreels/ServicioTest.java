@@ -35,6 +35,8 @@ public class ServicioTest {
         String paquete = "com.instagram.android";
         boolean reels = true;
         boolean atrasFunciona = true;
+        String enElFeed;
+        Rect lugar = new Rect(0, 400, 1080, 1700);
         final List<Integer> acciones = new ArrayList<>();
 
         @Override public AccessibilityNodeInfo getRootInActiveWindow() {
@@ -48,6 +50,18 @@ public class ServicioTest {
                 n.setBoundsInScreen(new Rect(0, 0, 1080, 2400));
                 n.setVisibleToUser(true);
                 shadowOf(raiz).addChild(n);
+            }
+            if (enElFeed != null) {
+                AccessibilityNodeInfo n = AccessibilityNodeInfo.obtain();
+                n.setContentDescription(enElFeed);
+                n.setBoundsInScreen(lugar);
+                n.setVisibleToUser(true);
+                shadowOf(raiz).addChild(n);
+                AccessibilityNodeInfo barra = AccessibilityNodeInfo.obtain();
+                barra.setViewIdResourceName(paquete + ":id/tab_bar");
+                barra.setBoundsInScreen(new Rect(0, 2250, 1080, 2400));
+                barra.setVisibleToUser(true);
+                shadowOf(raiz).addChild(barra);
             }
             return raiz;
         }
@@ -139,6 +153,38 @@ public class ServicioTest {
         new Ajustes(s).setPausa(false);
         scrollear(1200);
         assertFalse(s.aviso.visible());
+    }
+
+    @Test public void tapaLosReelsDelFeedSoloSiSeActiva() {
+        s.reels = false;
+        s.enElFeed = "Reel de fulana, 120 Me gusta";
+        evento();
+        assertFalse(s.tapador.visible());
+
+        new Ajustes(s).setTapaFeed(true);
+        evento();
+        assertEquals(List.of(s.lugar), s.tapador.capa.zonas);
+        assertEquals(List.of(), s.acciones);
+
+        // Sigue al reel cuando se mueve, sin pisar la barra de abajo.
+        s.lugar = new Rect(0, 1500, 1080, 2800);
+        pasar(1);
+        assertEquals(List.of(new Rect(0, 1500, 1080, 2250)), s.tapador.capa.zonas);
+
+        s.enElFeed = "Foto de fulana, 120 Me gusta";
+        pasar(1);
+        assertFalse(s.tapador.visible());
+    }
+
+    @Test public void loTapadoSeVaAlSalirDeLaApp() {
+        s.reels = false;
+        s.enElFeed = "Reel by someone";
+        new Ajustes(s).setTapaFeed(true);
+        evento();
+        assertTrue(s.tapador.visible());
+        s.paquete = "launcher";
+        pasar(1);
+        assertFalse(s.tapador.visible());
     }
 
     @Test public void vuelveAlFeedConUnSoloAtras() {

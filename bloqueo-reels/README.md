@@ -13,6 +13,12 @@ App Android (10 o más nuevo) personal que te saca de los reels y te deja usar e
 Es un servicio de accesibilidad: cuando ve la pantalla de reels aprieta "atrás", y si eso no
 alcanza va al inicio del celular. No tiene permiso de Internet.
 
+## Tapar los reels del feed (opcional, apagado de fábrica)
+
+Dibuja un panel "Reel oculto" sobre los reels y Shorts mezclados en el feed de Instagram, Facebook y
+YouTube. Los reconoce por la descripción para lectores de pantalla (`ReelsDelFeed.java`), en español
+e inglés. Los toques pasan de largo, así se puede seguir scrolleando.
+
 ## Pausa por scrollear mucho
 
 Tras 10 minutos de scroll en esas apps (se puede elegir entre 1 y 60) aparece un aviso que tapa la

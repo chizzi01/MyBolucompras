@@ -19,6 +19,8 @@ final class Reglas {
         final List<String> ids;
         /** Pestaña que, si está seleccionada, muestra reels. null si no se usa. */
         final String pestania;
+        /** Si se pueden tapar los reels mezclados en su feed. */
+        final boolean tapaFeed;
 
         App(String clave, String nombre, String detalle, List<String> paquetes,
             boolean completa, List<String> ids, String pestania) {
@@ -29,6 +31,7 @@ final class Reglas {
             this.completa = completa;
             this.ids = ids;
             this.pestania = pestania;
+            this.tapaFeed = List.of("instagram", "facebook", "youtube").contains(clave);
         }
     }
 

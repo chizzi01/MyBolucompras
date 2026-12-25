@@ -63,7 +63,7 @@ final class Detector {
         return t.equals(nombre) || t.startsWith(nombre + ",");
     }
 
-    /** Estructura de la pantalla, sin textos salvo la descripción de los elementos seleccionados. */
+    /** Estructura de la pantalla, sin textos salvo la descripción de lo seleccionado y de los videos. */
     static String describir(AccessibilityNodeInfo raiz) {
         StringBuilder sb = new StringBuilder(raiz.getPackageName()).append('\n');
         ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>();
@@ -73,13 +73,18 @@ final class Detector {
             AccessibilityNodeInfo nodo = cola.poll();
             if (nodo.isVisibleToUser()
                     && (nodo.getViewIdResourceName() != null || nodo.isSelected()
-                    || nodo.isScrollable())) {
+                    || nodo.isScrollable() || hablaDeVideos(nodo))) {
                 nodo.getBoundsInScreen(r);
                 sb.append(nodo.getViewIdResourceName()).append(' ')
                         .append(nodo.getClassName()).append(' ').append(r.toShortString());
                 if (nodo.isScrollable()) sb.append(" scroll");
                 if (nodo.isSelected()) {
                     sb.append(" elegido=").append(nodo.getContentDescription());
+                }
+                if (hablaDeVideos(nodo)) {
+                    String d = nodo.getContentDescription().toString().replace('\n', ' ');
+                    sb.append(" video=").append(d.length() <= 60 ? d
+                            : d.substring(0, 30) + "…" + d.substring(d.length() - 25));
                 }
                 sb.append('\n');
             }
@@ -89,6 +94,14 @@ final class Detector {
             }
         }
         return sb.toString();
+    }
+
+    private static boolean hablaDeVideos(AccessibilityNodeInfo nodo) {
+        CharSequence d = nodo.getContentDescription();
+        if (d == null) return false;
+        String t = d.toString().toLowerCase(Locale.ROOT);
+        return t.contains("reel") || t.contains("video") || t.contains("vídeo")
+                || t.contains("short");
     }
 
     private Detector() {}

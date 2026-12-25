@@ -21,6 +21,7 @@ import org.xmlpull.v1.XmlPullParser;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @RunWith(RobolectricTestRunner.class)
@@ -98,6 +99,19 @@ public class DetectorTest {
         Set<String> esperados = new HashSet<>();
         for (Reglas.App a : Reglas.APPS) esperados.addAll(a.paquetes);
         assertEquals(esperados, new HashSet<>(Arrays.asList(paquetes.split(","))));
+    }
+
+    @Test public void reconoceReelsDelFeedPorSuDescripcion() {
+        for (String si : List.of("Reel de fulana, 120 Me gusta", "Reel by someone",
+                "Video de fulana", "Receta fácil, 3 M de vistas - reproducir Short",
+                "Easy recipe, 3M views - play Short")) {
+            assertTrue(si, ReelsDelFeed.esReel(si));
+        }
+        for (String no : List.of("Foto de fulana, 5 comentarios", "Reels", "Reels, pestaña 2 de 6",
+                "Historia de fulana", "Reel de fulana en la fila 1, columna 2",
+                "How to play short chords, 10 minutes")) {
+            assertFalse(no, ReelsDelFeed.esReel(no));
+        }
     }
 
     @Test public void laPantallaPrincipalAbre() {

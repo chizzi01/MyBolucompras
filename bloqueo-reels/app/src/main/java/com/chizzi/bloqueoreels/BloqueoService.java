@@ -15,11 +15,17 @@ public class BloqueoService extends AccessibilityService {
     /** Tiempo para que termine la animación de salida; si no, un segundo "atrás" cerraría el feed. */
     private static final long ESPERA_TRAS_BLOQUEO_MS = 900;
     private static final int MAX_ATRAS = 2;
+    /** Con algo tapado se revisa seguido, aun sin eventos: al salir de la app no llega ninguno. */
+    private static final long REPASO_TAPADO_MS = 250;
+    private static final long MIN_ENTRE_TAPADAS_MS = 50;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable revisar = this::revisar;
+    private final Runnable tapar = this::tapar;
     private final ContadorScroll scroll = new ContadorScroll();
     AvisoPausa aviso;
+    Tapador tapador;
+    private long proximaTapada;
     private Ajustes ajustes;
     private boolean pendiente;
     private long proximaRevision;
@@ -28,6 +34,7 @@ public class BloqueoService extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         ajustes = new Ajustes(this);
+        tapador = new Tapador(this);
         // Al cerrar no se reinicia la cuenta: si vuelve enseguida, el aviso aparece de nuevo.
         aviso = new AvisoPausa(this,
                 () -> {
@@ -46,6 +53,28 @@ public class BloqueoService extends AccessibilityService {
         if (ajustes == null || app == null) return;
         if (evento.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED) contarScroll(app);
         programar();
+        if (app.tapaFeed && ajustes.tapaFeed()) programarTapada(0);
+    }
+
+    private void programarTapada(long espera) {
+        handler.removeCallbacks(tapar);
+        handler.postAtTime(tapar, Math.max(proximaTapada, SystemClock.uptimeMillis() + espera));
+    }
+
+    private void tapar() {
+        long inicio = SystemClock.uptimeMillis();
+        AccessibilityNodeInfo raiz = getRootInActiveWindow();
+        Reglas.App app = raiz == null ? null : Reglas.deApp(raiz.getPackageName());
+        if (app == null || !app.tapaFeed || !ajustes.tapaFeed() || !ajustes.bloquea(app)
+                || ajustes.diagnostico() || aviso.visible() || Detector.hayReels(raiz, app)) {
+            tapador.quitar();
+            return;
+        }
+        tapador.tapar(ReelsDelFeed.buscar(raiz, Estilo.dp(this, 80)));
+        // Si leer la pantalla tarda, se lee menos seguido para no trabar el celular.
+        long fin = SystemClock.uptimeMillis();
+        proximaTapada = fin + Math.max(MIN_ENTRE_TAPADAS_MS, fin - inicio);
+        if (tapador.visible()) programarTapada(REPASO_TAPADO_MS);
     }
 
     private void contarScroll(Reglas.App app) {
@@ -55,6 +84,7 @@ public class BloqueoService extends AccessibilityService {
         // El evento puede llegar tarde, con la app ya cerrada.
         AccessibilityNodeInfo raiz = getRootInActiveWindow();
         if (raiz != null && Reglas.deApp(raiz.getPackageName()) == app) {
+            tapador.quitar();
             aviso.mostrar(app, minutos);
         }
     }
@@ -109,7 +139,9 @@ public class BloqueoService extends AccessibilityService {
     @Override
     public void onDestroy() {
         handler.removeCallbacks(revisar);
+        handler.removeCallbacks(tapar);
         if (aviso != null) aviso.ocultar();
+        if (tapador != null) tapador.quitar();
         super.onDestroy();
     }
 }
