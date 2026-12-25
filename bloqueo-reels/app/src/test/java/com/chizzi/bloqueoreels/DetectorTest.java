@@ -114,6 +114,27 @@ public class DetectorTest {
         }
     }
 
+    /** Medidas tomadas del diagnóstico de un celular real. */
+    @Test public void tapaElVideoDelFeedDeInstagram() {
+        AccessibilityNodeInfo raiz = nodo(IG, null, new Rect(0, 0, 1080, 2340));
+        AccessibilityNodeInfo lista = nodo(IG, null, new Rect(0, 0, 1080, 2340));
+        lista.setViewIdResourceName("android:id/list");
+        AccessibilityNodeInfo video = nodo(IG, "video_container", new Rect(0, 0, 1080, 1813));
+        shadowOf(video).addChild(nodo(IG, "video_container", new Rect(0, 0, 1080, 1802)));
+        shadowOf(lista).addChild(video);
+        shadowOf(lista).addChild(nodo(IG, "row_feed_photo_imageview", new Rect(0, 1900, 1080, 2100)));
+        shadowOf(raiz).addChild(lista);
+        shadowOf(raiz).addChild(nodo(IG, "tab_bar", new Rect(0, 2103, 1080, 2340)));
+        shadowOf(raiz).addChild(nodo(IG, "action_bar_LinearLayout", new Rect(0, 0, 1080, 271)));
+        assertEquals(List.of(new Rect(0, 271, 1080, 1813)), ReelsDelFeed.buscar(raiz, 240));
+    }
+
+    @Test public void noTapaVideosDeInstagramFueraDelFeed() {
+        AccessibilityNodeInfo raiz = nodo(IG, null, PANTALLA);
+        shadowOf(raiz).addChild(nodo(IG, "video_container", PANTALLA));
+        assertEquals(List.of(), ReelsDelFeed.buscar(raiz, 240));
+    }
+
     @Test public void laPantallaPrincipalAbre() {
         Robolectric.buildActivity(MainActivity.class, new Intent()).setup();
     }

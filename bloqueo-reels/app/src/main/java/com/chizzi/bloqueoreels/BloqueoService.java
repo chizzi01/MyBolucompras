@@ -1,6 +1,7 @@
 package com.chizzi.bloqueoreels;
 
 import android.accessibilityservice.AccessibilityService;
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -22,6 +23,11 @@ public class BloqueoService extends AccessibilityService {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable revisar = this::revisar;
     private final Runnable tapar = this::tapar;
+    private final Runnable actualizarEstado = this::actualizarEstado;
+    // Android guarda una referencia débil: tiene que ser un campo.
+    private final SharedPreferences.OnSharedPreferenceChangeListener alCambiar = (p, clave) -> {
+        if ("apagado_hasta".equals(clave) || "diagnostico".equals(clave)) actualizarEstado();
+    };
     private final ContadorScroll scroll = new ContadorScroll();
     AvisoPausa aviso;
     Tapador tapador;
@@ -35,6 +41,8 @@ public class BloqueoService extends AccessibilityService {
     protected void onServiceConnected() {
         ajustes = new Ajustes(this);
         tapador = new Tapador(this);
+        ajustes.prefs.registerOnSharedPreferenceChangeListener(alCambiar);
+        actualizarEstado();
         // Al cerrar no se reinicia la cuenta: si vuelve enseguida, el aviso aparece de nuevo.
         aviso = new AvisoPausa(this,
                 () -> {
@@ -45,6 +53,21 @@ public class BloqueoService extends AccessibilityService {
                     aviso.ocultar();
                     scroll.reiniciar();
                 });
+    }
+
+    /** Al apagarlo por un rato y al volver: avisa, y si ya hay reels en pantalla los bloquea. */
+    private void actualizarEstado() {
+        handler.removeCallbacks(actualizarEstado);
+        Notificacion.mostrar(this, ajustes);
+        long resta = ajustes.restaApagado();
+        if (resta > 0) {
+            handler.postDelayed(actualizarEstado, resta);
+            aviso.ocultar();
+            tapador.quitar();
+        } else {
+            programar();
+            programarTapada(0);
+        }
     }
 
     @Override
@@ -66,7 +89,7 @@ public class BloqueoService extends AccessibilityService {
         AccessibilityNodeInfo raiz = getRootInActiveWindow();
         Reglas.App app = raiz == null ? null : Reglas.deApp(raiz.getPackageName());
         if (app == null || !app.tapaFeed || !ajustes.tapaFeed() || !ajustes.bloquea(app)
-                || ajustes.diagnostico() || aviso.visible() || Detector.hayReels(raiz, app)) {
+                || ajustes.diagnostico() || ajustes.restaApagado() > 0 || aviso.visible() || Detector.hayReels(raiz, app)) {
             tapador.quitar();
             return;
         }
@@ -78,7 +101,8 @@ public class BloqueoService extends AccessibilityService {
     }
 
     private void contarScroll(Reglas.App app) {
-        if (aviso.visible() || !ajustes.pausa() || ajustes.diagnostico()) return;
+        if (aviso.visible() || !ajustes.pausa() || ajustes.diagnostico()
+                || ajustes.restaApagado() > 0) return;
         int minutos = ajustes.minutosPausa();
         if (scroll.registrar(SystemClock.elapsedRealtime()) < minutos * 60_000L) return;
         // El evento puede llegar tarde, con la app ya cerrada.
@@ -111,7 +135,8 @@ public class BloqueoService extends AccessibilityService {
             Ajustes.ultimaPantalla = Detector.describir(raiz);
             return;
         }
-        if (!ajustes.bloquea(app) || !Detector.hayReels(raiz, app)) {
+        if (ajustes.restaApagado() > 0 || !ajustes.bloquea(app)
+                || !Detector.hayReels(raiz, app)) {
             intentos = 0;
             return;
         }
@@ -140,6 +165,11 @@ public class BloqueoService extends AccessibilityService {
     public void onDestroy() {
         handler.removeCallbacks(revisar);
         handler.removeCallbacks(tapar);
+        handler.removeCallbacks(actualizarEstado);
+        if (ajustes != null) {
+            ajustes.prefs.unregisterOnSharedPreferenceChangeListener(alCambiar);
+        }
+        Notificacion.quitar(this);
         if (aviso != null) aviso.ocultar();
         if (tapador != null) tapador.quitar();
         super.onDestroy();

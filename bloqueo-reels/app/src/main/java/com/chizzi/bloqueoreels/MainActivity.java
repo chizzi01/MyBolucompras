@@ -1,12 +1,18 @@
 package com.chizzi.bloqueoreels;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.text.SpannableString;
+import android.text.format.DateUtils;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.view.Gravity;
@@ -21,6 +27,7 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
 
     private static final int[] MINUTOS = {1, 5, 10, 15, 20, 30, 45, 60};
+    private static final int[] APAGADO = {5, 15, 30, Ajustes.MAX_MINUTOS_APAGADO};
     private static final int POR_FILA = 4;
 
     private Ajustes ajustes;
@@ -30,6 +37,12 @@ public class MainActivity extends Activity {
     private View opcionesMinutos;
     private final TextView[] fichas = new TextView[MINUTOS.length];
     private Button compartir;
+    private View tarjetaApagar;
+    private Button apagar;
+    private View opcionesApagado;
+    private boolean eligiendoApagado;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable reloj = this::actualizar;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -54,6 +67,8 @@ public class MainActivity extends Activity {
 
         activacion = tarjetaActivacion();
         raiz.addView(activacion, Estilo.ancho(this, 24));
+        tarjetaApagar = seccionApagar();
+        raiz.addView(tarjetaApagar, Estilo.ancho(this, 16));
         raiz.addView(tarjetaApps(), Estilo.ancho(this, 24));
         raiz.addView(tarjetaPausa(), Estilo.ancho(this, 16));
         raiz.addView(tarjetaDiagnostico(), Estilo.ancho(this, 16));
@@ -63,6 +78,57 @@ public class MainActivity extends Activity {
         scroll.setVerticalScrollBarEnabled(false);
         scroll.addView(raiz);
         setContentView(scroll);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 0);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int codigo, String[] permisos, int[] resultados) {
+        super.onRequestPermissionsResult(codigo, permisos, resultados);
+        if (servicioActivo()) Notificacion.mostrar(this, ajustes);
+    }
+
+    private View seccionApagar() {
+        LinearLayout t = Estilo.columna(this);
+        apagar = Estilo.boton(this, "", false, v -> {
+            if (ajustes.restaApagado() > 0) ajustes.reactivar();
+            else eligiendoApagado = !eligiendoApagado;
+            actualizar();
+        });
+        t.addView(apagar, Estilo.ancho(this, 0));
+
+        LinearLayout opciones = Estilo.tarjeta(this);
+        opciones.addView(Estilo.texto(this, "¿Por cuántos minutos? Después se activa solo.",
+                15, Estilo.TENUE));
+        LinearLayout fila = new LinearLayout(this);
+        opciones.addView(fila, Estilo.ancho(this, 12));
+        for (int minutos : APAGADO) {
+            agregarFicha(fila, minutos, () -> {
+                ajustes.apagarPor(minutos);
+                eligiendoApagado = false;
+                actualizar();
+            });
+        }
+        opcionesApagado = opciones;
+        t.addView(opciones, Estilo.ancho(this, 10));
+        return t;
+    }
+
+    private Button agregarFicha(LinearLayout fila, int minutos, Runnable accion) {
+        Button f = Estilo.boton(this, String.valueOf(minutos), false, v -> accion.run());
+        f.setContentDescription(minutos + " minutos");
+        f.setMinHeight(Estilo.dp(this, 48));
+        f.setMinimumWidth(0);
+        Estilo.pintar(f, Estilo.FONDO, Estilo.BORDE, Estilo.TEXTO, 16);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        if (fila.getChildCount() > 0) p.leftMargin = Estilo.dp(this, 8);
+        fila.addView(f, p);
+        return f;
     }
 
     private View tarjetaActivacion() {
@@ -117,18 +183,10 @@ public class MainActivity extends Activity {
                 opciones.addView(fila, Estilo.ancho(this, 8));
             }
             int valor = MINUTOS[i];
-            Button f = Estilo.boton(this, String.valueOf(valor), false, v -> {
+            fichas[i] = agregarFicha(fila, valor, () -> {
                 ajustes.setMinutosPausa(valor);
                 actualizar();
             });
-            f.setContentDescription(valor + " minutos");
-            f.setMinHeight(Estilo.dp(this, 48));
-            f.setMinimumWidth(0);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-            if (i % POR_FILA > 0) p.leftMargin = Estilo.dp(this, 8);
-            fila.addView(f, p);
-            fichas[i] = f;
         }
         opcionesMinutos = opciones;
         t.addView(opciones);
@@ -159,19 +217,36 @@ public class MainActivity extends Activity {
         actualizar();
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        handler.removeCallbacks(reloj);
+    }
+
     private void actualizar() {
+        handler.removeCallbacks(reloj);
         boolean activo = servicioActivo();
         boolean diagnostico = ajustes.diagnostico();
-        int color = !activo ? Estilo.CORAL : diagnostico ? Estilo.AMBAR : Estilo.LIMA;
+        long resta = ajustes.restaApagado();
+        boolean apagado = activo && resta > 0;
+        if (apagado) handler.postDelayed(reloj, (resta - 1) % 1000 + 1);
+        int color = !activo ? Estilo.CORAL : diagnostico || apagado ? Estilo.AMBAR : Estilo.LIMA;
 
         int hoy = ajustes.bloqueosHoy();
         anillo.textos(String.valueOf(hoy), hoy == 1 ? "bloqueo hoy" : "bloqueos hoy");
-        anillo.colores(!activo || diagnostico ? color : Estilo.CIAN,
+        anillo.colores(!activo || diagnostico || apagado ? color : Estilo.CIAN,
                 !activo ? Estilo.AMBAR : color);
-        anillo.girar(activo);
+        anillo.girar(activo && !apagado);
         estado.setText(!activo ? "Desactivado"
-                : diagnostico ? "En diagnóstico, no bloquea" : "Protección activa");
+                : diagnostico ? "En diagnóstico, no bloquea"
+                : apagado ? "Desactivado, vuelve en " + DateUtils.formatElapsedTime(
+                        (resta + 999) / 1000)
+                : "Protección activa");
         Estilo.pintar(estado, Estilo.TARJETA, color, color, 24);
+        tarjetaApagar.setVisibility(activo && !diagnostico ? View.VISIBLE : View.GONE);
+        apagar.setText(apagado ? "Activar ahora"
+                : eligiendoApagado ? "Cancelar" : "Desactivar el bloqueo");
+        opcionesApagado.setVisibility(!apagado && eligiendoApagado ? View.VISIBLE : View.GONE);
         activacion.setVisibility(activo ? View.GONE : View.VISIBLE);
 
         for (int i = 0; i < MINUTOS.length; i++) {

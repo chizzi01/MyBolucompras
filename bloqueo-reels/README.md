@@ -16,8 +16,13 @@ alcanza va al inicio del celular. No tiene permiso de Internet.
 ## Tapar los reels del feed (opcional, apagado de fábrica)
 
 Dibuja un panel "Reel oculto" sobre los reels y Shorts mezclados en el feed de Instagram, Facebook y
-YouTube. Los reconoce por la descripción para lectores de pantalla (`ReelsDelFeed.java`), en español
-e inglés. Los toques pasan de largo, así se puede seguir scrolleando.
+YouTube. En Instagram los reconoce por id y en todas por la descripción para lectores de pantalla, en
+español e inglés (`ReelsDelFeed.java`). Los toques pasan de largo, así se puede seguir scrolleando.
+
+## Desactivar por un rato
+
+**Desactivar el bloqueo** lo apaga entero (reels, feed y aviso de scroll) por 5, 15, 30 o 60 minutos y
+después vuelve solo. Una notificación fija muestra si está activo o a qué hora vuelve.
 
 ## Pausa por scrollear mucho
 

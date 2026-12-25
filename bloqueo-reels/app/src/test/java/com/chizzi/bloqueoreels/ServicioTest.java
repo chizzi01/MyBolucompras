@@ -6,8 +6,11 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.accessibilityservice.AccessibilityService;
+import android.app.Notification;
+import android.app.NotificationManager;
 import android.graphics.Rect;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
@@ -84,6 +87,7 @@ public class ServicioTest {
     private Falso s;
 
     @Before public void crear() {
+        Ajustes.hora = () -> 1_800_000_000_000L + SystemClock.elapsedRealtime();
         s = org.robolectric.Robolectric.setupService(Falso.class);
         s.onServiceConnected();
     }
@@ -185,6 +189,40 @@ public class ServicioTest {
         s.paquete = "launcher";
         pasar(1);
         assertFalse(s.tapador.visible());
+    }
+
+    @Test public void notificaMientrasEstaActivo() {
+        NotificationManager nm = s.getSystemService(NotificationManager.class);
+        Notification n = shadowOf(nm).getNotification(Notificacion.ID);
+        assertEquals("Bloqueo de reels activo", n.extras.getString(Notification.EXTRA_TITLE));
+        s.onDestroy();
+        assertEquals(0, shadowOf(nm).size());
+    }
+
+    private String titulo() {
+        return shadowOf(s.getSystemService(NotificationManager.class))
+                .getNotification(Notificacion.ID).extras.getString(Notification.EXTRA_TITLE);
+    }
+
+    @Test public void apagadoPorUnRatoVuelveSoloYBloqueaLoQueEsteEnPantalla() {
+        new Ajustes(s).apagarPor(5);
+        evento();
+        assertEquals("Bloqueo desactivado", titulo());
+        pasar(280);
+        assertEquals(List.of(), s.acciones);
+        // Sin ningún evento nuevo de la app.
+        pasar(20);
+        assertEquals("Bloqueo de reels activo", titulo());
+        assertEquals(List.of(ATRAS), s.acciones);
+    }
+
+    @Test public void sePuedeReactivarAntes() {
+        new Ajustes(s).apagarPor(60);
+        evento();
+        new Ajustes(s).reactivar();
+        pasar(1);
+        assertEquals("Bloqueo de reels activo", titulo());
+        assertEquals(List.of(ATRAS), s.acciones);
     }
 
     @Test public void vuelveAlFeedConUnSoloAtras() {

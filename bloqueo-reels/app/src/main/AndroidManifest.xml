@@ -2,6 +2,8 @@
 
     <!-- Sin permiso de INTERNET a propósito: nada de lo que ve el servicio puede salir del celular. -->
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
