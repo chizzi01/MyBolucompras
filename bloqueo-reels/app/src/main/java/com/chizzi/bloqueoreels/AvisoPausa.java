@@ -1,17 +1,19 @@
 package com.chizzi.bloqueoreels;
 
 import android.accessibilityservice.AccessibilityService;
-import android.content.res.ColorStateList;
 import android.graphics.PixelFormat;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.ContextThemeWrapper;
 import android.view.Gravity;
+import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 /** Aviso que tapa la app: cerrarla, o esperar para seguir. */
@@ -27,8 +29,10 @@ final class AvisoPausa {
 
     private Reglas.App app;
     private int restan;
+    private long fin;
     /** null cuando no se está mostrando. */
-    LinearLayout vista;
+    View vista;
+    private Anillo anillo;
     Button cerrar;
     Button seguir;
 
@@ -46,23 +50,36 @@ final class AvisoPausa {
         if (visible()) return;
         this.app = app;
         restan = ESPERA_S;
+        fin = SystemClock.uptimeMillis() + ESPERA_S * 1000L;
 
         ContextThemeWrapper c = new ContextThemeWrapper(servicio, R.style.AppTheme);
-        int m = Math.round(32 * c.getResources().getDisplayMetrics().density);
-        vista = new LinearLayout(c);
-        vista.setOrientation(LinearLayout.VERTICAL);
-        vista.setGravity(Gravity.CENTER);
-        vista.setPadding(m, m, m, m);
-        vista.setBackgroundColor(0xFF1F2A44);
+        LinearLayout col = Estilo.columna(c);
+        col.setGravity(Gravity.CENTER);
+        int m = Estilo.dp(c, 28);
+        col.setPadding(m, m, m, m);
 
-        vista.addView(texto(c, "Pará un poco", 30, 0));
-        vista.addView(texto(c, "Llevás " + minutos + " minutos scrolleando. Cerrá la aplicación "
-                + "o esperá " + ESPERA_S + " segundos para continuar.", 18, m));
-        cerrar = boton(c, "Cerrar la aplicación", alCerrar);
-        vista.addView(cerrar);
-        seguir = boton(c, "", alSeguir);
-        seguir.setEnabled(false);
-        vista.addView(seguir);
+        anillo = new Anillo(c);
+        int lado = Estilo.dp(c, 260);
+        col.addView(anillo, new LinearLayout.LayoutParams(lado, lado));
+        TextView titulo = Estilo.titulo(c, "Pará un poco", 30);
+        titulo.setGravity(Gravity.CENTER);
+        col.addView(titulo, Estilo.ancho(c, 20));
+        TextView detalle = Estilo.texto(c, "Llevás " + minutos + " min scrolleando. Cerrá la "
+                + "aplicación o esperá " + ESPERA_S + " segundos para continuar.",
+                17, Estilo.TENUE);
+        detalle.setGravity(Gravity.CENTER);
+        col.addView(detalle, Estilo.ancho(c, 10));
+        cerrar = Estilo.boton(c, "Cerrar la aplicación", true, v -> alCerrar.run());
+        col.addView(cerrar, Estilo.ancho(c, 32));
+        seguir = Estilo.boton(c, "Seguir scrolleando", false, v -> alSeguir.run());
+        col.addView(seguir, Estilo.ancho(c, 12));
+
+        // Con scroll, para que en horizontal los botones queden siempre al alcance.
+        ScrollView scroll = new ScrollView(c);
+        scroll.setBackgroundColor(Estilo.FONDO);
+        scroll.setFillViewport(true);
+        scroll.addView(col);
+        vista = scroll;
         actualizar();
 
         // Sin foco: "atrás" e "inicio" siguen funcionando y nunca se queda trabado el celular.
@@ -73,7 +90,7 @@ final class AvisoPausa {
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.OPAQUE);
         servicio.getSystemService(WindowManager.class).addView(vista, lp);
-        handler.postDelayed(segundo, 1000);
+        programarSegundo();
     }
 
     void ocultar() {
@@ -88,15 +105,26 @@ final class AvisoPausa {
             ocultar();
             return;
         }
-        if (restan > 0) restan--;
+        long falta = fin - SystemClock.uptimeMillis();
+        restan = (int) Math.max(0, (falta + 999) / 1000);
         actualizar();
-        handler.postDelayed(segundo, 1000);
+        programarSegundo();
+    }
+
+    /** Alineado con el final, para que la cuenta no se atrase. */
+    private void programarSegundo() {
+        long ahora = SystemClock.uptimeMillis();
+        handler.postAtTime(segundo, ahora + 1000 - Math.floorMod(ahora - fin, 1000L));
     }
 
     private void actualizar() {
-        seguir.setEnabled(restan == 0);
-        pintar(seguir, restan == 0);
-        seguir.setText(restan == 0 ? "Seguir scrolleando" : "Seguir en " + restan + " s");
+        boolean listo = restan == 0;
+        anillo.textos(String.valueOf(restan), listo ? "ya podés seguir" : "segundos");
+        anillo.colores(listo ? Estilo.CIAN : Estilo.CORAL, listo ? Estilo.LIMA : Estilo.AMBAR);
+        anillo.progreso(1 - restan / (float) ESPERA_S);
+        seguir.setEnabled(listo);
+        Estilo.pintar(seguir, Estilo.TARJETA, listo ? Estilo.LIMA : Estilo.BORDE,
+                listo ? Estilo.LIMA : Estilo.TENUE, 18);
     }
 
     /** El aviso queda por encima de todo: hay que sacarlo si abajo ya hay otra app. */
@@ -110,33 +138,5 @@ final class AvisoPausa {
             hayOtra = true;
         }
         return hayOtra;
-    }
-
-    private static TextView texto(ContextThemeWrapper c, String t, int sp, int abajo) {
-        TextView v = new TextView(c);
-        v.setText(t);
-        v.setTextSize(sp);
-        v.setTextColor(0xFFFFFFFF);
-        v.setGravity(Gravity.CENTER);
-        v.setPadding(0, 0, 0, Math.max(abajo, 24));
-        return v;
-    }
-
-    private static Button boton(ContextThemeWrapper c, String t, Runnable accion) {
-        Button b = new Button(c);
-        b.setText(t);
-        b.setAllCaps(false);
-        b.setTextSize(18);
-        b.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        pintar(b, true);
-        b.setOnClickListener(v -> accion.run());
-        return b;
-    }
-
-    /** Colores fijos: el fondo es siempre oscuro, sin importar el tema del celular. */
-    private static void pintar(Button b, boolean activo) {
-        b.setBackgroundTintList(ColorStateList.valueOf(activo ? 0xFFFFFFFF : 0xFF33405F));
-        b.setTextColor(activo ? 0xFF1F2A44 : 0xFFC5CCDD);
     }
 }

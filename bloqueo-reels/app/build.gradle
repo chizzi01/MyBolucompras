@@ -8,8 +8,8 @@ android {
         applicationId 'com.chizzi.bloqueoreels'
         minSdk 29
         targetSdk 34
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
     }
     buildTypes {
         // App de uso personal, sin tienda: alcanza con la clave de debug de quien compila.
