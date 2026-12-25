@@ -34,6 +34,22 @@ final class Ajustes {
         if (!valor) ultimaPantalla = null;
     }
 
+    boolean pausa() {
+        return prefs.getBoolean("pausa", true);
+    }
+
+    void setPausa(boolean valor) {
+        prefs.edit().putBoolean("pausa", valor).apply();
+    }
+
+    int minutosPausa() {
+        return prefs.getInt("minutos_pausa", 10);
+    }
+
+    void setMinutosPausa(int valor) {
+        prefs.edit().putInt("minutos_pausa", valor).apply();
+    }
+
     int bloqueosHoy() {
         return LocalDate.now().toString().equals(prefs.getString("dia", null))
                 ? prefs.getInt("cuenta", 0) : 0;

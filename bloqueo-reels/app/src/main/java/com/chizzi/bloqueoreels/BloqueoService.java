@@ -18,6 +18,8 @@ public class BloqueoService extends AccessibilityService {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable revisar = this::revisar;
+    private final ContadorScroll scroll = new ContadorScroll();
+    AvisoPausa aviso;
     private Ajustes ajustes;
     private boolean pendiente;
     private long proximaRevision;
@@ -26,11 +28,35 @@ public class BloqueoService extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         ajustes = new Ajustes(this);
+        // Al cerrar no se reinicia la cuenta: si vuelve enseguida, el aviso aparece de nuevo.
+        aviso = new AvisoPausa(this,
+                () -> {
+                    aviso.ocultar();
+                    ejecutar(GLOBAL_ACTION_HOME);
+                },
+                () -> {
+                    aviso.ocultar();
+                    scroll.reiniciar();
+                });
     }
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent evento) {
-        if (ajustes != null && Reglas.deApp(evento.getPackageName()) != null) programar();
+        Reglas.App app = Reglas.deApp(evento.getPackageName());
+        if (ajustes == null || app == null) return;
+        if (evento.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED) contarScroll(app);
+        programar();
+    }
+
+    private void contarScroll(Reglas.App app) {
+        if (aviso.visible() || !ajustes.pausa() || ajustes.diagnostico()) return;
+        int minutos = ajustes.minutosPausa();
+        if (scroll.registrar(SystemClock.elapsedRealtime()) < minutos * 60_000L) return;
+        // El evento puede llegar tarde, con la app ya cerrada.
+        AccessibilityNodeInfo raiz = getRootInActiveWindow();
+        if (raiz != null && Reglas.deApp(raiz.getPackageName()) == app) {
+            aviso.mostrar(app, minutos);
+        }
     }
 
     private void programar() {
@@ -83,6 +109,7 @@ public class BloqueoService extends AccessibilityService {
     @Override
     public void onDestroy() {
         handler.removeCallbacks(revisar);
+        if (aviso != null) aviso.ocultar();
         super.onDestroy();
     }
 }

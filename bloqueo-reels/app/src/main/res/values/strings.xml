@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">Chau Reels</string>
-    <string name="servicio_descripcion">Detecta cuándo se abre la pantalla de reels o videos cortos en Instagram, YouTube, Facebook, Snapchat, TikTok y Kwai, y te saca de ahí. No mira otras apps y no tiene acceso a Internet.</string>
+    <string name="servicio_descripcion">Detecta cuándo se abre la pantalla de reels o videos cortos en Instagram, YouTube, Facebook, Snapchat, TikTok y Kwai, y te saca de ahí. También te avisa cuando llevás mucho tiempo scrolleando en esas apps. No mira otras apps y no tiene acceso a Internet.</string>
 </resources>

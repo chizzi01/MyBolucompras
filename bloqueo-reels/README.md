@@ -13,6 +13,12 @@ App Android (10 o más nuevo) personal que te saca de los reels y te deja usar e
 Es un servicio de accesibilidad: cuando ve la pantalla de reels aprieta "atrás", y si eso no
 alcanza va al inicio del celular. No tiene permiso de Internet.
 
+## Pausa por scrollear mucho
+
+Tras 10 minutos de scroll en esas apps (se puede elegir entre 1 y 60) aparece un aviso que tapa la
+pantalla: cerrar la aplicación o esperar 30 segundos para continuar. El tiempo se suma entre apps y
+vuelve a cero tras esperar los 30 segundos o pasar 5 minutos sin scrollear.
+
 ## Instalar
 
 1. Pasar el APK al celular, abrirlo y aceptar "instalar apps desconocidas".

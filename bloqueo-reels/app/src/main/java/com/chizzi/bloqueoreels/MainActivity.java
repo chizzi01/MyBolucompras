@@ -1,6 +1,7 @@
 package com.chizzi.bloqueoreels;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.net.Uri;
@@ -16,7 +17,10 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
+    private static final int[] MINUTOS = {1, 5, 10, 15, 20, 30, 45, 60};
+
     private Ajustes ajustes;
+    private Button minutos;
     private TextView estado;
     private TextView contador;
     private LinearLayout activacion;
@@ -57,6 +61,17 @@ public class MainActivity extends Activity {
                     valor -> ajustes.setBloquea(app, valor)));
         }
 
+        raiz.addView(texto("Pausa por scrollear mucho", 20));
+        raiz.addView(texto("Te frena con un aviso: cerrás la aplicación o esperás "
+                + AvisoPausa.ESPERA_S + " segundos para continuar. Se reinicia si pasás 5 minutos "
+                + "sin scrollear.", 14));
+        raiz.addView(interruptor("Avisarme", ajustes.pausa(), valor -> {
+            ajustes.setPausa(valor);
+            actualizar();
+        }));
+        minutos = boton("", v -> elegirMinutos());
+        raiz.addView(minutos);
+
         raiz.addView(texto("Si algo no se bloquea", 20));
         raiz.addView(texto("Activá el diagnóstico, abrí la pantalla de reels que no se bloquea, "
                 + "esperá unos segundos, volvé acá y compartí el resultado. Mientras está activo "
@@ -88,7 +103,26 @@ public class MainActivity extends Activity {
                 : ajustes.diagnostico() ? 0xFFB26A00 : 0xFF1E8E3E);
         activacion.setVisibility(activo ? View.GONE : View.VISIBLE);
         contador.setText("Bloqueos hoy: " + ajustes.bloqueosHoy());
+        minutos.setText("Avisar después de " + ajustes.minutosPausa() + " min");
+        minutos.setVisibility(ajustes.pausa() ? View.VISIBLE : View.GONE);
         compartir.setVisibility(ajustes.diagnostico() ? View.VISIBLE : View.GONE);
+    }
+
+    private void elegirMinutos() {
+        String[] opciones = new String[MINUTOS.length];
+        int actual = -1;
+        for (int i = 0; i < MINUTOS.length; i++) {
+            opciones[i] = MINUTOS[i] + " min";
+            if (MINUTOS[i] == ajustes.minutosPausa()) actual = i;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Avisar después de")
+                .setSingleChoiceItems(opciones, actual, (dialogo, i) -> {
+                    ajustes.setMinutosPausa(MINUTOS[i]);
+                    actualizar();
+                    dialogo.dismiss();
+                })
+                .show();
     }
 
     private boolean servicioActivo() {
