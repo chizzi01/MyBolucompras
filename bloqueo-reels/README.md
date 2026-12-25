@@ -1,0 +1,36 @@
+# Chau Reels
+
+App Android (10 o más nuevo) personal que te saca de los reels y te deja usar el resto de cada app.
+
+| App | Qué bloquea | Cómo lo detecta |
+|---|---|---|
+| Instagram | Reels | id del reproductor |
+| YouTube | Shorts | id del reproductor |
+| Snapchat | Spotlight | id / pestaña elegida |
+| Facebook | Pestaña Reels | pestaña elegida (Facebook oculta sus ids) |
+| TikTok, Kwai | Toda la app | paquete |
+
+Es un servicio de accesibilidad: cuando ve la pantalla de reels aprieta "atrás", y si eso no
+alcanza va al inicio del celular. No tiene permiso de Internet.
+
+## Instalar
+
+1. Pasar el APK al celular, abrirlo y aceptar "instalar apps desconocidas".
+2. Abrir **Chau Reels → Abrir Accesibilidad** y activar el servicio.
+3. Si aparece "Configuración restringida" (Android 13+): **Info de la app → ⋮ → Permitir
+   configuración restringida**, y repetir el paso 2.
+4. Recomendado: en Ajustes → Apps → Chau Reels → Batería, elegir "Sin restricciones".
+
+## Compilar
+
+Con el SDK de Android (plataforma 35) y Gradle 8.11 o más nuevo:
+
+    gradle test assembleRelease
+
+El APK queda en `app/build/outputs/apk/release/app-release.apk`. Se firma con la clave de debug de
+la máquina: si se compila en otra, hay que desinstalar la versión anterior antes de instalar.
+
+## Si deja de bloquear
+
+Las apps cambian sus ids al actualizarse. Activar **Modo diagnóstico**, abrir los reels, volver y
+compartir la última pantalla; el id nuevo se agrega en `Reglas.java`.

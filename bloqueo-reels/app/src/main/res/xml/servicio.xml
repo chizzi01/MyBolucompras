@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- packageNames: Android sólo le avisa al servicio de estas apps. Mantener igual a Reglas.java. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagIncludeNotImportantViews"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/servicio_descripcion"
+    android:notificationTimeout="100"
+    android:packageNames="com.instagram.android,com.zhiliaoapp.musically,com.ss.android.ugc.trill,com.zhiliaoapp.musically.go,com.google.android.youtube,com.facebook.katana,com.snapchat.android,com.kwai.video"
+    android:settingsActivity="com.chizzi.bloqueoreels.MainActivity" />

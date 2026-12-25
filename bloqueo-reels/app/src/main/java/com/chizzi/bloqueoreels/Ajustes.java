@@ -1,0 +1,46 @@
+package com.chizzi.bloqueoreels;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import java.time.LocalDate;
+
+/** Preferencias y contador, compartidos entre la pantalla y el servicio. */
+final class Ajustes {
+
+    private final SharedPreferences prefs;
+
+    /** Última pantalla vista en modo diagnóstico. Sólo en memoria: no se guarda en disco. */
+    static volatile String ultimaPantalla;
+
+    Ajustes(Context c) {
+        prefs = c.getSharedPreferences("ajustes", Context.MODE_PRIVATE);
+    }
+
+    boolean bloquea(Reglas.App app) {
+        return prefs.getBoolean("app_" + app.clave, true);
+    }
+
+    void setBloquea(Reglas.App app, boolean valor) {
+        prefs.edit().putBoolean("app_" + app.clave, valor).apply();
+    }
+
+    boolean diagnostico() {
+        return prefs.getBoolean("diagnostico", false);
+    }
+
+    void setDiagnostico(boolean valor) {
+        prefs.edit().putBoolean("diagnostico", valor).apply();
+        if (!valor) ultimaPantalla = null;
+    }
+
+    int bloqueosHoy() {
+        return LocalDate.now().toString().equals(prefs.getString("dia", null))
+                ? prefs.getInt("cuenta", 0) : 0;
+    }
+
+    void sumarBloqueo() {
+        int n = bloqueosHoy() + 1;
+        prefs.edit().putString("dia", LocalDate.now().toString()).putInt("cuenta", n).apply();
+    }
+}
