@@ -2,6 +2,11 @@ package com.chizzi.bloqueoreels;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
+import android.app.KeyguardManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
@@ -47,6 +52,15 @@ public class BloqueoService extends AccessibilityService {
     private Map<String, AppElegida> apps = Map.of();
     private final Map<String, Control> controles = new HashMap<>();
     private long proximoControl;
+    /** App elegida que se está usando; null si no hay, o si está tapada por la barrera. */
+    private String enUso;
+    private long ultimaVista;
+    private final BroadcastReceiver alDesbloquear = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            programarControl(0);
+        }
+    };
     Tapador tapador;
     private long proximaTapada;
     private Ajustes ajustes;
@@ -78,6 +92,7 @@ public class BloqueoService extends AccessibilityService {
                 this::puzzleResuelto,
                 this::controlar);
         ajustes.prefs.registerOnSharedPreferenceChangeListener(alCambiar);
+        registerReceiver(alDesbloquear, new IntentFilter(Intent.ACTION_USER_PRESENT));
         leerApps();
         // Al final: usa todo lo de arriba.
         actualizarEstado();
@@ -115,6 +130,7 @@ public class BloqueoService extends AccessibilityService {
     private void leerApps() {
         apps = ajustes.apps();
         controles.keySet().retainAll(apps.keySet());
+        if (!apps.containsKey(enUso)) enUso = null;
         AccessibilityServiceInfo info = getServiceInfo();
         if (info != null) {
             Set<String> paquetes = new HashSet<>(apps.keySet());
@@ -142,13 +158,23 @@ public class BloqueoService extends AccessibilityService {
             barrera.ocultar();
             return;
         }
-        String paquete = elegidaEnPantalla();
-        if (paquete == null || !getSystemService(PowerManager.class).isInteractive()) return;
+        boolean pantallaEnUso = getSystemService(PowerManager.class).isInteractive()
+                && !getSystemService(KeyguardManager.class).isKeyguardLocked();
+        String paquete = pantallaEnUso ? elegidaEnPantalla() : null;
+        long uptime = SystemClock.uptimeMillis();
+        if (paquete == null) {
+            // Se sigue mirando un rato: un juego puede volver al frente sin mandar ningún evento.
+            if (enUso != null && uptime - ultimaVista <= Control.GRACIA_MS) programarControl(1000);
+            else enUso = null;
+            return;
+        }
+        ultimaVista = uptime;
 
         AppElegida app = apps.get(paquete);
         Control control = controles.computeIfAbsent(paquete, p -> new Control(this, p));
         long antes = control.resta(app);
         Control.Paso paso = control.avanzar(app, Ajustes.hora.getAsLong());
+        enUso = paso == Control.Paso.LIBRE ? paquete : null;
         if (paso == Control.Paso.LIBRE) {
             barrera.ocultar();
             if (app.minutos > 1 && antes > 60_000 && control.resta(app) <= 60_000) {
@@ -165,7 +191,11 @@ public class BloqueoService extends AccessibilityService {
                 paso, app, control);
     }
 
-    /** También la encuentra si tiene encima la barra de notificaciones o el teclado. */
+    /**
+     * También la encuentra si tiene encima la barra de notificaciones o el teclado. Si Android no
+     * informa qué hay en pantalla, vale la última que se estaba usando: sólo se da por cerrada
+     * cuando se ve otra app.
+     */
     private String elegidaEnPantalla() {
         if (apps.isEmpty()) return null;
         AccessibilityNodeInfo raiz = getRootInActiveWindow();
@@ -173,15 +203,17 @@ public class BloqueoService extends AccessibilityService {
                 && apps.containsKey(raiz.getPackageName().toString())) {
             return raiz.getPackageName().toString();
         }
+        boolean hayOtra = false;
         for (AccessibilityWindowInfo v : getWindows()) {
             if (v.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
             raiz = v.getRoot();
-            if (raiz != null && raiz.getPackageName() != null
-                    && apps.containsKey(raiz.getPackageName().toString())) {
+            if (raiz == null || raiz.getPackageName() == null) continue;
+            if (apps.containsKey(raiz.getPackageName().toString())) {
                 return raiz.getPackageName().toString();
             }
+            hayOtra = true;
         }
-        return null;
+        return hayOtra ? null : enUso;
     }
 
     private void puzzleResuelto(String paquete) {
@@ -291,7 +323,10 @@ public class BloqueoService extends AccessibilityService {
         if (aviso != null) aviso.ocultar();
         if (tapador != null) tapador.quitar();
         handler.removeCallbacks(controlar);
-        if (barrera != null) barrera.ocultar();
+        if (barrera != null) {
+            barrera.ocultar();
+            unregisterReceiver(alDesbloquear);
+        }
         super.onDestroy();
     }
 }

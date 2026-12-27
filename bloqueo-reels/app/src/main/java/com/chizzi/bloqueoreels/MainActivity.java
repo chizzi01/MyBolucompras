@@ -105,9 +105,12 @@ public class MainActivity extends Activity {
         opciones.addView(Estilo.texto(this, "¿Por cuántos minutos? Después se activa solo.",
                 15, Estilo.TENUE));
         opciones.addView(new Fichas(this, APAGADO, minutos -> {
-            ajustes.apagarPor(minutos);
-            eligiendoApagado = false;
-            actualizar();
+            Candado.pedir(this, "¿Seguro que querés desactivar el bloqueo por " + minutos
+                    + " minutos?", () -> {
+                ajustes.apagarPor(minutos);
+                eligiendoApagado = false;
+                actualizar();
+            });
         }), Estilo.ancho(this, 4));
         opcionesApagado = opciones;
         t.addView(opciones, Estilo.ancho(this, 10));
@@ -162,11 +165,13 @@ public class MainActivity extends Activity {
         LinearLayout t = Estilo.tarjeta(this);
         t.addView(Estilo.titulo(this, "Reels y videos cortos", 20));
         for (Reglas.App app : Reglas.APPS) {
-            t.addView(Estilo.interruptor(this, app.nombre, app.detalle, ajustes.bloquea(app),
+            t.addView(Candado.interruptor(this, app.nombre, app.detalle, ajustes.bloquea(app),
+                    false, "¿Seguro que querés dejar de bloquear " + app.nombre + "?",
                     valor -> ajustes.setBloquea(app, valor)), Estilo.ancho(this, 6));
         }
-        t.addView(Estilo.interruptor(this, "Tapar los reels del feed", "Cubre los reels y Shorts que aparecen "
+        t.addView(Candado.interruptor(this, "Tapar los reels del feed", "Cubre los reels y Shorts que aparecen "
                 + "entre las publicaciones de Instagram, Facebook y YouTube", ajustes.tapaFeed(),
+                false, "¿Seguro que querés ver los reels del feed?",
                 ajustes::setTapaFeed), Estilo.ancho(this, 6));
         return t;
     }
@@ -174,8 +179,9 @@ public class MainActivity extends Activity {
     private View tarjetaPausa() {
         LinearLayout t = Estilo.tarjeta(this);
         t.addView(Estilo.titulo(this, "Pausa por scrollear mucho", 20));
-        t.addView(Estilo.interruptor(this, "Avisarme", "Cerrás la app o esperás " + AvisoPausa.ESPERA_S
+        t.addView(Candado.interruptor(this, "Avisarme", "Cerrás la app o esperás " + AvisoPausa.ESPERA_S
                 + " segundos. Vuelve a cero tras 5 minutos sin scrollear.", ajustes.pausa(),
+                false, "¿Seguro que querés scrollear sin aviso?",
                 valor -> {
                     ajustes.setPausa(valor);
                     actualizar();
@@ -201,8 +207,9 @@ public class MainActivity extends Activity {
                 + "esperá unos segundos, volvé acá y compartí el resultado. Incluye fragmentos de "
                 + "la descripción de los videos, como el nombre de la cuenta.", 15, Estilo.TENUE),
                 Estilo.ancho(this, 8));
-        diagnosticoSwitch = Estilo.interruptor(this, "Modo diagnóstico", "Mientras está activo no se bloquea nada",
-                ajustes.diagnostico(), valor -> {
+        diagnosticoSwitch = Candado.interruptor(this, "Modo diagnóstico", "Mientras está activo no se bloquea nada",
+                ajustes.diagnostico(), true, "El diagnóstico apaga el bloqueo. ¿Seguro?",
+                valor -> {
                     ajustes.setDiagnostico(valor);
                     actualizar();
                 });

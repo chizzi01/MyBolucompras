@@ -87,10 +87,11 @@ public class ConfigAppActivity extends Activity {
         raiz.addView(alFinal, Estilo.ancho(this, 16));
 
         raiz.addView(Estilo.boton(this, "Listo", true, v -> finish()), Estilo.ancho(this, 24));
-        raiz.addView(Estilo.boton(this, "Dejar de controlar esta app", false, v -> {
-            ajustes.quitarApp(paquete);
-            finish();
-        }), Estilo.ancho(this, 10));
+        raiz.addView(Estilo.boton(this, "Dejar de controlar esta app", false,
+                v -> Candado.pedir(this, "¿Seguro que querés sacarle el límite?", () -> {
+                    ajustes.quitarApp(paquete);
+                    finish();
+                })), Estilo.ancho(this, 10));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);

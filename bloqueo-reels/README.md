@@ -30,7 +30,9 @@ español e inglés (`ReelsDelFeed.java`). Los toques pasan de largo, así se pue
 ## Desactivar por un rato
 
 **Desactivar el bloqueo** lo apaga entero (reels, feed y aviso de scroll) por 5, 15, 30 o 60 minutos y
-después vuelve solo. Una notificación fija muestra si está activo o a qué hora vuelve.
+después vuelve solo. Para desactivarlo hay que resolver un puzzle, igual que para apagar un interruptor,
+entrar en modo diagnóstico o sacarle el límite a una app (`Candado.java`).
+ Una notificación fija muestra si está activo o a qué hora vuelve.
 
 ## Pausa por scrollear mucho
 

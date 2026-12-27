@@ -23,6 +23,16 @@ abstract class Puzzle extends LinearLayout {
     private final Runnable alResolver;
     final TextView consigna;
 
+    private static final Random AZAR = new Random();
+    private static int ultimoTipo = -1;
+
+    /** Nunca el mismo tipo dos veces seguidas. */
+    static Puzzle alAzar(Context c, Runnable alResolver) {
+        ultimoTipo = ultimoTipo < 0 ? AZAR.nextInt(TIPOS)
+                : (ultimoTipo + 1 + AZAR.nextInt(TIPOS - 1)) % TIPOS;
+        return crear(c, ultimoTipo, AZAR, alResolver);
+    }
+
     static Puzzle crear(Context c, int tipo, Random azar, Runnable alResolver) {
         switch (tipo) {
             case 0: return new Cuentas(c, azar, alResolver);

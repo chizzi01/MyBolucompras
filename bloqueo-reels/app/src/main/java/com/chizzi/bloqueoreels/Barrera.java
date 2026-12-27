@@ -11,7 +11,6 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.util.Random;
 import java.util.function.Consumer;
 
 /** Tapa una app elegida: puzzle para entrar, espera, o listo por hoy. */
@@ -23,8 +22,6 @@ final class Barrera {
     private final Runnable alPasarUnSegundo;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable segundo = this::pasarSegundo;
-    private final Random azar = new Random();
-    private int ultimoTipo = -1;
 
     /** null cuando no se está mostrando. */
     View vista;
@@ -64,11 +61,7 @@ final class Barrera {
             titulo.setText(control.vencida ? "Se terminó tu tiempo en " + nombre
                     : "¿Seguro que querés entrar a " + nombre + "?");
             col.addView(titulo, Estilo.ancho(c, 0));
-            // Nunca el mismo dos veces seguidas.
-            int tipo = ultimoTipo < 0 ? azar.nextInt(Puzzle.TIPOS)
-                    : (ultimoTipo + 1 + azar.nextInt(Puzzle.TIPOS - 1)) % Puzzle.TIPOS;
-            ultimoTipo = tipo;
-            puzzle = Puzzle.crear(c, tipo, azar, () -> alResolver.accept(paquete));
+            puzzle = Puzzle.alAzar(c, () -> alResolver.accept(paquete));
             col.addView(puzzle, Estilo.ancho(c, 14));
         } else {
             anillo = new Anillo(c);

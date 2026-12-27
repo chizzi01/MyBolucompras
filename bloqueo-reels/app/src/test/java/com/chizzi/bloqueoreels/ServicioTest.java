@@ -39,10 +39,13 @@ public class ServicioTest {
         boolean reels = true;
         boolean atrasFunciona = true;
         String enElFeed;
+        /** Android a veces no informa qué hay en pantalla. */
+        boolean ciego;
         Rect lugar = new Rect(0, 400, 1080, 1700);
         final List<Integer> acciones = new ArrayList<>();
 
         @Override public AccessibilityNodeInfo getRootInActiveWindow() {
+            if (ciego) return null;
             AccessibilityNodeInfo raiz = AccessibilityNodeInfo.obtain();
             raiz.setPackageName(paquete);
             raiz.setBoundsInScreen(new Rect(0, 0, 1080, 2400));
@@ -255,6 +258,57 @@ public class ServicioTest {
         pasar(310);
         assertEquals(Control.Paso.PUZZLE, s.barrera.paso);
         assertEquals(List.of(), s.acciones);
+    }
+
+    /** Un juego casi no manda eventos: si se pierde de vista un momento, no hay que dejar de contar. */
+    @Test public void perderDeVistaLaAppNoPideOtroPuzzleAntesDeTiempo() {
+        AppElegida a = new AppElegida();
+        a.minutos = 10;
+        elegirJuego(a);
+        s.barrera.puzzle.resuelto();
+        pasar(60);
+        s.ciego = true;
+        pasar(3);
+        s.ciego = false;
+        pasar(240);
+        evento();
+        assertFalse(s.barrera.visible());
+        // Y el tiempo se siguió contando: a los 10 minutos sí la frena.
+        pasar(270);
+        assertFalse(s.barrera.visible());
+        pasar(30);
+        assertTrue(s.barrera.visible());
+    }
+
+    @Test public void volverAlJuegoSinEventosSigueContando() {
+        AppElegida a = new AppElegida();
+        a.minutos = 5;
+        elegirJuego(a);
+        s.barrera.puzzle.resuelto();
+        pasar(60);
+        s.paquete = "launcher";
+        pasar(60);
+        s.paquete = JUEGO;
+        pasar(230);
+        assertFalse(s.barrera.visible());
+        pasar(20);
+        assertTrue(s.barrera.visible());
+    }
+
+    @Test public void salirMasDeDosMinutosSiPideOtroPuzzle() {
+        elegirJuego(new AppElegida());
+        s.barrera.puzzle.resuelto();
+        pasar(30);
+        s.paquete = "launcher";
+        pasar(60);
+        s.paquete = JUEGO;
+        pasar(5);
+        assertFalse(s.barrera.visible());
+        s.paquete = "launcher";
+        pasar(180);
+        s.paquete = JUEGO;
+        evento();
+        assertTrue(s.barrera.visible());
     }
 
     @Test public void cerrarLaBarreraVaAlInicioYSalirLaSaca() {
