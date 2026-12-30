@@ -138,6 +138,27 @@ public class ServicioTest {
         assertEquals(List.of(), s.acciones);
     }
 
+    @Test public void enUnaRedConPuzzleSoloFrenanSusMinutos() {
+        s.reels = false;
+        new Ajustes(s).guardarApp(s.paquete, new AppElegida());
+        evento();
+        s.barrera.puzzle.resuelto();
+        scrollear(14 * 60);
+        assertFalse(s.aviso.visible());
+        assertFalse(s.barrera.visible());
+        scrollear(60);
+        assertFalse(s.aviso.visible());
+        assertTrue(s.barrera.visible());
+        // Al sacarle las reglas, el aviso vuelve y no arrastra lo scrolleado antes.
+        new Ajustes(s).quitarApp(s.paquete);
+        s.barrera.ocultar();
+        scrollear(590);
+        assertFalse(s.aviso.visible());
+        pasar(10);
+        scrollear(0);
+        assertTrue(s.aviso.visible());
+    }
+
     @Test public void cerrarVaAlInicioYSiVuelveEnseguidaAvisaDeNuevo() {
         scrollear(600);
         s.aviso.cerrar.performClick();

@@ -431,7 +431,8 @@ public class MainActivity extends Activity {
         });
         opciones.addView(fichas);
         opciones.addView(Estilo.texto(this, "La cuenta vuelve a cero si pasás 5 minutos sin "
-                + "scrollear.", 13, Estilo.TENUE), Estilo.ancho(this, 10));
+                + "scrollear. En las redes con puzzle o límite este aviso no aparece: ahí te "
+                + "frenan sus propios minutos.", 13, Estilo.TENUE), Estilo.ancho(this, 10));
         opcionesMinutos = opciones;
         t.addView(opciones);
         return t;

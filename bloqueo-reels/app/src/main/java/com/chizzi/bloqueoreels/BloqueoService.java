@@ -124,7 +124,9 @@ public class BloqueoService extends AccessibilityService {
         if (apps.containsKey(evento.getPackageName().toString())) programarControl(0);
         Reglas.App app = Reglas.deApp(evento.getPackageName());
         if (app == null) return;
-        if (evento.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED) contarScroll(app);
+        // Con minutos propios ya la frena el puzzle: el aviso sería una segunda interrupción.
+        if (evento.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED
+                && !apps.containsKey(evento.getPackageName().toString())) contarScroll(app);
         programar();
         if (app.tapaFeed && ajustes.tapaFeed()) programarTapada(0);
     }

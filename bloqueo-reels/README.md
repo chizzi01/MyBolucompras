@@ -42,7 +42,8 @@ Una notificación fija muestra si está activo o a qué hora vuelve.
 
 Tras 10 minutos de scroll en esas apps (se puede elegir entre 1 y 60) aparece un aviso que tapa la
 pantalla: cerrar la aplicación o esperar 30 segundos para continuar. El tiempo se suma entre apps y
-vuelve a cero tras esperar los 30 segundos o pasar 5 minutos sin scrollear.
+vuelve a cero tras esperar los 30 segundos o pasar 5 minutos sin scrollear. No corre en las apps con
+límite: ahí ya frenan sus propios minutos.
 
 ## Instalar
 
