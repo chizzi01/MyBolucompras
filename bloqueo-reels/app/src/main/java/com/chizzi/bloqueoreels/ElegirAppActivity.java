@@ -43,13 +43,18 @@ public class ElegirAppActivity extends Activity {
         LinearLayout arriba = Estilo.columna(this);
         int m = Estilo.dp(this, 20);
         arriba.setPadding(m, m, m, m / 2);
-        arriba.addView(Estilo.titulo(this, "Elegí una app", 24));
+        arriba.addView(Estilo.barra(this, "Elegí una app"));
+        arriba.addView(Estilo.texto(this, "Tocá la que querés limitar. Después elegís los "
+                + "minutos.", 15, Estilo.TENUE), Estilo.ancho(this, 12));
         EditText buscar = new EditText(this);
-        buscar.setHint("Buscar");
+        buscar.setHint("Buscar por nombre");
         buscar.setSingleLine();
         buscar.setHintTextColor(Estilo.TENUE);
         Estilo.pintar(buscar, Estilo.TARJETA, Estilo.BORDE, Estilo.TEXTO, 18);
         buscar.setPadding(m, m * 3 / 4, m, m * 3 / 4);
+        buscar.setCompoundDrawablesRelative(
+                Estilo.icono(this, R.drawable.ic_buscar, Estilo.TENUE, 22), null, null, null);
+        buscar.setCompoundDrawablePadding(m / 2);
         buscar.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int n, int d) {}
             @Override public void onTextChanged(CharSequence s, int a, int n, int d) {}
@@ -74,6 +79,12 @@ public class ElegirAppActivity extends Activity {
         });
         raiz.addView(lista, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        TextView vacia = Estilo.texto(this, "No hay ninguna app con ese nombre, o ya tiene límite.",
+                15, Estilo.TENUE);
+        vacia.setGravity(Gravity.CENTER);
+        vacia.setPadding(m, m, m, m);
+        raiz.addView(vacia);
+        lista.setEmptyView(vacia);
         setContentView(raiz);
     }
 

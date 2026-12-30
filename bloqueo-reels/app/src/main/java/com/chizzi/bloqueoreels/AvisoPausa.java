@@ -61,7 +61,7 @@ final class AvisoPausa {
                 17, Estilo.TENUE);
         detalle.setGravity(Gravity.CENTER);
         col.addView(detalle, Estilo.ancho(c, 10));
-        cerrar = Estilo.boton(c, "Cerrar la aplicación", true, v -> alCerrar.run());
+        cerrar = Estilo.boton(c, R.drawable.ic_cerrar, "Cerrar la aplicación", true, v -> alCerrar.run());
         col.addView(cerrar, Estilo.ancho(c, 32));
         seguir = Estilo.boton(c, "Seguir scrolleando", false, v -> alSeguir.run());
         col.addView(seguir, Estilo.ancho(c, 12));
@@ -103,5 +103,7 @@ final class AvisoPausa {
         seguir.setEnabled(listo);
         Estilo.pintar(seguir, Estilo.TARJETA, listo ? Estilo.LIMA : Estilo.BORDE,
                 listo ? Estilo.LIMA : Estilo.TENUE, 18);
+        Estilo.rotular(seguir, listo ? R.drawable.ic_activar : R.drawable.ic_espera,
+                listo ? "Seguir scrolleando" : "Esperá " + restan + " s para seguir");
     }
 }

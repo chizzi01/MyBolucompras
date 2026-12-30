@@ -18,14 +18,20 @@ final class Candado {
         col.setGravity(Gravity.CENTER);
         int m = Estilo.dp(a, 28);
         col.setPadding(m, m, m, m);
-        TextView titulo = Estilo.titulo(a, pregunta, 26);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                Estilo.dp(a, 60), Estilo.dp(a, 60));
+        col.addView(Estilo.insignia(a, R.drawable.ic_puzzle, Estilo.AMBAR, 60), p);
+        TextView titulo = Estilo.titulo(a, pregunta, 24);
         titulo.setGravity(Gravity.CENTER);
-        col.addView(titulo, Estilo.ancho(a, 0));
+        col.addView(titulo, Estilo.ancho(a, 16));
+        TextView ayuda = Estilo.texto(a, "Para confirmar, resolvé esto:", 15, Estilo.TENUE);
+        ayuda.setGravity(Gravity.CENTER);
+        col.addView(ayuda, Estilo.ancho(a, 6));
         col.addView(Puzzle.alAzar(a, () -> {
             d.dismiss();
             alResolver.run();
         }), Estilo.ancho(a, 14));
-        col.addView(Estilo.boton(a, "Mejor no, dejarlo activado", true, v -> d.dismiss()),
+        col.addView(Estilo.boton(a, R.drawable.ic_escudo, "Mejor no, dejarlo activado", true, v -> d.dismiss()),
                 Estilo.ancho(a, 24));
 
         ScrollView scroll = new ScrollView(a);

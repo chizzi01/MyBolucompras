@@ -101,7 +101,9 @@ abstract class Puzzle extends LinearLayout {
                 if (t.length() > 1) b.setTextSize(16);
                 b.setOnClickListener(v -> tecla(t));
             }
-            nueva("Resolvé " + CUANTAS + " cuentas");
+            Estilo.rotular(botones.get(9), R.drawable.ic_borrar, "Borrar");
+            Estilo.rotular(botones.get(11), R.drawable.ic_listo, "Listo");
+            nueva("Cuenta 1 de " + CUANTAS + ". Escribí el resultado y tocá Listo");
         }
 
         private void nueva(String aviso) {
@@ -116,9 +118,9 @@ abstract class Puzzle extends LinearLayout {
         private void tecla(String t) {
             if (t.equals("Listo")) {
                 if (escrito.isEmpty()) return;
-                if (Integer.parseInt(escrito) != resultado) nueva("No era. Probá con otra");
+                if (Integer.parseInt(escrito) != resultado) nueva("No era. Probá con esta otra");
                 else if (++bien == CUANTAS) resuelto();
-                else nueva("¡Bien! Falta " + (CUANTAS - bien));
+                else nueva("¡Bien! Cuenta " + (bien + 1) + " de " + CUANTAS);
                 return;
             }
             if (t.equals("Borrar")) {
@@ -151,7 +153,7 @@ abstract class Puzzle extends LinearLayout {
                 luces.get(i).setOnClickListener(v -> tocar(cual));
                 luz(i, false);
             }
-            nueva("Mirá la secuencia y repetila");
+            nueva("Mirá en qué orden se prenden las luces");
         }
 
         private void nueva(String aviso) {
@@ -167,7 +169,7 @@ abstract class Puzzle extends LinearLayout {
             }
             handler.postDelayed(() -> {
                 mostrando = false;
-                consigna.setText("Ahora vos: tocá los " + LARGO + " en el mismo orden");
+                consigna.setText("Ahora vos: tocá las " + LARGO + " luces en el mismo orden");
             }, 900 + LARGO * 650L);
         }
 
@@ -180,7 +182,7 @@ abstract class Puzzle extends LinearLayout {
         private void tocar(int i) {
             if (mostrando) return;
             if (secuencia[tocadas] != i) {
-                nueva("No era ese. Mirá de nuevo");
+                nueva("No era esa. Mirá de nuevo");
                 return;
             }
             luz(i, true);
@@ -219,7 +221,7 @@ abstract class Puzzle extends LinearLayout {
                 int n = Integer.parseInt(b.getText().toString());
                 b.setOnClickListener(v -> tocar(b, n));
             }
-            consigna.setText("Tocá los números de menor a mayor");
+            consigna.setText("Tocá los " + CUANTOS + " números de menor a mayor");
         }
 
         private void tocar(Button b, int n) {

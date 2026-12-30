@@ -45,6 +45,11 @@ public class CandadoTest {
         return l.get(0);
     }
 
+    private View en(int pestania, String texto) {
+        pantalla.irA(pestania);
+        return buscar(texto);
+    }
+
     private static Puzzle puzzleEn(View v) {
         if (v instanceof Puzzle) return (Puzzle) v;
         if (v instanceof ViewGroup) {
@@ -82,7 +87,7 @@ public class CandadoTest {
 
     @Test public void apagarUnInterruptorPidePuzzleYPrenderloNo() {
         Reglas.App ig = Reglas.APPS.get(0);
-        CompoundButton s = (CompoundButton) buscar("Sólo los Reels");
+        CompoundButton s = (CompoundButton) en(MainActivity.REELS, "Sólo los Reels");
         s.performClick();
         assertTrue(s.isChecked());
         assertTrue(ajustes.bloquea(ig));
@@ -97,7 +102,7 @@ public class CandadoTest {
     }
 
     @Test public void prenderElDiagnosticoPidePuzzleYSalirNo() {
-        CompoundButton s = (CompoundButton) buscar("Modo diagnóstico");
+        CompoundButton s = (CompoundButton) en(MainActivity.AYUDA, "no se bloquea nada");
         s.performClick();
         assertFalse(ajustes.diagnostico());
         resolver();

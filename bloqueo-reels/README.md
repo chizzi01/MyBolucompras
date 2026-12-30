@@ -17,8 +17,9 @@ alcanza va al inicio del celular. No tiene permiso de Internet.
 ## Apps con límite
 
 Se agrega cualquier app instalada (menos Ajustes y el teléfono). Para entrar hay que resolver un puzzle
-al azar (cuentas, memoria u ordenar números); al salir menos de 2 minutos no lo vuelve a pedir. Cada app
-tiene sus minutos y su final: otro puzzle, esperar un rato o bloqueada hasta mañana. La lógica está en
+al azar (cuentas, memoria u ordenar números); vale hasta gastar los minutos, aunque se salga y se
+vuelva, y se empieza de cero tras 30 minutos sin usarla. Al tocar una app se ve cuánto queda y por qué
+apareció cada puzzle. Cada app tiene sus minutos y su final: otro puzzle, esperar un rato o bloqueada hasta mañana. La lógica está en
 `Control.java`.
 
 ## Tapar los reels del feed (opcional, apagado de fábrica)
@@ -32,7 +33,7 @@ español e inglés (`ReelsDelFeed.java`). Los toques pasan de largo, así se pue
 **Desactivar el bloqueo** lo apaga entero (reels, feed y aviso de scroll) por 5, 15, 30 o 60 minutos y
 después vuelve solo. Para desactivarlo hay que resolver un puzzle, igual que para apagar un interruptor,
 entrar en modo diagnóstico o sacarle el límite a una app (`Candado.java`).
- Una notificación fija muestra si está activo o a qué hora vuelve.
+Una notificación fija muestra si está activo o a qué hora vuelve.
 
 ## Pausa por scrollear mucho
 

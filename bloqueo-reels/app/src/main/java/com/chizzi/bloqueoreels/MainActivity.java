@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,19 +15,32 @@ import android.provider.Settings;
 import android.text.format.DateUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
+import android.widget.ProgressBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
+    static final int INICIO = 0, LIMITES = 1, REELS = 2, AYUDA = 3;
+    private static final String[] PESTANIAS = {"Inicio", "Límites", "Reels", "Ayuda"};
+    private static final int[] ICONOS = {R.drawable.ic_inicio, R.drawable.ic_reloj,
+            R.drawable.ic_video, R.drawable.ic_ayuda};
+
     private static final int[] MINUTOS = {1, 5, 10, 15, 20, 30, 45, 60};
     private static final int[] APAGADO = {5, 15, 30, Ajustes.MAX_MINUTOS_APAGADO};
 
     private Ajustes ajustes;
+    private final View[] paginas = new View[PESTANIAS.length];
+    private final TextView[] pestanias = new TextView[PESTANIAS.length];
+    private int pestania;
+    private TextView explicacion;
+    private LinearLayout resumen;
     private Anillo anillo;
     private TextView estado;
     private View activacion;
@@ -47,36 +61,24 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         ajustes = new Ajustes(this);
 
+        FrameLayout contenido = new FrameLayout(this);
+        View[] cuerpos = {paginaInicio(), paginaLimites(), paginaReels(), paginaAyuda()};
+        LinearLayout abajo = new LinearLayout(this);
+        abajo.setBackgroundColor(Estilo.TARJETA);
+        for (int i = 0; i < cuerpos.length; i++) {
+            paginas[i] = Estilo.desplazable(this, cuerpos[i]);
+            contenido.addView(paginas[i]);
+            abajo.addView(botonPestania(i), new LinearLayout.LayoutParams(
+                    0, Estilo.dp(this, 64), 1));
+        }
+
         LinearLayout raiz = Estilo.columna(this);
-        raiz.setGravity(Gravity.CENTER_HORIZONTAL);
-        int m = Estilo.dp(this, 20);
-        raiz.setPadding(m, m, m, m * 2);
-
-        TextView marca = Estilo.titulo(this, getString(R.string.app_name), 24);
-        marca.setGravity(Gravity.CENTER);
-        raiz.addView(marca, Estilo.ancho(this, 0));
-        anillo = new Anillo(this);
-        int lado = Estilo.dp(this, 270);
-        raiz.addView(anillo, new LinearLayout.LayoutParams(lado, lado));
-        estado = Estilo.titulo(this, "", 15);
-        estado.setPadding(m, m / 2, m, m / 2);
-        raiz.addView(estado, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        activacion = tarjetaActivacion();
-        raiz.addView(activacion, Estilo.ancho(this, 24));
-        tarjetaApagar = seccionApagar();
-        raiz.addView(tarjetaApagar, Estilo.ancho(this, 16));
-        raiz.addView(tarjetaElegidas(), Estilo.ancho(this, 24));
-        raiz.addView(tarjetaApps(), Estilo.ancho(this, 16));
-        raiz.addView(tarjetaPausa(), Estilo.ancho(this, 16));
-        raiz.addView(tarjetaDiagnostico(), Estilo.ancho(this, 16));
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFitsSystemWindows(true);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.addView(raiz);
-        setContentView(scroll);
+        raiz.setFitsSystemWindows(true);
+        raiz.addView(contenido, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        raiz.addView(abajo);
+        setContentView(raiz);
+        irA(b == null ? INICIO : b.getInt("pestania"));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -91,6 +93,115 @@ public class MainActivity extends Activity {
         if (servicioActivo()) Notificacion.mostrar(this, ajustes);
     }
 
+    private TextView botonPestania(int i) {
+        TextView t = Estilo.titulo(this, PESTANIAS[i], 12);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, Estilo.dp(this, 9), 0, 0);
+        t.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View v, AccessibilityNodeInfo n) {
+                super.onInitializeAccessibilityNodeInfo(v, n);
+                n.setClassName("android.widget.TabWidget");
+            }
+        });
+        t.setOnClickListener(v -> irA(i));
+        pestanias[i] = t;
+        return t;
+    }
+
+    void irA(int cual) {
+        pestania = cual;
+        for (int i = 0; i < paginas.length; i++) {
+            boolean elegida = i == cual;
+            paginas[i].setVisibility(elegida ? View.VISIBLE : View.GONE);
+            int color = elegida ? Estilo.LIMA : Estilo.TENUE;
+            pestanias[i].setTextColor(color);
+            pestanias[i].setSelected(elegida);
+            pestanias[i].setCompoundDrawablesRelative(
+                    null, Estilo.icono(this, ICONOS[i], color, 24), null, null);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle b) {
+        super.onSaveInstanceState(b);
+        b.putInt("pestania", pestania);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (pestania != INICIO) irA(INICIO);
+        else super.onBackPressed();
+    }
+
+    /** @param ayuda qué se hace en esta página; null si no hace falta. */
+    private LinearLayout pagina(String titulo, String ayuda) {
+        LinearLayout p = Estilo.columna(this);
+        int m = Estilo.dp(this, 20);
+        p.setPadding(m, m, m, m);
+        if (titulo != null) p.addView(Estilo.titulo(this, titulo, 26));
+        if (ayuda != null) {
+            p.addView(Estilo.texto(this, ayuda, 15, Estilo.TENUE), Estilo.ancho(this, 6));
+        }
+        return p;
+    }
+
+    private View paginaInicio() {
+        LinearLayout p = pagina(null, null);
+        p.setGravity(Gravity.CENTER_HORIZONTAL);
+        TextView marca = Estilo.titulo(this, getString(R.string.app_name), 24);
+        marca.setGravity(Gravity.CENTER);
+        p.addView(marca, Estilo.ancho(this, 0));
+        anillo = new Anillo(this);
+        int lado = Estilo.dp(this, 230);
+        p.addView(anillo, new LinearLayout.LayoutParams(lado, lado));
+        estado = Estilo.titulo(this, "", 15);
+        int m = Estilo.dp(this, 18);
+        estado.setPadding(m, m / 2, m, m / 2);
+        p.addView(estado, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        explicacion = Estilo.texto(this, "", 15, Estilo.TENUE);
+        explicacion.setGravity(Gravity.CENTER);
+        p.addView(explicacion, Estilo.ancho(this, 12));
+
+        activacion = tarjetaActivacion();
+        p.addView(activacion, Estilo.ancho(this, 20));
+        tarjetaApagar = seccionApagar();
+        p.addView(tarjetaApagar, Estilo.ancho(this, 20));
+        resumen = Estilo.columna(this);
+        p.addView(resumen, Estilo.ancho(this, 8));
+        return p;
+    }
+
+    private void resumir() {
+        resumen.removeAllViews();
+        int limites = ajustes.apps().size();
+        resumen.addView(atajo(R.drawable.ic_reloj, Estilo.CIAN, "Apps con límite",
+                limites == 0 ? "Todavía ninguna. Tocá para agregar un juego u otra app"
+                        : limites == 1 ? "1 app con minutos contados"
+                        : limites + " apps con minutos contados", LIMITES), Estilo.ancho(this, 12));
+        int reels = 0;
+        for (Reglas.App app : Reglas.APPS) if (ajustes.bloquea(app)) reels++;
+        resumen.addView(atajo(R.drawable.ic_video, Estilo.LIMA, "Reels y videos cortos",
+                "Bloqueados en " + reels + " de " + Reglas.APPS.size() + " apps", REELS),
+                Estilo.ancho(this, 12));
+        resumen.addView(atajo(R.drawable.ic_scroll, Estilo.AMBAR, "Aviso por scrollear mucho",
+                ajustes.pausa() ? "Cada " + ajustes.minutosPausa() + " min de scroll"
+                        : "Apagado", REELS), Estilo.ancho(this, 12));
+    }
+
+    private View atajo(int icono, int color, String titulo, String detalle, int destino) {
+        LinearLayout f = Estilo.encabezado(this, icono, color, titulo, detalle);
+        int m = Estilo.dp(this, 16);
+        f.setPadding(m, m, m, m);
+        Estilo.fondoTocable(f);
+        ImageView ir = new ImageView(this);
+        ir.setImageDrawable(Estilo.icono(this, R.drawable.ic_ir, Estilo.TENUE, 24));
+        f.addView(ir, new LinearLayout.LayoutParams(Estilo.dp(this, 24), Estilo.dp(this, 24)));
+        f.setOnClickListener(v -> irA(destino));
+        return f;
+    }
+
     private View seccionApagar() {
         LinearLayout t = Estilo.columna(this);
         apagar = Estilo.boton(this, "", false, v -> {
@@ -102,8 +213,9 @@ public class MainActivity extends Activity {
         t.addView(apagar, Estilo.ancho(this, 0));
 
         LinearLayout opciones = Estilo.tarjeta(this);
-        opciones.addView(Estilo.texto(this, "¿Por cuántos minutos? Después se activa solo.",
-                15, Estilo.TENUE));
+        opciones.addView(Estilo.titulo(this, "¿Por cuánto tiempo?", 18));
+        opciones.addView(Estilo.texto(this, "Elegí los minutos y resolvé un puzzle para "
+                + "confirmar. Después se activa solo.", 14, Estilo.TENUE), Estilo.ancho(this, 4));
         opciones.addView(new Fichas(this, APAGADO, minutos -> {
             Candado.pedir(this, "¿Seguro que querés desactivar el bloqueo por " + minutos
                     + " minutos?", () -> {
@@ -111,7 +223,7 @@ public class MainActivity extends Activity {
                 eligiendoApagado = false;
                 actualizar();
             });
-        }), Estilo.ancho(this, 4));
+        }), Estilo.ancho(this, 8));
         opcionesApagado = opciones;
         t.addView(opciones, Estilo.ancho(this, 10));
         return t;
@@ -119,104 +231,194 @@ public class MainActivity extends Activity {
 
     private View tarjetaActivacion() {
         LinearLayout t = Estilo.tarjeta(this);
-        t.addView(Estilo.titulo(this, "Falta activarlo", 20));
-        t.addView(Estilo.texto(this, "1. Abrí Accesibilidad, entrá a “Basta” (puede estar en "
-                + "“Apps instaladas” o “Apps descargadas”) y activalo.\n"
-                + "2. Si dice “Configuración restringida”, volvé acá, tocá “Info de la app”, "
-                + "después los tres puntitos de arriba a la derecha y “Permitir configuración "
-                + "restringida”. Después repetí el paso 1.", 15, Estilo.TENUE),
-                Estilo.ancho(this, 8));
-        t.addView(Estilo.boton(this, "Abrir Accesibilidad", true,
+        t.addView(Estilo.encabezado(this, R.drawable.ic_accesibilidad, Estilo.CORAL,
+                "Falta un permiso", "Basta necesita Accesibilidad para ver qué app está abierta"));
+        t.addView(Estilo.paso(this, 1, "Tocá “Abrir Accesibilidad”."), Estilo.ancho(this, 18));
+        t.addView(Estilo.paso(this, 2, "Buscá “Basta”. En Samsung está dentro de "
+                + "“Apps instaladas”."), Estilo.ancho(this, 12));
+        t.addView(Estilo.paso(this, 3, "Prendé el interruptor y aceptá."),
+                Estilo.ancho(this, 12));
+        t.addView(Estilo.boton(this, R.drawable.ic_accesibilidad, "Abrir Accesibilidad", true,
                 v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))),
                 Estilo.ancho(this, 18));
-        t.addView(Estilo.boton(this, "Info de la app", false,
+        t.addView(Estilo.titulo(this, "¿Dice “Configuración restringida”?", 16),
+                Estilo.ancho(this, 22));
+        t.addView(Estilo.texto(this, "Abrí la info de la app, tocá los tres puntitos de arriba "
+                + "a la derecha y elegí “Permitir configuración restringida”. Después volvé "
+                + "al paso 1.", 14, Estilo.TENUE), Estilo.ancho(this, 4));
+        t.addView(Estilo.boton(this, R.drawable.ic_info, "Info de la app", false,
                 v -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         Uri.fromParts("package", getPackageName(), null)))),
-                Estilo.ancho(this, 10));
-        return t;
-    }
-
-    private View tarjetaElegidas() {
-        LinearLayout t = Estilo.tarjeta(this);
-        t.addView(Estilo.titulo(this, "Apps con límite", 20));
-        t.addView(Estilo.texto(this, "Un juego o cualquier app que te saque tiempo: puzzle para "
-                + "entrar y minutos contados.", 15, Estilo.TENUE), Estilo.ancho(this, 8));
-        elegidas = Estilo.columna(this);
-        t.addView(elegidas, Estilo.ancho(this, 6));
-        t.addView(Estilo.boton(this, "Agregar una app", true,
-                v -> startActivity(new Intent(this, ElegirAppActivity.class))),
                 Estilo.ancho(this, 12));
         return t;
     }
 
+    private View paginaLimites() {
+        LinearLayout p = pagina("Apps con límite", "Para juegos o cualquier app que te saque "
+                + "tiempo. Tocá una para cambiar sus reglas.");
+        elegidas = Estilo.columna(this);
+        p.addView(elegidas, Estilo.ancho(this, 8));
+        p.addView(Estilo.boton(this, R.drawable.ic_agregar, "Agregar una app", true,
+                v -> startActivity(new Intent(this, ElegirAppActivity.class))),
+                Estilo.ancho(this, 16));
+        return p;
+    }
+
     private void listarElegidas() {
         elegidas.removeAllViews();
+        if (ajustes.apps().isEmpty()) {
+            LinearLayout t = Estilo.tarjeta(this);
+            t.addView(Estilo.titulo(this, "Cómo funciona", 18));
+            t.addView(Estilo.paso(this, 1, "Elegís una app de tu celular."),
+                    Estilo.ancho(this, 14));
+            t.addView(Estilo.paso(this, 2, "Para entrar te pide un puzzle y te da los minutos "
+                    + "que vos decidas."), Estilo.ancho(this, 12));
+            t.addView(Estilo.paso(this, 3, "Cuando se terminan: otro puzzle, un descanso o "
+                    + "hasta mañana."), Estilo.ancho(this, 12));
+            elegidas.addView(t, Estilo.ancho(this, 8));
+        }
         ajustes.apps().forEach((paquete, app) -> {
+            Control.Estado e = new Control(this, paquete).estado(app, Ajustes.hora.getAsLong());
+            LinearLayout t = Estilo.columna(this);
+            int m = Estilo.dp(this, 16);
+            t.setPadding(m, m / 2, m, m);
+            Estilo.fondoTocable(t);
             LinearLayout fila = Estilo.filaApp(this);
             fila.setPadding(0, 0, 0, 0);
             Estilo.llenarFilaApp(fila, paquete,
-                    ElegirAppActivity.nombreDe(getPackageManager(), paquete), app.resumen());
-            fila.setOnClickListener(v -> startActivity(ConfigAppActivity.abrir(this, paquete)));
-            elegidas.addView(fila);
+                    ElegirAppActivity.nombreDe(getPackageManager(), paquete), e.texto);
+            ImageView ir = new ImageView(this);
+            ir.setImageDrawable(Estilo.icono(this, R.drawable.ic_ir, Estilo.TENUE, 24));
+            fila.addView(ir, new LinearLayout.LayoutParams(
+                    Estilo.dp(this, 24), Estilo.dp(this, 24)));
+            t.addView(fila);
+            ProgressBar medidor = Estilo.medidor(this);
+            medidor.setProgress(Math.round(e.resta * 1000));
+            t.addView(medidor, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, Estilo.dp(this, 6)));
+            TextView reglas = Estilo.texto(this, app.resumen(), 13, Estilo.TENUE);
+            t.addView(reglas, Estilo.ancho(this, 10));
+            t.setOnClickListener(v -> startActivity(ConfigAppActivity.abrir(this, paquete)));
+            elegidas.addView(t, Estilo.ancho(this, 12));
         });
     }
 
-    private View tarjetaApps() {
+    private View paginaReels() {
+        LinearLayout p = pagina("Reels y videos cortos",
+                "Te saca de los reels y te deja usar el resto de la app.");
         LinearLayout t = Estilo.tarjeta(this);
-        t.addView(Estilo.titulo(this, "Reels y videos cortos", 20));
+        t.addView(Estilo.titulo(this, "Dónde bloquear", 18));
         for (Reglas.App app : Reglas.APPS) {
-            t.addView(Candado.interruptor(this, app.nombre, app.detalle, ajustes.bloquea(app),
-                    false, "¿Seguro que querés dejar de bloquear " + app.nombre + "?",
-                    valor -> ajustes.setBloquea(app, valor)), Estilo.ancho(this, 6));
+            t.addView(Estilo.conIcono(Candado.interruptor(this, app.nombre, app.detalle,
+                    ajustes.bloquea(app), false,
+                    "¿Seguro que querés dejar de bloquear " + app.nombre + "?",
+                    valor -> {
+                        ajustes.setBloquea(app, valor);
+                        actualizar();
+                    }), iconoDe(app), 34), Estilo.ancho(this, 6));
         }
-        t.addView(Candado.interruptor(this, "Tapar los reels del feed", "Cubre los reels y Shorts que aparecen "
-                + "entre las publicaciones de Instagram, Facebook y YouTube", ajustes.tapaFeed(),
-                false, "¿Seguro que querés ver los reels del feed?",
-                ajustes::setTapaFeed), Estilo.ancho(this, 6));
-        return t;
+        p.addView(t, Estilo.ancho(this, 18));
+
+        t = Estilo.tarjeta(this);
+        t.addView(Estilo.conIcono(Candado.interruptor(this, "Tapar los reels del feed",
+                "Los cubre cuando aparecen entre las publicaciones de Instagram, Facebook y "
+                + "YouTube", ajustes.tapaFeed(), false, "¿Seguro que querés ver los reels del feed?",
+                ajustes::setTapaFeed),
+                Estilo.icono(this, R.drawable.ic_video, Estilo.LIMA, 26), 26),
+                Estilo.ancho(this, 0));
+        p.addView(t, Estilo.ancho(this, 14));
+        p.addView(tarjetaPausa(), Estilo.ancho(this, 14));
+        return p;
+    }
+
+    /** El de la app si está instalada. */
+    private Drawable iconoDe(Reglas.App app) {
+        for (String paquete : app.paquetes) {
+            try {
+                Drawable d = getPackageManager().getApplicationIcon(paquete);
+                if (d != null) return d;
+            } catch (PackageManager.NameNotFoundException e) {
+                // Se prueba con el siguiente.
+            }
+        }
+        return Estilo.icono(this, R.drawable.ic_video, Estilo.TENUE, 34);
     }
 
     private View tarjetaPausa() {
         LinearLayout t = Estilo.tarjeta(this);
-        t.addView(Estilo.titulo(this, "Pausa por scrollear mucho", 20));
-        t.addView(Candado.interruptor(this, "Avisarme", "Cerrás la app o esperás " + AvisoPausa.ESPERA_S
-                + " segundos. Vuelve a cero tras 5 minutos sin scrollear.", ajustes.pausa(),
-                false, "¿Seguro que querés scrollear sin aviso?",
+        t.addView(Estilo.conIcono(Candado.interruptor(this, "Aviso por scrollear mucho",
+                "Te frena: cerrás la app o esperás " + AvisoPausa.ESPERA_S + " segundos",
+                ajustes.pausa(), false, "¿Seguro que querés scrollear sin aviso?",
                 valor -> {
                     ajustes.setPausa(valor);
                     actualizar();
-                }), Estilo.ancho(this, 6));
+                }), Estilo.icono(this, R.drawable.ic_scroll, Estilo.AMBAR, 26), 26),
+                Estilo.ancho(this, 0));
 
         LinearLayout opciones = Estilo.columna(this);
-        opciones.addView(Estilo.texto(this, "Avisar después de (minutos)", 14, Estilo.TENUE),
-                Estilo.ancho(this, 8));
+        opciones.addView(Estilo.texto(this, "Avisarme después de scrollear:", 14, Estilo.TENUE),
+                Estilo.ancho(this, 10));
         fichas = new Fichas(this, MINUTOS, valor -> {
             ajustes.setMinutosPausa(valor);
             actualizar();
         });
         opciones.addView(fichas);
+        opciones.addView(Estilo.texto(this, "La cuenta vuelve a cero si pasás 5 minutos sin "
+                + "scrollear.", 13, Estilo.TENUE), Estilo.ancho(this, 10));
         opcionesMinutos = opciones;
         t.addView(opciones);
         return t;
     }
 
+    private View paginaAyuda() {
+        LinearLayout p = pagina("Ayuda", null);
+        LinearLayout t = Estilo.tarjeta(this);
+        t.addView(Estilo.encabezado(this, R.drawable.ic_puzzle, Estilo.CIAN,
+                "¿Cuándo me pide un puzzle?", null));
+        t.addView(Estilo.texto(this, "• Al entrar a una app con límite. Vale hasta que gastes "
+                + "tus minutos, aunque salgas y vuelvas.\n"
+                + "• Si pasás más de 30 minutos sin usarla, empieza de nuevo.\n"
+                + "• Al desactivar cualquier bloqueo. Volver a activarlo es libre.",
+                15, Estilo.TENUE), Estilo.ancho(this, 12));
+        p.addView(t, Estilo.ancho(this, 16));
+
+        t = Estilo.tarjeta(this);
+        t.addView(Estilo.encabezado(this, R.drawable.ic_reloj, Estilo.LIMA,
+                "¿Deja de funcionar solo?", null));
+        t.addView(Estilo.texto(this, "El celular puede cerrarlo para ahorrar batería. Abrí la "
+                + "info de la app, entrá en Batería y elegí “Sin restricciones”.",
+                15, Estilo.TENUE), Estilo.ancho(this, 12));
+        t.addView(Estilo.boton(this, R.drawable.ic_info, "Info de la app", false,
+                v -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getPackageName(), null)))),
+                Estilo.ancho(this, 14));
+        p.addView(t, Estilo.ancho(this, 14));
+        p.addView(tarjetaDiagnostico(), Estilo.ancho(this, 14));
+        return p;
+    }
+
     private View tarjetaDiagnostico() {
         LinearLayout t = Estilo.tarjeta(this);
-        t.addView(Estilo.titulo(this, "Si algo no se bloquea", 20));
-        t.addView(Estilo.texto(this, "Activá el diagnóstico, abrí la pantalla con el reel que no se bloquea, "
-                + "esperá unos segundos, volvé acá y compartí el resultado. Incluye fragmentos de "
-                + "la descripción de los videos, como el nombre de la cuenta.", 15, Estilo.TENUE),
-                Estilo.ancho(this, 8));
-        diagnosticoSwitch = Candado.interruptor(this, "Modo diagnóstico", "Mientras está activo no se bloquea nada",
+        t.addView(Estilo.encabezado(this, R.drawable.ic_video, Estilo.AMBAR,
+                "¿Un reel no se bloquea?", null));
+        t.addView(Estilo.paso(this, 1, "Activá el modo diagnóstico."), Estilo.ancho(this, 16));
+        t.addView(Estilo.paso(this, 2, "Abrí el reel que no se bloquea y esperá unos segundos."),
+                Estilo.ancho(this, 12));
+        t.addView(Estilo.paso(this, 3, "Volvé acá y compartí la última pantalla."),
+                Estilo.ancho(this, 12));
+        diagnosticoSwitch = Candado.interruptor(this, "Modo diagnóstico",
+                "Mientras está activo no se bloquea nada",
                 ajustes.diagnostico(), true, "El diagnóstico apaga el bloqueo. ¿Seguro?",
                 valor -> {
                     ajustes.setDiagnostico(valor);
                     actualizar();
                 });
-        t.addView(diagnosticoSwitch, Estilo.ancho(this, 6));
-        compartir = Estilo.boton(this, "Compartir última pantalla", false,
-                v -> compartirDiagnostico());
+        t.addView(diagnosticoSwitch, Estilo.ancho(this, 12));
+        compartir = Estilo.boton(this, R.drawable.ic_compartir, "Compartir última pantalla",
+                true, v -> compartirDiagnostico());
         t.addView(compartir, Estilo.ancho(this, 10));
+        t.addView(Estilo.texto(this, "Incluye fragmentos de la descripción de los videos, como "
+                + "el nombre de la cuenta.", 13, Estilo.TENUE), Estilo.ancho(this, 10));
         return t;
     }
 
@@ -254,10 +456,21 @@ public class MainActivity extends Activity {
                 : "Protección activa");
         Estilo.pintar(estado, Estilo.TARJETA, color, color, 24);
         tarjetaApagar.setVisibility(activo ? View.VISIBLE : View.GONE);
-        apagar.setText(diagnostico ? "Salir del diagnóstico" : apagado ? "Activar ahora"
-                : eligiendoApagado ? "Cancelar" : "Desactivar el bloqueo");
+        explicacion.setText(!activo ? "Todavía no puede bloquear nada. Seguí estos pasos:"
+                : diagnostico ? "Cuando termines, salí del diagnóstico para volver a bloquear."
+                : apagado ? "No se bloquea nada hasta que termine la cuenta."
+                : "Todo listo, no tenés que hacer nada más.");
+        boolean volver = diagnostico || apagado;
+        Estilo.pintar(apagar, volver ? Estilo.LIMA : Estilo.TARJETA,
+                volver ? Estilo.LIMA : Estilo.BORDE, volver ? Estilo.FONDO : Estilo.TEXTO, 18);
+        Estilo.rotular(apagar, volver ? R.drawable.ic_activar
+                        : eligiendoApagado ? R.drawable.ic_cerrar : R.drawable.ic_pausa,
+                diagnostico ? "Salir del diagnóstico" : apagado ? "Activar ahora"
+                        : eligiendoApagado ? "Cancelar" : "Desactivar el bloqueo");
         opcionesApagado.setVisibility(!apagado && !diagnostico && eligiendoApagado
                 ? View.VISIBLE : View.GONE);
+        resumen.setVisibility(activo ? View.VISIBLE : View.GONE);
+        resumir();
         activacion.setVisibility(activo ? View.GONE : View.VISIBLE);
 
         fichas.marcar(ajustes.minutosPausa());

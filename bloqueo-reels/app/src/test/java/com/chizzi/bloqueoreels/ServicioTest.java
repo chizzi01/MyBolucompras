@@ -1,5 +1,6 @@
 package com.chizzi.bloqueoreels;
 
+import android.view.View;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -77,6 +78,8 @@ public class ServicioTest {
             ShadowAccessibilityWindowInfo sombra = Shadow.extract(v);
             sombra.setType(AccessibilityWindowInfo.TYPE_APPLICATION);
             sombra.setRoot(getRootInActiveWindow());
+            sombra.setId(paquete.hashCode());
+            sombra.setFocused(true);
             return List.of(v);
         }
 
@@ -295,17 +298,32 @@ public class ServicioTest {
         assertTrue(s.barrera.visible());
     }
 
-    @Test public void salirMasDeDosMinutosSiPideOtroPuzzle() {
+    @Test public void unJuegoQueNuncaInformaSuContenidoSigueContando() {
+        AppElegida a = new AppElegida();
+        elegirJuego(a);
+        s.barrera.puzzle.resuelto();
+        pasar(30);
+        s.ciego = true;
+        pasar(14 * 60);
+        assertFalse(s.barrera.visible());
+        pasar(40);
+        assertTrue(s.barrera.visible());
+        ArrayList<View> titulo = new ArrayList<>();
+        s.barrera.vista.findViewsWithText(titulo, "Se terminó", View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, titulo.size());
+    }
+
+    @Test public void salirMediaHoraSiPideOtroPuzzle() {
         elegirJuego(new AppElegida());
         s.barrera.puzzle.resuelto();
         pasar(30);
         s.paquete = "launcher";
-        pasar(60);
+        pasar(20 * 60);
         s.paquete = JUEGO;
         pasar(5);
         assertFalse(s.barrera.visible());
         s.paquete = "launcher";
-        pasar(180);
+        pasar(31 * 60);
         s.paquete = JUEGO;
         evento();
         assertTrue(s.barrera.visible());

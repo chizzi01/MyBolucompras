@@ -1,0 +1,10 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background" android:height="6dp" android:gravity="center_vertical|fill_horizontal">
+        <shape><corners android:radius="3dp" /><solid android:color="#252D40" /></shape>
+    </item>
+    <item android:id="@android:id/progress" android:height="6dp" android:gravity="center_vertical|fill_horizontal">
+        <scale android:scaleWidth="100%">
+            <shape><corners android:radius="3dp" /><gradient android:startColor="#3DE8FF" android:endColor="#C8FF3D" /></shape>
+        </scale>
+    </item>
+</layer-list>

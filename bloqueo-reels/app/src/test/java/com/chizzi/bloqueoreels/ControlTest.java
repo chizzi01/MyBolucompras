@@ -56,14 +56,41 @@ public class ControlTest {
         assertEquals(Control.Paso.LIBRE, usar(4 * MIN));
     }
 
-    @Test public void salirUnRatitoNoPideOtroPuzzle() {
+    @Test public void elPuzzleValeHastaGastarLosMinutosAunqueSeSalga() {
         assertEquals(Control.Paso.PUZZLE, usar(0));
         resolver();
-        usar(MIN);
-        ahora += MIN;
-        assertEquals(Control.Paso.LIBRE, usar(0));
-        ahora += 3 * MIN;
-        assertEquals(Control.Paso.PUZZLE, usar(0));
+        for (int i = 0; i < 7; i++) {
+            assertEquals(Control.Paso.LIBRE, usar(2 * MIN));
+            ahora += 10 * MIN;
+        }
+        assertEquals("Te quedan 1 de 15 min", control.estado(a, ahora).texto);
+        assertEquals(Control.Paso.PUZZLE, usar(2 * MIN));
+        assertTrue(control.vencida);
+    }
+
+    @Test public void trasMediaHoraAfueraEmpiezaDeCeroConLosMinutosCompletos() {
+        for (boolean puzzle : new boolean[]{true, false}) {
+            a.puzzleAlEntrar = puzzle;
+            control = new Control(c, "otro" + puzzle);
+            if (puzzle) resolver();
+            assertEquals(Control.Paso.LIBRE, usar(12 * MIN));
+            ahora += 31 * MIN;
+            assertEquals("15 min disponibles", control.estado(a, ahora).texto);
+            assertEquals(puzzle ? Control.Paso.PUZZLE : Control.Paso.LIBRE, usar(0));
+            if (puzzle) resolver();
+            assertEquals(Control.Paso.LIBRE, usar(14 * MIN));
+            assertEquals(Control.Paso.PUZZLE, usar(2 * MIN));
+        }
+    }
+
+    @Test public void elHistorialDicePorQueAparecioCadaPuzzle() {
+        usar(0);
+        resolver();
+        usar(16 * MIN);
+        String[] h = new Control(c, "juego").historial();
+        assertTrue(h[0].endsWith("|Se cumplieron los 15 min"));
+        assertTrue(h[1].endsWith("|Puzzle resuelto: 15 min disponibles"));
+        assertTrue(h[2].endsWith("|Puzzle de entrada"));
     }
 
     @Test public void conEsperaSalirYEntrarNoRegalaTiempo() {
@@ -73,8 +100,6 @@ public class ControlTest {
         resolver();
         usar(4 * MIN);
         ahora += 3 * MIN;
-        assertEquals(Control.Paso.PUZZLE, usar(0));
-        resolver();
         assertEquals(Control.Paso.ESPERA, usar(2 * MIN));
         ahora += 14 * MIN;
         assertEquals(Control.Paso.ESPERA, usar(0));
@@ -109,7 +134,7 @@ public class ControlTest {
             LinearLayout fila = (LinearLayout) p.getChildAt(i);
             for (int j = 0; j < fila.getChildCount(); j++) {
                 Button b = (Button) fila.getChildAt(j);
-                if (texto.contentEquals(b.getText())) return b;
+                if (b.getText().toString().endsWith(texto)) return b;
             }
         }
         return null;

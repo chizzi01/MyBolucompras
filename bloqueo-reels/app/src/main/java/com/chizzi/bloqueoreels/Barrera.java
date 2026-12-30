@@ -54,13 +54,24 @@ final class Barrera {
 
         ContextThemeWrapper c = new ContextThemeWrapper(servicio, R.style.AppTheme);
         LinearLayout col = Estilo.columna(c);
-        TextView titulo = Estilo.titulo(c, "", 26);
+        TextView titulo = Estilo.titulo(c, "", 24);
         titulo.setGravity(Gravity.CENTER);
 
         if (paso == Control.Paso.PUZZLE) {
             titulo.setText(control.vencida ? "Se terminó tu tiempo en " + nombre
                     : "¿Seguro que querés entrar a " + nombre + "?");
-            col.addView(titulo, Estilo.ancho(c, 0));
+            col.setGravity(Gravity.CENTER);
+            int lado = Estilo.dp(c, 60);
+            col.addView(Estilo.insignia(c, control.vencida ? R.drawable.ic_espera
+                            : R.drawable.ic_puzzle, control.vencida ? Estilo.CORAL : Estilo.CIAN, 60),
+                    new LinearLayout.LayoutParams(lado, lado));
+            col.addView(titulo, Estilo.ancho(c, 16));
+            long minutos = app.alFinal == AppElegida.AlFinal.PUZZLE ? app.minutos
+                    : Control.minutos(control.resta(app));
+            TextView ayuda = Estilo.texto(c, "Resolvé el puzzle y tenés " + minutos
+                    + (control.vencida ? " min más." : " min."), 16, Estilo.TENUE);
+            ayuda.setGravity(Gravity.CENTER);
+            col.addView(ayuda, Estilo.ancho(c, 6));
             puzzle = Puzzle.alAzar(c, () -> alResolver.accept(paquete));
             col.addView(puzzle, Estilo.ancho(c, 14));
         } else {
@@ -81,7 +92,7 @@ final class Barrera {
             col.addView(detalle, Estilo.ancho(c, 10));
             actualizar();
         }
-        cerrar = Estilo.boton(c, paso == Control.Paso.PUZZLE ? "Mejor no, cerrar"
+        cerrar = Estilo.boton(c, R.drawable.ic_cerrar, paso == Control.Paso.PUZZLE ? "Mejor no, cerrar"
                 : "Cerrar la aplicación", paso != Control.Paso.PUZZLE, v -> alCerrar.run());
         col.addView(cerrar, Estilo.ancho(c, 24));
 

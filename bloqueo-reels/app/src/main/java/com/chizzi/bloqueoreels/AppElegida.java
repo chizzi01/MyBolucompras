@@ -21,6 +21,18 @@ final class AppElegida {
                 : "hasta mañana");
     }
 
+    /** Las reglas elegidas, contadas en una frase. */
+    String explicacion() {
+        String m = minutos == 1 ? "1 minuto" : minutos + " minutos";
+        return (puzzleAlEntrar ? "Resolvés un puzzle y tenés " + m
+                : "Entrás directo y tenés " + m)
+                + (alFinal == AlFinal.MANIANA ? " por día. Cuando se terminan, se bloquea hasta "
+                        + "mañana."
+                : alFinal == AlFinal.ESPERA ? ". Cuando se terminan, descansás " + minutosEspera
+                        + " minutos."
+                : ". Cuando se terminan, otro puzzle te da " + m + " más.");
+    }
+
     JSONObject aJson() throws JSONException {
         return new JSONObject().put("puzzle", puzzleAlEntrar).put("minutos", minutos)
                 .put("final", alFinal.name()).put("espera", minutosEspera);

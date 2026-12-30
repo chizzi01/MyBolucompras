@@ -44,11 +44,12 @@ final class Superpuesta {
     static boolean salio(AccessibilityService servicio, Predicate<CharSequence> esLaApp) {
         boolean hayOtra = false;
         for (AccessibilityWindowInfo v : servicio.getWindows()) {
-            if (v.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+            if (v.getType() != AccessibilityWindowInfo.TYPE_APPLICATION
+                    || v.isInPictureInPictureMode()) continue;
             AccessibilityNodeInfo raiz = v.getRoot();
             if (raiz == null) continue;
             if (esLaApp.test(raiz.getPackageName())) return false;
-            hayOtra = true;
+            hayOtra |= v.isFocused() || v.isActive();
         }
         return hayOtra;
     }

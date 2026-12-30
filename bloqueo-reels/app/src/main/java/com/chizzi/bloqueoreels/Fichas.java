@@ -26,9 +26,12 @@ final class Fichas extends LinearLayout {
                 addView(fila, Estilo.ancho(c, 8));
             }
             int valor = valores[i];
-            Button b = Estilo.boton(c, String.valueOf(valor), false,
+            Button b = Estilo.boton(c, valor + " min", false,
                     v -> alElegir.accept(valor));
             b.setContentDescription(valor + (valor == 1 ? " minuto" : " minutos"));
+            b.setTextSize(14);
+            b.setMaxLines(1);
+            b.setPadding(0, 0, 0, 0);
             b.setMinHeight(Estilo.dp(c, 48));
             b.setMinimumWidth(0);
             LayoutParams p = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);

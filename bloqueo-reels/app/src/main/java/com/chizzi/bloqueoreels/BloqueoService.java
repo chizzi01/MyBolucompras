@@ -55,6 +55,9 @@ public class BloqueoService extends AccessibilityService {
     /** App elegida que se está usando; null si no hay, o si está tapada por la barrera. */
     private String enUso;
     private long ultimaVista;
+    /** Ventanas de esa app: la identifican aunque Android no informe su contenido. */
+    private final Set<Integer> ventanasEnUso = new HashSet<>();
+    private static final long SIN_DATOS_MAX_MS = 10_000;
     private final BroadcastReceiver alDesbloquear = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
@@ -164,12 +167,10 @@ public class BloqueoService extends AccessibilityService {
         long uptime = SystemClock.uptimeMillis();
         if (paquete == null) {
             // Se sigue mirando un rato: un juego puede volver al frente sin mandar ningún evento.
-            if (enUso != null && uptime - ultimaVista <= Control.GRACIA_MS) programarControl(1000);
+            if (enUso != null && uptime - ultimaVista <= Control.SESION_MS) programarControl(2000);
             else enUso = null;
             return;
         }
-        ultimaVista = uptime;
-
         AppElegida app = apps.get(paquete);
         Control control = controles.computeIfAbsent(paquete, p -> new Control(this, p));
         long antes = control.resta(app);
@@ -192,28 +193,42 @@ public class BloqueoService extends AccessibilityService {
     }
 
     /**
-     * También la encuentra si tiene encima la barra de notificaciones o el teclado. Si Android no
-     * informa qué hay en pantalla, vale la última que se estaba usando: sólo se da por cerrada
-     * cuando se ve otra app.
+     * La app elegida que se está usando, aunque tenga encima la barra de notificaciones, el teclado
+     * o un video flotante. Los juegos no siempre informan su contenido: ahí se la reconoce por su
+     * ventana, y sólo se da por cerrada cuando otra app pasa al frente.
      */
     private String elegidaEnPantalla() {
         if (apps.isEmpty()) return null;
-        AccessibilityNodeInfo raiz = getRootInActiveWindow();
-        if (raiz != null && raiz.getPackageName() != null
-                && apps.containsKey(raiz.getPackageName().toString())) {
-            return raiz.getPackageName().toString();
-        }
+        String hallada = elegida(getRootInActiveWindow());
         boolean hayOtra = false;
+        Set<Integer> ventanas = new HashSet<>();
         for (AccessibilityWindowInfo v : getWindows()) {
-            if (v.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
-            raiz = v.getRoot();
-            if (raiz == null || raiz.getPackageName() == null) continue;
-            if (apps.containsKey(raiz.getPackageName().toString())) {
-                return raiz.getPackageName().toString();
+            if (v.getType() != AccessibilityWindowInfo.TYPE_APPLICATION
+                    || v.isInPictureInPictureMode()) continue;
+            AccessibilityNodeInfo raiz = v.getRoot();
+            String esta = elegida(raiz);
+            if (raiz == null && enUso != null && ventanasEnUso.contains(v.getId())) esta = enUso;
+            if (esta == null) {
+                hayOtra |= raiz != null && (v.isFocused() || v.isActive());
+                continue;
             }
-            hayOtra = true;
+            if (hallada == null) hallada = esta;
+            if (esta.equals(hallada)) ventanas.add(v.getId());
         }
-        return hayOtra ? null : enUso;
+        long uptime = SystemClock.uptimeMillis();
+        if (hallada != null) {
+            ventanasEnUso.clear();
+            ventanasEnUso.addAll(ventanas);
+            ultimaVista = uptime;
+            return hallada;
+        }
+        return !hayOtra && uptime - ultimaVista <= SIN_DATOS_MAX_MS ? enUso : null;
+    }
+
+    private String elegida(AccessibilityNodeInfo raiz) {
+        if (raiz == null || raiz.getPackageName() == null) return null;
+        String p = raiz.getPackageName().toString();
+        return apps.containsKey(p) ? p : null;
     }
 
     private void puzzleResuelto(String paquete) {
@@ -222,8 +237,7 @@ public class BloqueoService extends AccessibilityService {
         barrera.ocultar();
         if (app == null || control == null) return;
         control.puzzleResuelto(app, Ajustes.hora.getAsLong());
-        Toast.makeText(this, "Tenés " + Math.max(1, Math.round(control.resta(app) / 60_000f))
-                + " min", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Listo: tenés " + Control.minutos(control.resta(app)) + " min", Toast.LENGTH_SHORT).show();
         programar();
         controlar();
     }
