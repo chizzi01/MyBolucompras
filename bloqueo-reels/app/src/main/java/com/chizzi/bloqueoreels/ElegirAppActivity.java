@@ -44,8 +44,8 @@ public class ElegirAppActivity extends Activity {
         int m = Estilo.dp(this, 20);
         arriba.setPadding(m, m, m, m / 2);
         arriba.addView(Estilo.barra(this, "Elegí una app"));
-        arriba.addView(Estilo.texto(this, "Tocá la que querés limitar. Después elegís los "
-                + "minutos.", 15, Estilo.TENUE), Estilo.ancho(this, 12));
+        arriba.addView(Estilo.texto(this, "Tocá la que querés limitar. Instagram, TikTok y las "
+                + "demás redes se manejan en la pestaña Redes.", 15, Estilo.TENUE), Estilo.ancho(this, 12));
         EditText buscar = new EditText(this);
         buscar.setHint("Buscar por nombre");
         buscar.setSingleLine();
@@ -70,12 +70,10 @@ public class ElegirAppActivity extends Activity {
         lista.setAdapter(adaptador);
         lista.setOnItemClickListener((l, v, i, id) -> {
             String paquete = visibles.get(i)[0];
-            if (new Ajustes(this).bloqueoTotal(paquete)) {
-                Candado.pedir(this, "Hoy " + visibles.get(i)[1] + " está bloqueada entera. "
-                        + "¿Permitir entrar con puzzle?", () -> agregar(paquete));
-            } else {
-                agregar(paquete);
-            }
+            Ajustes ajustes = new Ajustes(this);
+            ajustes.guardarApp(paquete, new AppElegida());
+            startActivity(ConfigAppActivity.abrir(this, paquete));
+            finish();
         });
         raiz.addView(lista, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
@@ -88,13 +86,6 @@ public class ElegirAppActivity extends Activity {
         setContentView(raiz);
     }
 
-    private void agregar(String paquete) {
-        Ajustes ajustes = new Ajustes(this);
-        if (!ajustes.apps().containsKey(paquete)) ajustes.guardarApp(paquete, new AppElegida());
-        startActivity(ConfigAppActivity.abrir(this, paquete));
-        finish();
-    }
-
     private void cargar() {
         PackageManager pm = getPackageManager();
         // Nunca Ajustes ni el teléfono: hacen falta para desactivar esto o ante una emergencia.
@@ -105,7 +96,8 @@ public class ElegirAppActivity extends Activity {
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
             String p = r.activityInfo.packageName;
             if (p.equals(getPackageName()) || p.equals("com.android.settings")
-                    || p.equals(telefono) || yaElegidas.contains(p)) continue;
+                    || p.equals(telefono) || yaElegidas.contains(p)
+                    || Reglas.deApp(p) != null) continue;
             String nombre = nombreDe(pm, p);
             orden.put(nombre + " " + p, new String[]{p, nombre});
         }

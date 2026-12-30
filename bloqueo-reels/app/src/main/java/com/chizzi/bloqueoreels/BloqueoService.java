@@ -68,6 +68,8 @@ public class BloqueoService extends AccessibilityService {
     private long proximaTapada;
     private Ajustes ajustes;
     private boolean pendiente;
+    /** Hubo un aviso y no se cumplió: si vuelve a aparecer, es el mismo y no suma otro. */
+    private boolean avisoPendiente;
     private long proximaRevision;
     private int intentos;
 
@@ -84,6 +86,7 @@ public class BloqueoService extends AccessibilityService {
                 () -> {
                     aviso.ocultar();
                     scroll.reiniciar();
+                    avisoPendiente = false;
                 });
         barrera = new Barrera(this,
                 () -> {
@@ -124,9 +127,7 @@ public class BloqueoService extends AccessibilityService {
         if (apps.containsKey(evento.getPackageName().toString())) programarControl(0);
         Reglas.App app = Reglas.deApp(evento.getPackageName());
         if (app == null) return;
-        // Con minutos propios ya la frena el puzzle: el aviso sería una segunda interrupción.
-        if (evento.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED
-                && !apps.containsKey(evento.getPackageName().toString())) contarScroll(app);
+        if (evento.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED) contarScroll(app);
         programar();
         if (app.tapaFeed && ajustes.tapaFeed()) programarTapada(0);
     }
@@ -239,7 +240,8 @@ public class BloqueoService extends AccessibilityService {
         barrera.ocultar();
         if (app == null || control == null) return;
         control.puzzleResuelto(app, Ajustes.hora.getAsLong());
-        Toast.makeText(this, "Listo: tenés " + Control.minutos(control.resta(app)) + " min", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, app.minutos == 0 ? "Listo, ya podés entrar"
+                : "Listo: tenés " + Control.minutos(control.resta(app)) + " min", Toast.LENGTH_SHORT).show();
         programar();
         controlar();
     }
@@ -270,12 +272,17 @@ public class BloqueoService extends AccessibilityService {
         if (aviso.visible() || barrera.visible() || !ajustes.pausa() || ajustes.diagnostico()
                 || ajustes.restaApagado() > 0) return;
         int minutos = ajustes.minutosPausa();
-        if (scroll.registrar(SystemClock.elapsedRealtime()) < minutos * 60_000L) return;
+        if (scroll.registrar(SystemClock.elapsedRealtime()) < minutos * 60_000L) {
+            avisoPendiente = false;
+            return;
+        }
         // El evento puede llegar tarde, con la app ya cerrada.
         AccessibilityNodeInfo raiz = getRootInActiveWindow();
         if (raiz != null && Reglas.deApp(raiz.getPackageName()) == app) {
             tapador.quitar();
-            aviso.mostrar(app, minutos);
+            if (!avisoPendiente || ajustes.avisosHoy() == 0) ajustes.sumarAviso();
+            avisoPendiente = true;
+            aviso.mostrar(app, minutos, ajustes.avisosHoy());
         }
     }
 
@@ -302,7 +309,7 @@ public class BloqueoService extends AccessibilityService {
             return;
         }
         if (ajustes.restaApagado() > 0 || barrera.visible() || !ajustes.bloquea(app)
-                // Con reglas propias (puzzle y minutos) se puede entrar: reemplazan al bloqueo total.
+                // Con reglas propias (puzzle al entrar) se puede entrar: reemplazan al bloqueo total.
                 || (app.completa && elegida(raiz) != null)
                 || !Detector.hayReels(raiz, app)) {
             intentos = 0;

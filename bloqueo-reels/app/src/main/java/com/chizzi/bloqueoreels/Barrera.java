@@ -68,7 +68,8 @@ final class Barrera {
             col.addView(titulo, Estilo.ancho(c, 16));
             long minutos = app.alFinal == AppElegida.AlFinal.PUZZLE ? app.minutos
                     : Control.minutos(control.resta(app));
-            TextView ayuda = Estilo.texto(c, "Resolvé el puzzle y tenés " + minutos
+            TextView ayuda = Estilo.texto(c, app.minutos == 0
+                    ? "Resolvé el puzzle para entrar." : "Resolvé el puzzle y tenés " + minutos
                     + (control.vencida ? " min más." : " min."), 16, Estilo.TENUE);
             ayuda.setGravity(Gravity.CENTER);
             col.addView(ayuda, Estilo.ancho(c, 6));

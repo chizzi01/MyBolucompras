@@ -16,6 +16,8 @@ final class Control {
      * tanto tiempo sin usar la app se empieza de cero: puzzle y minutos completos.
      */
     static final long SESION_MS = 30 * 60_000;
+    /** En una app sin límite de tiempo, tanto tiempo afuera es volver a entrar. */
+    static final long REENTRADA_MS = 5 * 60_000;
     /** Entre dos revisiones seguidas pasa cerca de 1 s; un hueco mayor es que no se estaba usando. */
     private static final long HUECO_MAX_MS = 10_000;
     private static final long ENTRE_GUARDADOS_MS = 15_000;
@@ -48,6 +50,7 @@ final class Control {
 
     /** Se llama cada segundo mientras la app está en pantalla. */
     Paso avanzar(AppElegida a, long ahora) {
+        if (a.minutos == 0) return avanzarSinLimite(ahora);
         long limite = a.minutos * 60_000L;
         String hoy = diaDe(ahora);
         if (!hoy.equals(dia)) {
@@ -108,6 +111,15 @@ final class Control {
         }
         guardar(ahora);
         return paso;
+    }
+
+    private Paso avanzarSinLimite(long ahora) {
+        vencida = false;
+        if (ahora - ultimaVez > REENTRADA_MS) abierta = false;
+        if (!abierta) return Paso.PUZZLE;
+        ultimaVez = ahora;
+        if (Math.abs(ahora - guardado) >= ENTRE_GUARDADOS_MS) guardar(ahora);
+        return Paso.LIBRE;
     }
 
     void puzzleResuelto(AppElegida a, long ahora) {

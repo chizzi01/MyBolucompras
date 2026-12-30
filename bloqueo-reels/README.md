@@ -22,8 +22,9 @@ vuelva, y se empieza de cero tras 30 minutos sin usarla. Al tocar una app se ve 
 apareció cada puzzle. Cada app tiene sus minutos y su final: otro puzzle, esperar un rato o bloqueada hasta mañana. La lógica está en
 `Control.java`.
 
-En la pestaña **Redes** se prende lo mismo para cada red instalada. En Instagram, YouTube, Facebook y
-Snapchat se suma al bloqueo de reels; en TikTok y Kwai reemplaza al bloqueo total.
+Las redes sociales no llevan minutos. En la pestaña **Redes** se puede prender, para cada una, un puzzle
+al entrar (no se repite si se vuelve antes de 5 minutos). En Instagram, YouTube, Facebook y Snapchat se
+suma al bloqueo de reels; en TikTok y Kwai reemplaza al bloqueo total.
 
 ## Tapar los reels del feed (opcional, apagado de fábrica)
 
@@ -41,9 +42,9 @@ Una notificación fija muestra si está activo o a qué hora vuelve.
 ## Pausa por scrollear mucho
 
 Tras 10 minutos de scroll en esas apps (se puede elegir entre 1 y 60) aparece un aviso que tapa la
-pantalla: cerrar la aplicación o esperar 30 segundos para continuar. El tiempo se suma entre apps y
-vuelve a cero tras esperar los 30 segundos o pasar 5 minutos sin scrollear. No corre en las apps con
-límite: ahí ya frenan sus propios minutos.
+pantalla: cerrar la aplicación o, para continuar, esperar 30 segundos (el primero del día), 1 minuto (el
+segundo) o resolver un puzzle (del tercero en adelante). Cada día empieza de cero. El tiempo se suma entre
+apps y vuelve a cero tras cumplir el aviso o pasar 5 minutos sin scrollear.
 
 ## Instalar
 

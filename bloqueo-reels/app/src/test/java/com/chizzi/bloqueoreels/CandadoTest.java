@@ -128,7 +128,7 @@ public class CandadoTest {
         en(MainActivity.REDES, "entrás directo").performClick();
         assertTrue(ajustes.apps().get("com.instagram.android").puzzleAlEntrar);
         ShadowLooper.idleMainLooper();
-        CompoundButton s = (CompoundButton) buscar("después otro puzzle");
+        CompoundButton s = (CompoundButton) buscar("Te pide un puzzle");
         assertTrue(s.isChecked());
         s.performClick();
         assertFalse(ajustes.apps().isEmpty());
@@ -142,7 +142,7 @@ public class CandadoTest {
         resolver();
         assertTrue(ajustes.apps().containsKey(TIKTOK));
         ShadowLooper.idleMainLooper();
-        buscar("después otro puzzle").performClick();
+        buscar("Te pide un puzzle").performClick();
         assertTrue(ajustes.apps().isEmpty());
     }
 }

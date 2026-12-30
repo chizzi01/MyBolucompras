@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
     private TextView explicacion;
     private LinearLayout resumen;
     private LinearLayout redes;
+    private TextView avisos;
     private Anillo anillo;
     private TextView estado;
     private View activacion;
@@ -176,7 +177,7 @@ public class MainActivity extends Activity {
 
     private void resumir() {
         resumen.removeAllViews();
-        int limites = ajustes.apps().size();
+        int limites = ajustes.appsConLimite().size();
         resumen.addView(atajo(R.drawable.ic_reloj, Estilo.CIAN, "Apps con límite",
                 limites == 0 ? "Todavía ninguna. Tocá para agregar un juego u otra app"
                         : limites == 1 ? "1 app con minutos contados"
@@ -255,7 +256,7 @@ public class MainActivity extends Activity {
     }
 
     private View paginaLimites() {
-        LinearLayout p = pagina("Apps con límite", "Para juegos o cualquier app que te saque "
+        LinearLayout p = pagina("Apps con límite", "Para juegos u otras apps que te saquen "
                 + "tiempo. Tocá una para cambiar sus reglas.");
         elegidas = Estilo.columna(this);
         p.addView(elegidas, Estilo.ancho(this, 8));
@@ -267,7 +268,7 @@ public class MainActivity extends Activity {
 
     private void listarElegidas() {
         elegidas.removeAllViews();
-        if (ajustes.apps().isEmpty()) {
+        if (ajustes.appsConLimite().isEmpty()) {
             LinearLayout t = Estilo.tarjeta(this);
             t.addView(Estilo.titulo(this, "Cómo funciona", 18));
             t.addView(Estilo.paso(this, 1, "Elegís una app de tu celular."),
@@ -278,7 +279,7 @@ public class MainActivity extends Activity {
                     + "hasta mañana."), Estilo.ancho(this, 12));
             elegidas.addView(t, Estilo.ancho(this, 8));
         }
-        ajustes.apps().forEach((paquete, app) -> {
+        ajustes.appsConLimite().forEach((paquete, app) -> {
             Control.Estado e = new Control(this, paquete).estado(app, Ajustes.hora.getAsLong());
             LinearLayout t = Estilo.columna(this);
             int m = Estilo.dp(this, 16);
@@ -337,52 +338,42 @@ public class MainActivity extends Activity {
         return p;
     }
 
-    /** Puzzle para entrar a cada red instalada. Son las mismas reglas que en Límites. */
+    /** Puzzle para entrar a cada red instalada. */
     private void listarRedes() {
         redes.removeAllViews();
         redes.addView(Estilo.encabezado(this, R.drawable.ic_puzzle, Estilo.CIAN,
-                "Puzzle para entrar", "Lo resolvés, entrás y tenés los minutos contados"));
-        boolean hayRedes = false, hayPuzzles = false, hayCompletas = false;
+                "Puzzle para entrar", "Uno distinto cada vez que abrís la red"));
+        boolean hayRedes = false, hayCompletas = false;
         for (Reglas.App red : Reglas.APPS) {
             String paquete = instalada(red);
             if (paquete == null) continue;
             hayRedes = true;
             hayCompletas |= red.completa;
-            AppElegida app = ajustes.apps().get(paquete);
-            boolean puesto = app != null && app.puzzleAlEntrar;
-            hayPuzzles |= puesto;
+            boolean puesto = ajustes.apps().containsKey(paquete);
             // En una app bloqueada entera, el puzzle afloja; en las demás, afloja sacarlo.
             boolean total = red.completa && ajustes.bloquea(red);
             redes.addView(Estilo.conIcono(Candado.interruptor(this, red.nombre,
-                    app != null ? app.resumen() : total ? "Ahora está bloqueada entera"
+                    puesto ? "Te pide un puzzle al entrar" : total ? "Ahora está bloqueada entera"
                             : "Ahora entrás directo",
                     puesto, total, total
                             ? "¿Seguro que querés poder entrar a " + red.nombre + "?"
-                            : "¿Seguro que querés entrar a " + red.nombre + " sin puzzle ni límite?",
+                            : "¿Seguro que querés entrar a " + red.nombre + " sin puzzle?",
                     valor -> {
                         if (valor) {
-                            AppElegida nueva = app != null ? app : new AppElegida();
-                            nueva.puzzleAlEntrar = true;
-                            ajustes.guardarApp(paquete, nueva);
+                            ajustes.guardarApp(paquete, AppElegida.soloPuzzle());
                         } else {
                             ajustes.quitarApp(paquete);
                         }
                         // Después: este interruptor todavía está en uso.
                         handler.post(() -> {
                             listarRedes();
-                            listarElegidas();
                             actualizar();
                         });
                     }), iconoDe(red), 34), Estilo.ancho(this, 6));
         }
-        if (hayCompletas) {
-            redes.addView(Estilo.texto(this, "En TikTok y Kwai el puzzle reemplaza al bloqueo "
-                    + "total.", 13, Estilo.TENUE), Estilo.ancho(this, 10));
-        }
-        if (hayPuzzles) {
-            redes.addView(Estilo.boton(this, R.drawable.ic_reloj, "Cambiar los minutos", false,
-                    v -> irA(LIMITES)), Estilo.ancho(this, 14));
-        }
+        redes.addView(Estilo.texto(this, "Si salís y volvés antes de 5 minutos, no te lo pide "
+                + "de nuevo." + (hayCompletas ? " En TikTok y Kwai reemplaza al bloqueo total."
+                : ""), 13, Estilo.TENUE), Estilo.ancho(this, 10));
         redes.setVisibility(hayRedes ? View.VISIBLE : View.GONE);
     }
 
@@ -414,7 +405,7 @@ public class MainActivity extends Activity {
     private View tarjetaPausa() {
         LinearLayout t = Estilo.tarjeta(this);
         t.addView(Estilo.conIcono(Candado.interruptor(this, "Aviso por scrollear mucho",
-                "Te frena: cerrás la app o esperás " + AvisoPausa.ESPERA_S + " segundos",
+                "Cada vez cuesta más seguir",
                 ajustes.pausa(), false, "¿Seguro que querés scrollear sin aviso?",
                 valor -> {
                     ajustes.setPausa(valor);
@@ -423,6 +414,14 @@ public class MainActivity extends Activity {
                 Estilo.ancho(this, 0));
 
         LinearLayout opciones = Estilo.columna(this);
+        opciones.addView(Estilo.paso(this, 1, "Primer aviso del día: esperás 30 segundos."),
+                Estilo.ancho(this, 10));
+        opciones.addView(Estilo.paso(this, 2, "Segundo: esperás 1 minuto."),
+                Estilo.ancho(this, 10));
+        opciones.addView(Estilo.paso(this, 3, "Del tercero en adelante: resolvés un puzzle."),
+                Estilo.ancho(this, 10));
+        avisos = Estilo.texto(this, "", 14, Estilo.AMBAR);
+        opciones.addView(avisos, Estilo.ancho(this, 12));
         opciones.addView(Estilo.texto(this, "Avisarme después de scrollear:", 14, Estilo.TENUE),
                 Estilo.ancho(this, 10));
         fichas = new Fichas(this, MINUTOS, valor -> {
@@ -431,8 +430,7 @@ public class MainActivity extends Activity {
         });
         opciones.addView(fichas);
         opciones.addView(Estilo.texto(this, "La cuenta vuelve a cero si pasás 5 minutos sin "
-                + "scrollear. En las redes con puzzle o límite este aviso no aparece: ahí te "
-                + "frenan sus propios minutos.", 13, Estilo.TENUE), Estilo.ancho(this, 10));
+                + "scrollear.", 13, Estilo.TENUE), Estilo.ancho(this, 10));
         opcionesMinutos = opciones;
         t.addView(opciones);
         return t;
@@ -443,9 +441,11 @@ public class MainActivity extends Activity {
         LinearLayout t = Estilo.tarjeta(this);
         t.addView(Estilo.encabezado(this, R.drawable.ic_puzzle, Estilo.CIAN,
                 "¿Cuándo me pide un puzzle?", null));
-        t.addView(Estilo.texto(this, "• Al entrar a una app con límite o a una red con puzzle. Vale hasta que gastes "
-                + "tus minutos, aunque salgas y vuelvas.\n"
-                + "• Si pasás más de 30 minutos sin usarla, empieza de nuevo.\n"
+        t.addView(Estilo.texto(this, "• Al entrar a una app con límite. Vale hasta que gastes tus "
+                + "minutos, aunque salgas y vuelvas. Si pasás más de 30 minutos sin usarla, "
+                + "empieza de nuevo.\n"
+                + "• Al entrar a una red, si lo activaste en Redes.\n"
+                + "• Desde el tercer aviso por scrollear del día.\n"
                 + "• Al desactivar cualquier bloqueo. Volver a activarlo es libre.",
                 15, Estilo.TENUE), Estilo.ancho(this, 12));
         p.addView(t, Estilo.ancho(this, 16));
@@ -543,6 +543,9 @@ public class MainActivity extends Activity {
         activacion.setVisibility(activo ? View.GONE : View.VISIBLE);
 
         fichas.marcar(ajustes.minutosPausa());
+        int n = ajustes.avisosHoy();
+        avisos.setText((n == 0 ? "Hoy todavía no hubo avisos." : n == 1 ? "Hoy hubo 1 aviso."
+                : "Hoy hubo " + n + " avisos.") + " Mañana empieza de cero.");
         opcionesMinutos.setVisibility(ajustes.pausa() ? View.VISIBLE : View.GONE);
         compartir.setVisibility(diagnostico ? View.VISIBLE : View.GONE);
     }

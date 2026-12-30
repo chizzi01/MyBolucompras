@@ -26,6 +26,7 @@ import org.robolectric.shadows.ShadowAccessibilityWindowInfo;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.LongSupplier;
 
 @RunWith(RobolectricTestRunner.class)
 @org.robolectric.annotation.Config(shadows = NodoFalso.class)
@@ -138,25 +139,74 @@ public class ServicioTest {
         assertEquals(List.of(), s.acciones);
     }
 
-    @Test public void enUnaRedConPuzzleSoloFrenanSusMinutos() {
+    @Test public void losAvisosDelDiaSonCadaVezMasDificilesYSeReinicianAlOtroDia() {
+        scrollear(600);
+        pasar(30);
+        s.aviso.seguir.performClick();
+        scrollear(600);
+        pasar(59);
+        assertFalse(s.aviso.seguir.isEnabled());
+        pasar(1);
+        s.aviso.seguir.performClick();
+        for (int i = 3; i <= 5; i++) {
+            scrollear(600);
+            assertTrue(s.aviso.visible());
+            pasar(120);
+            assertTrue(s.aviso.visible());
+            s.aviso.puzzle.resuelto();
+            assertFalse(s.aviso.visible());
+        }
+        assertEquals(5, new Ajustes(s).avisosHoy());
+        LongSupplier antes = Ajustes.hora;
+        Ajustes.hora = () -> antes.getAsLong() + 24 * 3_600_000L;
+        scrollear(600);
+        assertEquals(1, new Ajustes(s).avisosHoy());
+        assertEquals(null, s.aviso.puzzle);
+        pasar(30);
+        assertTrue(s.aviso.seguir.isEnabled());
+    }
+
+    @Test public void cerrarYVolverEsElMismoAvisoPeroTrasDescansarEsOtro() {
+        scrollear(600);
+        for (int i = 0; i < 3; i++) {
+            s.aviso.cerrar.performClick();
+            s.paquete = "com.instagram.android";
+            scrollear(0);
+            assertTrue(s.aviso.visible());
+            assertEquals(1, new Ajustes(s).avisosHoy());
+        }
+        s.aviso.cerrar.performClick();
+        pasar(300);
+        s.paquete = "com.instagram.android";
+        scrollear(600);
+        assertTrue(s.aviso.visible());
+        assertEquals(2, new Ajustes(s).avisosHoy());
+    }
+
+    /** También las que tenían minutos de una versión anterior. */
+    @Test public void unaRedPidePuzzleSoloAlEntrarYElAvisoPorScrollearSigue() {
         s.reels = false;
         new Ajustes(s).guardarApp(s.paquete, new AppElegida());
+        assertTrue(new Ajustes(s).appsConLimite().isEmpty());
         evento();
         s.barrera.puzzle.resuelto();
-        scrollear(14 * 60);
-        assertFalse(s.aviso.visible());
+        pasar(3 * 3600);
         assertFalse(s.barrera.visible());
-        scrollear(60);
-        assertFalse(s.aviso.visible());
-        assertTrue(s.barrera.visible());
-        // Al sacarle las reglas, el aviso vuelve y no arrastra lo scrolleado antes.
-        new Ajustes(s).quitarApp(s.paquete);
-        s.barrera.ocultar();
-        scrollear(590);
-        assertFalse(s.aviso.visible());
-        pasar(10);
-        scrollear(0);
+        scrollear(600);
         assertTrue(s.aviso.visible());
+        pasar(30);
+        s.aviso.seguir.performClick();
+
+        s.paquete = "launcher";
+        pasar(4 * 60);
+        s.paquete = "com.instagram.android";
+        evento();
+        assertFalse(s.barrera.visible());
+        s.paquete = "launcher";
+        pasar(6 * 60);
+        s.paquete = "com.instagram.android";
+        evento();
+        assertTrue(s.barrera.visible());
     }
 
     @Test public void cerrarVaAlInicioYSiVuelveEnseguidaAvisaDeNuevo() {

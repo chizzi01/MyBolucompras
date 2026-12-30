@@ -10,10 +10,17 @@ final class AppElegida {
     enum AlFinal { PUZZLE, ESPERA, MANIANA }
 
     boolean puzzleAlEntrar = true;
+    /** 0: sin límite de tiempo. Así son las redes sociales: sólo tienen puzzle al entrar. */
     int minutos = 15;
     AlFinal alFinal = AlFinal.PUZZLE;
     /** Sólo si alFinal es ESPERA. */
     int minutosEspera = 15;
+
+    static AppElegida soloPuzzle() {
+        AppElegida a = new AppElegida();
+        a.minutos = 0;
+        return a;
+    }
 
     String resumen() {
         return minutos + " min, después " + (alFinal == AlFinal.PUZZLE ? "otro puzzle"

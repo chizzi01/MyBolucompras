@@ -6,7 +6,9 @@ import android.content.SharedPreferences;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -46,14 +48,20 @@ final class Ajustes {
         if (!valor) ultimaPantalla = null;
     }
 
-    /** Apps que eligió la persona, por paquete. */
+    /** Apps que eligió la persona, por paquete, incluidas las redes con puzzle al entrar. */
     Map<String, AppElegida> apps() {
         Map<String, AppElegida> apps = new LinkedHashMap<>();
         try {
             JSONObject o = new JSONObject(prefs.getString("apps", "{}"));
             for (Iterator<String> i = o.keys(); i.hasNext(); ) {
                 String paquete = i.next();
-                apps.put(paquete, AppElegida.deJson(o.getJSONObject(paquete)));
+                AppElegida app = AppElegida.deJson(o.getJSONObject(paquete));
+                if (Reglas.deApp(paquete) != null) {
+                    // Hasta la versión 1.9 las redes también podían tener minutos.
+                    if (!app.puzzleAlEntrar) continue;
+                    app = AppElegida.soloPuzzle();
+                }
+                apps.put(paquete, app);
             }
         } catch (JSONException e) {
             throw new IllegalStateException(e);
@@ -61,10 +69,25 @@ final class Ajustes {
         return apps;
     }
 
-    /** Si esa app hoy no se puede abrir: darle puzzle y minutos sería aflojar el bloqueo. */
-    boolean bloqueoTotal(String paquete) {
-        Reglas.App app = Reglas.deApp(paquete);
-        return app != null && app.completa && bloquea(app) && !apps().containsKey(paquete);
+    /** Las que tienen minutos: todas menos las redes. */
+    Map<String, AppElegida> appsConLimite() {
+        Map<String, AppElegida> apps = apps();
+        apps.values().removeIf(a -> a.minutos == 0);
+        return apps;
+    }
+
+    /** Cuántos avisos por scrollear hubo hoy; cada día empieza de cero. */
+    int avisosHoy() {
+        return hoy().equals(prefs.getString("dia_avisos", null)) ? prefs.getInt("avisos", 0) : 0;
+    }
+
+    void sumarAviso() {
+        prefs.edit().putInt("avisos", avisosHoy() + 1).putString("dia_avisos", hoy()).apply();
+    }
+
+    private static String hoy() {
+        return Instant.ofEpochMilli(hora.getAsLong()).atZone(ZoneId.systemDefault())
+                .toLocalDate().toString();
     }
 
     void guardarApp(String paquete, AppElegida app) {
