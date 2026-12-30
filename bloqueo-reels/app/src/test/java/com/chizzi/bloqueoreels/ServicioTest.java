@@ -383,6 +383,32 @@ public class ServicioTest {
         assertEquals(List.of(INICIO), s.acciones);
     }
 
+    @Test public void tiktokConPuzzleDejaEntrarAlResolverloYSinReglasVuelveABloquearse() {
+        s.paquete = "com.zhiliaoapp.musically";
+        new Ajustes(s).guardarApp(s.paquete, new AppElegida());
+        evento();
+        assertTrue(s.barrera.visible());
+        s.barrera.puzzle.resuelto();
+        evento();
+        assertFalse(s.barrera.visible());
+        assertEquals(List.of(), s.acciones);
+        new Ajustes(s).quitarApp(s.paquete);
+        evento();
+        assertEquals(List.of(INICIO), s.acciones);
+    }
+
+    @Test public void instagramConPuzzleIgualBloqueaLosReels() {
+        s.reels = false;
+        new Ajustes(s).guardarApp(s.paquete, new AppElegida());
+        evento();
+        assertTrue(s.barrera.visible());
+        s.barrera.puzzle.resuelto();
+        s.reels = true;
+        evento();
+        assertFalse(s.barrera.visible());
+        assertEquals(List.of(ATRAS), s.acciones);
+    }
+
     @Test public void feedDesactivadoYDiagnosticoNoBloquean() {
         s.reels = false;
         evento();

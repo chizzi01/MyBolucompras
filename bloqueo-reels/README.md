@@ -22,6 +22,9 @@ vuelva, y se empieza de cero tras 30 minutos sin usarla. Al tocar una app se ve 
 apareció cada puzzle. Cada app tiene sus minutos y su final: otro puzzle, esperar un rato o bloqueada hasta mañana. La lógica está en
 `Control.java`.
 
+En la pestaña **Redes** se prende lo mismo para cada red instalada. En Instagram, YouTube, Facebook y
+Snapchat se suma al bloqueo de reels; en TikTok y Kwai reemplaza al bloqueo total.
+
 ## Tapar los reels del feed (opcional, apagado de fábrica)
 
 Dibuja un panel "Reel oculto" sobre los reels y Shorts mezclados en el feed de Instagram, Facebook y

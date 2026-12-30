@@ -27,8 +27,8 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
-    static final int INICIO = 0, LIMITES = 1, REELS = 2, AYUDA = 3;
-    private static final String[] PESTANIAS = {"Inicio", "Límites", "Reels", "Ayuda"};
+    static final int INICIO = 0, LIMITES = 1, REDES = 2, AYUDA = 3;
+    private static final String[] PESTANIAS = {"Inicio", "Límites", "Redes", "Ayuda"};
     private static final int[] ICONOS = {R.drawable.ic_inicio, R.drawable.ic_reloj,
             R.drawable.ic_video, R.drawable.ic_ayuda};
 
@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
     private int pestania;
     private TextView explicacion;
     private LinearLayout resumen;
+    private LinearLayout redes;
     private Anillo anillo;
     private TextView estado;
     private View activacion;
@@ -62,7 +63,7 @@ public class MainActivity extends Activity {
         ajustes = new Ajustes(this);
 
         FrameLayout contenido = new FrameLayout(this);
-        View[] cuerpos = {paginaInicio(), paginaLimites(), paginaReels(), paginaAyuda()};
+        View[] cuerpos = {paginaInicio(), paginaLimites(), paginaRedes(), paginaAyuda()};
         LinearLayout abajo = new LinearLayout(this);
         abajo.setBackgroundColor(Estilo.TARJETA);
         for (int i = 0; i < cuerpos.length; i++) {
@@ -182,12 +183,12 @@ public class MainActivity extends Activity {
                         : limites + " apps con minutos contados", LIMITES), Estilo.ancho(this, 12));
         int reels = 0;
         for (Reglas.App app : Reglas.APPS) if (ajustes.bloquea(app)) reels++;
-        resumen.addView(atajo(R.drawable.ic_video, Estilo.LIMA, "Reels y videos cortos",
-                "Bloqueados en " + reels + " de " + Reglas.APPS.size() + " apps", REELS),
+        resumen.addView(atajo(R.drawable.ic_video, Estilo.LIMA, "Redes sociales",
+                "Reels bloqueados en " + reels + " de " + Reglas.APPS.size() + " apps", REDES),
                 Estilo.ancho(this, 12));
         resumen.addView(atajo(R.drawable.ic_scroll, Estilo.AMBAR, "Aviso por scrollear mucho",
                 ajustes.pausa() ? "Cada " + ajustes.minutosPausa() + " min de scroll"
-                        : "Apagado", REELS), Estilo.ancho(this, 12));
+                        : "Apagado", REDES), Estilo.ancho(this, 12));
     }
 
     private View atajo(int icono, int color, String titulo, String detalle, int destino) {
@@ -303,21 +304,26 @@ public class MainActivity extends Activity {
         });
     }
 
-    private View paginaReels() {
-        LinearLayout p = pagina("Reels y videos cortos",
-                "Te saca de los reels y te deja usar el resto de la app.");
+    private View paginaRedes() {
+        LinearLayout p = pagina("Redes sociales",
+                "Bloqueá los reels, pedí un puzzle para entrar, o las dos cosas.");
         LinearLayout t = Estilo.tarjeta(this);
-        t.addView(Estilo.titulo(this, "Dónde bloquear", 18));
+        t.addView(Estilo.encabezado(this, R.drawable.ic_video, Estilo.LIMA,
+                "Bloquear reels", "Te saca de los reels y te deja usar el resto"));
         for (Reglas.App app : Reglas.APPS) {
             t.addView(Estilo.conIcono(Candado.interruptor(this, app.nombre, app.detalle,
                     ajustes.bloquea(app), false,
                     "¿Seguro que querés dejar de bloquear " + app.nombre + "?",
                     valor -> {
                         ajustes.setBloquea(app, valor);
+                        listarRedes();
                         actualizar();
                     }), iconoDe(app), 34), Estilo.ancho(this, 6));
         }
         p.addView(t, Estilo.ancho(this, 18));
+
+        redes = Estilo.tarjeta(this);
+        p.addView(redes, Estilo.ancho(this, 14));
 
         t = Estilo.tarjeta(this);
         t.addView(Estilo.conIcono(Candado.interruptor(this, "Tapar los reels del feed",
@@ -331,17 +337,78 @@ public class MainActivity extends Activity {
         return p;
     }
 
-    /** El de la app si está instalada. */
-    private Drawable iconoDe(Reglas.App app) {
+    /** Puzzle para entrar a cada red instalada. Son las mismas reglas que en Límites. */
+    private void listarRedes() {
+        redes.removeAllViews();
+        redes.addView(Estilo.encabezado(this, R.drawable.ic_puzzle, Estilo.CIAN,
+                "Puzzle para entrar", "Lo resolvés, entrás y tenés los minutos contados"));
+        boolean hayRedes = false, hayPuzzles = false, hayCompletas = false;
+        for (Reglas.App red : Reglas.APPS) {
+            String paquete = instalada(red);
+            if (paquete == null) continue;
+            hayRedes = true;
+            hayCompletas |= red.completa;
+            AppElegida app = ajustes.apps().get(paquete);
+            boolean puesto = app != null && app.puzzleAlEntrar;
+            hayPuzzles |= puesto;
+            // En una app bloqueada entera, el puzzle afloja; en las demás, afloja sacarlo.
+            boolean total = red.completa && ajustes.bloquea(red);
+            redes.addView(Estilo.conIcono(Candado.interruptor(this, red.nombre,
+                    app != null ? app.resumen() : total ? "Ahora está bloqueada entera"
+                            : "Ahora entrás directo",
+                    puesto, total, total
+                            ? "¿Seguro que querés poder entrar a " + red.nombre + "?"
+                            : "¿Seguro que querés entrar a " + red.nombre + " sin puzzle ni límite?",
+                    valor -> {
+                        if (valor) {
+                            AppElegida nueva = app != null ? app : new AppElegida();
+                            nueva.puzzleAlEntrar = true;
+                            ajustes.guardarApp(paquete, nueva);
+                        } else {
+                            ajustes.quitarApp(paquete);
+                        }
+                        // Después: este interruptor todavía está en uso.
+                        handler.post(() -> {
+                            listarRedes();
+                            listarElegidas();
+                            actualizar();
+                        });
+                    }), iconoDe(red), 34), Estilo.ancho(this, 6));
+        }
+        if (hayCompletas) {
+            redes.addView(Estilo.texto(this, "En TikTok y Kwai el puzzle reemplaza al bloqueo "
+                    + "total.", 13, Estilo.TENUE), Estilo.ancho(this, 10));
+        }
+        if (hayPuzzles) {
+            redes.addView(Estilo.boton(this, R.drawable.ic_reloj, "Cambiar los minutos", false,
+                    v -> irA(LIMITES)), Estilo.ancho(this, 14));
+        }
+        redes.setVisibility(hayRedes ? View.VISIBLE : View.GONE);
+    }
+
+    /** Su paquete en este celular; null si no está. */
+    private String instalada(Reglas.App app) {
         for (String paquete : app.paquetes) {
             try {
-                Drawable d = getPackageManager().getApplicationIcon(paquete);
-                if (d != null) return d;
+                getPackageManager().getApplicationInfo(paquete, 0);
+                return paquete;
             } catch (PackageManager.NameNotFoundException e) {
                 // Se prueba con el siguiente.
             }
         }
-        return Estilo.icono(this, R.drawable.ic_video, Estilo.TENUE, 34);
+        return null;
+    }
+
+    /** El de la app si está instalada. */
+    private Drawable iconoDe(Reglas.App app) {
+        String paquete = instalada(app);
+        Drawable d = null;
+        try {
+            if (paquete != null) d = getPackageManager().getApplicationIcon(paquete);
+        } catch (PackageManager.NameNotFoundException e) {
+            // Se desinstaló recién.
+        }
+        return d != null ? d : Estilo.icono(this, R.drawable.ic_video, Estilo.TENUE, 34);
     }
 
     private View tarjetaPausa() {
@@ -375,7 +442,7 @@ public class MainActivity extends Activity {
         LinearLayout t = Estilo.tarjeta(this);
         t.addView(Estilo.encabezado(this, R.drawable.ic_puzzle, Estilo.CIAN,
                 "¿Cuándo me pide un puzzle?", null));
-        t.addView(Estilo.texto(this, "• Al entrar a una app con límite. Vale hasta que gastes "
+        t.addView(Estilo.texto(this, "• Al entrar a una app con límite o a una red con puzzle. Vale hasta que gastes "
                 + "tus minutos, aunque salgas y vuelvas.\n"
                 + "• Si pasás más de 30 minutos sin usarla, empieza de nuevo.\n"
                 + "• Al desactivar cualquier bloqueo. Volver a activarlo es libre.",
@@ -426,6 +493,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         listarElegidas();
+        listarRedes();
         actualizar();
     }
 

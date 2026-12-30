@@ -7,6 +7,8 @@ import static org.junit.Assert.assertTrue;
 import android.app.Dialog;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,12 +20,16 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowLooper;
 
 import java.util.ArrayList;
 
 @RunWith(RobolectricTestRunner.class)
 public class CandadoTest {
+
+    private static final String TIKTOK = "com.zhiliaoapp.musically";
 
     private MainActivity pantalla;
     private Ajustes ajustes;
@@ -34,6 +40,13 @@ public class CandadoTest {
         Settings.Secure.putString(c.getContentResolver(),
                 Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
                 new ComponentName(c, BloqueoService.class).flattenToString());
+        for (String p : new String[]{"com.instagram.android", TIKTOK}) {
+            PackageInfo i = new PackageInfo();
+            i.packageName = p;
+            i.applicationInfo = new ApplicationInfo();
+            i.applicationInfo.packageName = p;
+            Shadows.shadowOf(c.getPackageManager()).installPackage(i);
+        }
         pantalla = Robolectric.buildActivity(MainActivity.class).setup().get();
         ajustes = new Ajustes(pantalla);
     }
@@ -87,7 +100,7 @@ public class CandadoTest {
 
     @Test public void apagarUnInterruptorPidePuzzleYPrenderloNo() {
         Reglas.App ig = Reglas.APPS.get(0);
-        CompoundButton s = (CompoundButton) en(MainActivity.REELS, "Sólo los Reels");
+        CompoundButton s = (CompoundButton) en(MainActivity.REDES, "Sólo los Reels");
         s.performClick();
         assertTrue(s.isChecked());
         assertTrue(ajustes.bloquea(ig));
@@ -109,5 +122,27 @@ public class CandadoTest {
         assertTrue(ajustes.diagnostico());
         s.performClick();
         assertFalse(ajustes.diagnostico());
+    }
+
+    @Test public void ponerPuzzleAUnaRedEsLibreYSacarloNo() {
+        en(MainActivity.REDES, "entrás directo").performClick();
+        assertTrue(ajustes.apps().get("com.instagram.android").puzzleAlEntrar);
+        ShadowLooper.idleMainLooper();
+        CompoundButton s = (CompoundButton) buscar("después otro puzzle");
+        assertTrue(s.isChecked());
+        s.performClick();
+        assertFalse(ajustes.apps().isEmpty());
+        resolver();
+        assertTrue(ajustes.apps().isEmpty());
+    }
+
+    @Test public void enTiktokElPuzzleAflojaElBloqueoTotalAsiQueSePideAlPonerlo() {
+        en(MainActivity.REDES, "bloqueada entera").performClick();
+        assertTrue(ajustes.apps().isEmpty());
+        resolver();
+        assertTrue(ajustes.apps().containsKey(TIKTOK));
+        ShadowLooper.idleMainLooper();
+        buscar("después otro puzzle").performClick();
+        assertTrue(ajustes.apps().isEmpty());
     }
 }

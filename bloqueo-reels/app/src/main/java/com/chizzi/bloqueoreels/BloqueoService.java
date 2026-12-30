@@ -300,6 +300,8 @@ public class BloqueoService extends AccessibilityService {
             return;
         }
         if (ajustes.restaApagado() > 0 || barrera.visible() || !ajustes.bloquea(app)
+                // Con reglas propias (puzzle y minutos) se puede entrar: reemplazan al bloqueo total.
+                || (app.completa && elegida(raiz) != null)
                 || !Detector.hayReels(raiz, app)) {
             intentos = 0;
             return;

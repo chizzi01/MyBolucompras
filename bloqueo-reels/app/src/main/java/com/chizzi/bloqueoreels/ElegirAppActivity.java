@@ -70,12 +70,12 @@ public class ElegirAppActivity extends Activity {
         lista.setAdapter(adaptador);
         lista.setOnItemClickListener((l, v, i, id) -> {
             String paquete = visibles.get(i)[0];
-            Ajustes ajustes = new Ajustes(this);
-            if (!ajustes.apps().containsKey(paquete)) {
-                ajustes.guardarApp(paquete, new AppElegida());
+            if (new Ajustes(this).bloqueoTotal(paquete)) {
+                Candado.pedir(this, "Hoy " + visibles.get(i)[1] + " está bloqueada entera. "
+                        + "¿Permitir entrar con puzzle?", () -> agregar(paquete));
+            } else {
+                agregar(paquete);
             }
-            startActivity(ConfigAppActivity.abrir(this, paquete));
-            finish();
         });
         raiz.addView(lista, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
@@ -86,6 +86,13 @@ public class ElegirAppActivity extends Activity {
         raiz.addView(vacia);
         lista.setEmptyView(vacia);
         setContentView(raiz);
+    }
+
+    private void agregar(String paquete) {
+        Ajustes ajustes = new Ajustes(this);
+        if (!ajustes.apps().containsKey(paquete)) ajustes.guardarApp(paquete, new AppElegida());
+        startActivity(ConfigAppActivity.abrir(this, paquete));
+        finish();
     }
 
     private void cargar() {

@@ -61,6 +61,12 @@ final class Ajustes {
         return apps;
     }
 
+    /** Si esa app hoy no se puede abrir: darle puzzle y minutos sería aflojar el bloqueo. */
+    boolean bloqueoTotal(String paquete) {
+        Reglas.App app = Reglas.deApp(paquete);
+        return app != null && app.completa && bloquea(app) && !apps().containsKey(paquete);
+    }
+
     void guardarApp(String paquete, AppElegida app) {
         Map<String, AppElegida> apps = apps();
         apps.put(paquete, app);
